@@ -11,331 +11,490 @@
 <title>あしあとマップ</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16120f);--ink:light-dark(#1b1410,#f6efe9);--sub:light-dark(#7a6a60,#b5a69b);--line:light-dark(#eee3db,#33291f);--soft:light-dark(#f6f1ed,#241d17);--acc:#ff5a1f}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16120f);--ink:light-dark(#1b1410,#f6efe9);--sub:light-dark(#7a6a60,#b5a69b);--line:light-dark(#e6dbd2,#3a2f25);--soft:light-dark(#f6f1ed,#241d17);--acc:#ff5a1f;--rec:#e0242b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
-#map{position:fixed;inset:0;bottom:var(--ph,300px);background:#e8e2dc}
+#map{position:fixed;inset:0;bottom:var(--ph,320px);background:#e8e2dc}
 .top{position:fixed;z-index:500;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .top>*{pointer-events:auto}
-.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--bg);box-shadow:0 2px 10px #0003;font-weight:700}
-.dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0002}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--bg);box-shadow:0 2px 10px #0003;font-weight:700;white-space:nowrap}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0002}
 .legend{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 .legend span{display:flex;align-items:center;gap:5px;font-size:12px;padding:4px 9px;border-radius:12px;background:var(--bg);box-shadow:0 1px 6px #0002}
 .fab{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;flex:none}
 .fab svg{width:22px;height:22px}
-.panel{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0002;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom))}
+.recbar{position:fixed;z-index:550;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);background:var(--rec);color:#fff;border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700;box-shadow:0 2px 10px #0003;white-space:nowrap}
+.recbar small{font-weight:400;opacity:.9;margin-left:6px}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0002;padding:12px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom))}
 .stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:end}
-.stat b{display:block;font-size:clamp(28px,8vw,40px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-.stat:first-child b{color:var(--pc,var(--acc));font-size:clamp(36px,11vw,54px)}
-.stat span{font-size:13px;color:var(--sub)}
-.tally{display:flex;align-items:center;gap:8px;margin:10px 0;padding:6px 6px 6px 14px;border-radius:14px;background:var(--soft)}
+.stat b{display:block;font-size:clamp(26px,8vw,38px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.stat:first-child b{color:var(--pc,var(--acc));font-size:clamp(34px,11vw,52px)}
+.stat span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tally{display:flex;align-items:center;gap:6px;margin:10px 0;padding:6px 6px 6px 14px;border-radius:14px;background:var(--soft)}
 .tally span{font-size:14px;color:var(--sub);flex:1}
-.tally b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
-.tally button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:20px;font-weight:700}
-.tally button.plus{width:64px;background:var(--ink);color:var(--bg);border:0}
-#paint{width:100%;height:60px;border:0;border-radius:16px;background:var(--pc,var(--acc));color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 0 #0003}
-#paint:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
-#paint:disabled{opacity:.7}
-.row{display:flex;gap:8px;margin-top:8px}
-.row button,.dlg .btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:15px;padding:0 10px}
-#msg{min-height:1.4em;margin:8px 0 0;font-size:14px;text-align:center;color:var(--sub)}
+.tally button{min-width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:700;padding:0 8px}
+.tally button.plus{min-width:60px;background:var(--ink);color:var(--bg);border:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{height:58px;border:0;border-radius:16px;color:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 0 #0003}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.big:disabled{opacity:.7}
+#paint{background:var(--pc,var(--acc))}
+#rec{background:var(--ink);color:var(--bg)}
+#rec.on{background:var(--rec);color:#fff}
+.row{display:flex;gap:6px;margin-top:8px}
+.row button,.dlg .btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:14px;padding:0 6px}
+#msg{min-height:1.4em;margin:6px 0 0;font-size:14px;text-align:center;color:var(--sub)}
 #msg.new{color:var(--pc,var(--acc));font-weight:700}
+#sync{margin:0;font-size:11px;text-align:center;color:var(--sub)}
 .pop{animation:pop .45s ease-out}
 @keyframes pop{40%{transform:scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}}
-dialog.dlg{border:0;border-radius:18px;padding:18px;width:min(94vw,440px);max-height:86vh;background:var(--bg);color:var(--ink)}
+dialog.dlg{border:0;border-radius:18px;padding:18px;width:min(94vw,460px);max-height:88vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0006}
 .dlg h2{margin:0 0 10px;font-size:19px}
 .dlg h3{margin:16px 0 6px;font-size:14px;color:var(--sub);font-weight:600}
-.dlg select,.dlg input[type=text]{width:100%;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.dlg p{margin:0 0 8px}
+.dlg select,.dlg input[type=text],.dlg input[type=password]{width:100%;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
 .dlg input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;flex:none}
 .list{display:grid;gap:6px}
-.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft)}
-.item.on{outline:2px solid var(--ink)}
+.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft);border:0;text-align:left;width:100%;min-height:44px}
 .item .nm{flex:1;font-weight:700}
 .item small{display:block;font-weight:400;color:var(--sub);font-size:12px}
 .item button{min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:13px}
 .add{display:flex;gap:6px;margin-top:8px}
 .add input[type=text]{flex:1}
 .add .btn{flex:none}
+.primary{background:var(--ink)!important;color:var(--bg)!important;border:0!important;font-weight:700}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatches button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px;border:2px solid transparent;background:var(--soft);font-size:14px}
-.swatches button.on{border-color:var(--ink)}
 .warn{background:#d92d20!important;color:#fff!important;border-color:#d92d20!important}
-.dlg small.note{display:block;color:var(--sub);margin-top:12px;font-size:13px}
-.info{font-size:14px;color:var(--sub);margin:0}
+.note{display:block;color:var(--sub);margin-top:12px;font-size:13px}
+.err{color:#d92d20;font-size:14px;min-height:1.3em;margin:6px 0 0}
+.bars{display:grid;gap:8px}
+.bar .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar .lab b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .lab small{color:var(--sub);font-weight:400}
+.bar .trk{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:3px}
+.bar .trk i{display:block;height:100%;border-radius:5px}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .leaflet-control-attribution{font-size:10px}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div class="top">
-  <button class="chip" id="who"><span class="dot" id="whoDot"></span><span id="whoName"></span><span aria-hidden="true">▾</span></button>
+  <button class="chip" id="who"><span class="dot" id="whoDot"></span><span id="whoName">…</span><span aria-hidden="true">▾</span></button>
   <div class="legend" id="legend"></div>
   <button class="fab" id="locate" aria-label="現在地を表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
+<div class="recbar" id="recBar" hidden>● ルート記録中 <span id="recDist">0m</span><small>画面は消さないでね</small></div>
 
 <section class="panel" id="panel">
   <div class="stats">
+    <div class="stat"><b id="myFly">0</b><span>自分のチラシ</span></div>
+    <div class="stat"><b id="grpFly">0</b><span id="grpFlyL">グループ合計</span></div>
     <div class="stat"><b id="cells">0</b><span>塗ったマス</span></div>
-    <div class="stat"><b id="today">0</b><span>今日の新マス</span></div>
-    <div class="stat"><b id="stamps">0</b><span>塗った回数</span></div>
   </div>
   <div class="tally">
-    <span>カウンター</span><b id="tally">0</b>
-    <button id="tMinus" aria-label="1減らす">−</button>
-    <button id="tPlus" class="plus" aria-label="1増やす">+1</button>
+    <span>チラシ配布</span>
+    <button id="fMinus" aria-label="1枚減らす">−1</button>
+    <button id="fPlus1" class="plus">+1</button>
+    <button id="fPlus10" class="plus">+10</button>
   </div>
-  <button id="paint">ここを塗る</button>
+  <div class="acts">
+    <button class="big" id="paint">ここを塗る</button>
+    <button class="big" id="rec">ルート記録</button>
+  </div>
   <div class="row">
-    <button id="undo">1つ取り消す</button>
+    <button id="undo">取り消し</button>
+    <button id="openSum">集計</button>
     <button id="viewBtn"></button>
     <button id="openMenu">設定</button>
   </div>
   <p id="msg" aria-live="polite"></p>
+  <p id="sync"></p>
 </section>
 
-<dialog class="dlg" id="peopleDlg">
-  <h2>人とグループ</h2>
-  <h3>人（タップで切り替え）</h3>
-  <div class="list" id="peopleList"></div>
-  <div class="add"><input type="text" id="newPerson" placeholder="名前" maxlength="20"><select id="newPersonG" style="width:40%"></select></div>
-  <div class="add"><button class="btn" id="addPerson" style="flex:1">人を追加</button></div>
-  <h3>グループ（色はタップで変更）</h3>
-  <div class="list" id="groupList"></div>
-  <div class="add"><input type="text" id="newGroup" placeholder="グループ名" maxlength="20"><input type="color" id="newGroupC"><button class="btn" id="addGroup">追加</button></div>
-  <div class="row"><button id="peopleClose">閉じる</button></div>
+<dialog class="dlg" id="setupDlg">
+  <div id="step1">
+    <h2>はじめに</h2>
+    <p>チームの合言葉を入れてください。</p>
+    <input type="password" id="passIn" autocomplete="off" placeholder="合言葉">
+    <p class="err" id="passErr"></p>
+    <div class="row"><button class="btn primary" id="passOk">次へ</button></div>
+  </div>
+  <div id="step2" hidden>
+    <h2>あなたは誰？</h2>
+    <div class="list" id="pickList"></div>
+    <h3>はじめての人は登録</h3>
+    <input type="text" id="newName" placeholder="名前" maxlength="20">
+    <div class="add"><select id="newNameG"></select></div>
+    <div class="add" id="newGroupRow"><input type="text" id="newGrpName" placeholder="新しいグループ名" maxlength="20"><input type="color" id="newGrpColor"></div>
+    <p class="err" id="nameErr"></p>
+    <div class="row"><button class="btn primary" id="nameOk">登録してはじめる</button></div>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="sumDlg">
+  <h2>チラシ配布数</h2>
+  <div class="seg"><button data-r="today" class="on">今日</button><button data-r="week">7日間</button><button data-r="all">ぜんぶ</button></div>
+  <h3>グループ別</h3>
+  <div class="bars" id="sumGroups"></div>
+  <h3>個人別</h3>
+  <div class="bars" id="sumPeople"></div>
+  <div class="row"><button id="sumClose">閉じる</button></div>
 </dialog>
 
 <dialog class="dlg" id="cellDlg">
   <h2>このマス</h2>
-  <p class="info" id="cellInfo"></p>
+  <p class="info note" id="cellInfo" style="margin-top:0"></p>
   <h3>この色で塗る</h3>
   <div class="swatches" id="cellSw"></div>
   <div class="row"><button id="cellClear">このマスを消す</button><button id="cellClose">閉じる</button></div>
 </dialog>
 
+<dialog class="dlg" id="teamDlg">
+  <h2>人とグループ</h2>
+  <h3>グループ（色をタップで変更）</h3>
+  <div class="list" id="groupList"></div>
+  <div class="add"><input type="text" id="addGrpName" placeholder="グループ名" maxlength="20"><input type="color" id="addGrpColor"><button class="btn" id="addGrp">追加</button></div>
+  <h3>メンバー</h3>
+  <div class="list" id="memberList"></div>
+  <div class="row"><button id="switchMe">この端末の人を変える</button><button id="teamClose">閉じる</button></div>
+</dialog>
+
 <dialog class="dlg" id="menu">
-  <h2>設定・バックアップ</h2>
-  <h3>マスの大きさ</h3>
+  <h2>設定</h2>
+  <h3>マスの大きさ（この端末だけ）</h3>
   <select id="size">
     <option value="18">大きめ（一辺 約120m）</option>
     <option value="19">ふつう（一辺 約60m）</option>
     <option value="20">細かい（一辺 約30m）</option>
   </select>
-  <h3>バックアップ</h3>
-  <div class="row"><button id="export">書き出す</button><button id="importBtn">読み込む</button></div>
-  <input type="file" id="importFile" accept=".json,application/json" hidden>
-  <h3>データ</h3>
-  <div class="row"><button id="reset">全部消す</button></div>
+  <h3>同期</h3>
+  <div class="row"><button id="syncNow">今すぐ同期</button><button id="logout">合言葉を入れ直す</button></div>
   <div class="row"><button id="close">閉じる</button></div>
-  <small class="note">塗った色は2週間かけて少しずつ薄くなります（消えはしません）。もう一度塗るとまた濃くなります。記録はこのiPhoneのSafariの中だけに保存されるので、時々「書き出す」でバックアップしておくと安心です。</small>
+  <small class="note">記録はチームのGoogleスプレッドシートに集まり、みんなの地図に約20秒ごとに反映されます。電波がないときは端末にためておき、つながったら送ります。マスとルートの色は2週間かけて薄くなります。ルート記録は画面をつけている間だけ動きます。</small>
 </dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
-const KEY='ashiato.v2',DAY=864e5,FADE=14*DAY;
+const API='https://script.google.com/macros/s/AKfycbyNMJI79oMKAY3k-fkFO3gkGqFxPqbPb6xxdErLea09Kg1L-ye7RzVigMFNHsN8YI4/exec';
+const DAY=864e5,FADE=14*DAY;
 const PAL=['#ff5a1f','#2b7bff','#9b5de5','#e5317a','#f2b705','#00a6a6','#3a3a3a'];
-const uid=()=>Math.random().toString(36).slice(2,9);
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#999999';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let st={z:19,groups:[],people:[],pts:[],cur:null,view:'all',tally:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.pts))st=Object.assign(st,s)}catch(e){}
-function ensure(){
-  if(!st.groups.length)st.groups.push({id:uid(),name:'グループA',color:PAL[0]});
-  if(!st.people.length)st.people.push({id:uid(),name:'わたし',gid:st.groups[0].id});
-  if(!st.people.some(p=>p.id===st.cur))st.cur=st.people[0].id;
+// ---- 保存データ ----
+let pass=ls.get('as.pass',''),meId=ls.get('as.me',''),z=ls.get('as.z',19),view=ls.get('as.view','all');
+let server=ls.get('as.server',{rows:[],next:0});
+let queue=ls.get('as.queue',[]);
+const saveQ=()=>ls.set('as.queue',queue),saveS=()=>ls.set('as.server',server);
+
+// ---- 集計用の状態 ----
+let groups=new Map(),people=new Map(),paints=[],flyers=[],tracks=[];
+const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
+const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
+  lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
+function rebuild(){
+  const all=server.rows.map(fromRow),ids=new Set(all.map(i=>i.id));
+  for(const q of queue)if(!ids.has(q.id))all.push({...q,x:parseX(q.x)});
+  const dead=new Set();for(const i of all)if(i.k==='del')for(const t of i.x.targets||[])dead.add(t);
+  groups=new Map();people=new Map();paints=[];flyers=[];tracks=[];
+  for(const i of all){if(dead.has(i.id))continue;
+    if(i.k==='group')groups.set(i.gid,{id:i.gid,name:i.name,color:okColor(i.x.color)});
+    else if(i.k==='person')people.set(i.pid,{id:i.pid,name:i.name,gid:i.gid});
+    else if(i.k==='paint'&&i.lat!=null)paints.push(i);
+    else if(i.k==='flyer')flyers.push(i);
+    else if(i.k==='track'&&Array.isArray(i.x.p))tracks.push(i);}
+  render();
 }
-ensure();
-// 旧バージョンの記録を引き継ぐ
-try{const o=JSON.parse(localStorage.getItem('ashiato.v1'));if(o&&Array.isArray(o.pts)&&o.pts.length&&!st.migrated){
-  const p=st.people[0];for(const q of o.pts)st.pts.push({lat:q.lat,lng:q.lng,t:q.t,pid:p.id,gid:p.gid});st.migrated=1}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-save();
+const me=()=>people.get(meId);
+const grp=id=>groups.get(id);
+const colorOf=gid=>grp(gid)?.color||'#999999';
+const nameOf=pid=>people.get(pid)?.name||'?';
 
-const me=()=>st.people.find(p=>p.id===st.cur);
-const grp=id=>st.groups.find(g=>g.id===id);
-const colorOf=gid=>grp(gid)?.color||'#999';
+// ---- 同期 ----
+let syncing=false,lastSync=0,online=true;
+async function call(body){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({key:pass,...body})});
+  const j=await r.json();if(j.error==='key')throw new Error('key');if(j.error)throw new Error(j.error);return j;
+}
+async function sync(){
+  if(syncing||!pass)return;syncing=true;
+  try{
+    while(queue.length){const items=queue.slice(0,100).map(i=>({...i,x:JSON.stringify(i.x||{})}));
+      await call({action:'push',items});queue.splice(0,items.length);saveQ();}
+    const j=await call({action:'pull',since:server.next});
+    if(j.next<server.next){server={rows:[],next:0};const k=await call({action:'pull',since:0});server.rows=k.rows;server.next=k.next}
+    else{server.rows.push(...j.rows);server.next=j.next}
+    saveS();online=true;lastSync=Date.now();rebuild();
+  }catch(e){online=false;if(e.message==='key'){pass='';ls.set('as.pass','');openSetup()}}
+  finally{syncing=false;showSync()}
+}
+function showSync(){
+  const t=lastSync?new Date(lastSync).toTimeString().slice(0,5):'—';
+  $('sync').textContent=queue.length?`未送信 ${queue.length}件（つながったら送ります）`:online?`同期済み ${t}`:`オフライン（最終同期 ${t}）`;
+}
+function emit(o){const it={t:Date.now(),id:uid(),pid:meId,gid:me()?.gid||'',name:me()?.name||'',n:0,lat:null,lng:null,x:{},...o};
+  queue.push(it);saveQ();rebuild();showSync();sync();return it}
+setInterval(()=>{if(!document.hidden)sync()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(rec)lockScreen()}});
+addEventListener('online',sync);
 
+// ---- 地図 ----
 const panel=$('panel');
-const last=st.pts[st.pts.length-1];
-const map=L.map('map',{zoomControl:false}).setView(last?[last.lat,last.lng]:[35.681,139.767],17);
+const map=L.map('map',{zoomControl:false}).setView(ls.get('as.view0',[35.681,139.767]),17);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-const layer=L.layerGroup().addTo(map);
-let here=null,selBox=null;
+const cellLayer=L.layerGroup().addTo(map),trackLayer=L.layerGroup().addTo(map);
+let here=null,selBox=null,live=null;
 const fit=()=>{document.documentElement.style.setProperty('--ph',panel.offsetHeight-16+'px');map.invalidateSize()};
 const ro=new ResizeObserver(fit);ro.observe(panel);
+map.on('moveend',()=>{const c=map.getCenter();ls.set('as.view0',[+c.lat.toFixed(5),+c.lng.toFixed(5)])});
 
-const tileOf=(lat,lng,z)=>{const n=2**z,r=lat*Math.PI/180;
+const tileOf=(lat,lng)=>{const n=2**z,r=lat*Math.PI/180;
   return [Math.floor((lng+180)/360*n),Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)]};
-const boundsOf=(x,y,z)=>{const n=2**z,lng=v=>v/n*360-180,lat=v=>180/Math.PI*Math.atan(Math.sinh(Math.PI-2*Math.PI*v/n));
+const boundsOf=(x,y)=>{const n=2**z,lng=v=>v/n*360-180,lat=v=>180/Math.PI*Math.atan(Math.sinh(Math.PI-2*Math.PI*v/n));
   return [[lat(y+1),lng(x)],[lat(y),lng(x+1)]]};
-const keyOf=p=>tileOf(p.lat,p.lng,st.z).join('/');
-function cells(pts){const m=new Map();
-  for(const p of pts){const k=keyOf(p);let c=m.get(k);
-    if(!c){const [x,y]=k.split('/').map(Number);c={k,x,y,n:0,first:p.t,last:p};m.set(k,c)}
-    c.n++;if(p.t<c.first)c.first=p.t;if(p.t>=c.last.t)c.last=p}
+const keyOf=p=>tileOf(p.lat,p.lng).join('/');
+function cells(list){const m=new Map();
+  for(const p of list){const k=keyOf(p);let c=m.get(k);
+    if(!c){const [x,y]=k.split('/').map(Number);c={k,x,y,n:0,first:p.t,last:p,ids:[]};m.set(k,c)}
+    c.n++;c.ids.push(p.id);if(p.t<c.first)c.first=p.t;if(p.t>=c.last.t)c.last=p}
   return m}
-const visible=()=>st.view==='me'?st.pts.filter(p=>p.pid===st.cur):st.pts;
+const fade=t=>Math.max(0,1-(Date.now()-t)/FADE);
+const dist=(a,b)=>{const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;
+  const h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 
 const shown={};
 function countTo(id,to){
   const el=$(id),from=shown[id]??to;shown[id]=to;
   if(to>from){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
-  if(reduce||from===to){el.textContent=to;return}
+  if(reduce||from===to){el.textContent=to.toLocaleString();return}
   const t0=performance.now();
-  const step=t=>{const k=Math.min(1,(t-t0)/450);el.textContent=Math.round(from+(to-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};
+  const step=t=>{const k=Math.min(1,(t-t0)/450);el.textContent=Math.round(from+(to-from)*(1-(1-k)**3)).toLocaleString();if(k<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
+const sum=list=>list.reduce((a,i)=>a+i.n,0);
 function render(){
-  layer.clearLayers();const now=Date.now();
-  for(const c of cells(visible()).values()){
-    const age=now-c.last.t,col=colorOf(c.last.gid);
-    L.rectangle(boundsOf(c.x,c.y,st.z),{weight:1,color:col,opacity:.6,fillColor:col,fillOpacity:.15+.5*Math.max(0,1-age/FADE),interactive:false}).addTo(layer);
+  const mine=view==='me';
+  cellLayer.clearLayers();trackLayer.clearLayers();
+  for(const c of cells(mine?paints.filter(p=>p.pid===meId):paints).values()){
+    const col=colorOf(c.last.gid);
+    L.rectangle(boundsOf(c.x,c.y),{weight:1,color:col,opacity:.6,fillColor:col,fillOpacity:.15+.5*fade(c.last.t),interactive:false}).addTo(cellLayer);
   }
-  const p=me(),mine=st.pts.filter(q=>q.pid===p.id),mc=cells(mine),start=new Date().setHours(0,0,0,0);
-  let today=0;for(const c of mc.values())if(c.first>=start)today++;
-  countTo('cells',mc.size);countTo('today',today);countTo('stamps',mine.length);countTo('tally',st.tally[p.id]||0);
-  document.documentElement.style.setProperty('--pc',colorOf(p.gid));
-  $('whoDot').style.background=colorOf(p.gid);$('whoName').textContent=p.name;
-  $('viewBtn').textContent=st.view==='me'?'表示：自分だけ':'表示：全員';
-  $('legend').innerHTML=st.groups.map(g=>`<span><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</span>`).join('');
+  for(const t of mine?tracks.filter(t=>t.pid===meId):tracks)
+    L.polyline(t.x.p,{color:colorOf(t.gid),weight:5,opacity:.3+.6*fade(t.t),lineCap:'round',lineJoin:'round',interactive:false}).addTo(trackLayer);
+  const p=me();
+  if(p){
+    const g=grp(p.gid);
+    countTo('myFly',sum(flyers.filter(f=>f.pid===meId)));
+    countTo('grpFly',sum(flyers.filter(f=>f.gid===p.gid)));
+    countTo('cells',cells(paints.filter(q=>q.pid===meId)).size);
+    $('grpFlyL').textContent=(g?g.name:'グループ')+'の合計';
+    document.documentElement.style.setProperty('--pc',colorOf(p.gid));
+    $('whoDot').style.background=colorOf(p.gid);$('whoName').textContent=p.name;
+  }
+  $('viewBtn').textContent=mine?'自分だけ':'全員表示';
+  $('legend').innerHTML=[...groups.values()].map(g=>`<span><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</span>`).join('');
+  if($('sumDlg').open)renderSum();
+  if($('teamDlg').open)renderTeam();
+  if($('setupDlg').open&&!$('step2').hidden)renderPick();
 }
 const say=(t,cls='')=>{const m=$('msg');m.textContent=t;m.className=cls};
 
-function addPaint(lat,lng,gid){
-  const p=me(),pt={lat:+lat.toFixed(6),lng:+lng.toFixed(6),t:Date.now(),pid:p.id,gid:gid||p.gid};
-  const k=keyOf(pt),before=st.pts.some(q=>q.pid===p.id&&keyOf(q)===k);
-  st.pts.push(pt);save();render();return before;
-}
+// ---- 位置 ----
 function showHere(lat,lng,acc){
   if(here)here.remove();
   here=L.layerGroup([L.circle([lat,lng],{radius:acc,weight:0,fillColor:'#2b7bff',fillOpacity:.12,interactive:false}),
     L.circleMarker([lat,lng],{radius:7,weight:3,color:'#fff',fillColor:'#2b7bff',fillOpacity:1,interactive:false})]).addTo(map);
 }
-function locate(onOk){
+const geoErr=err=>say(err.code===1?'位置情報が許可されていません。設定 › プライバシー › 位置情報サービス で Safari を許可してください'
+  :err.code===3?'位置の取得に時間がかかっています。もう一度どうぞ':'位置を取得できませんでした');
+function locate(onOk,onErr){
   if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
-  navigator.geolocation.getCurrentPosition(onOk,err=>{
-    $('paint').disabled=false;$('paint').textContent='ここを塗る';
-    say(err.code===1?'位置情報が許可されていません。設定 › プライバシー › 位置情報サービス で Safari を許可してください'
-      :err.code===3?'位置の取得に時間がかかっています。もう一度どうぞ':'位置を取得できませんでした。もう一度押してください');
-  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  navigator.geolocation.getCurrentPosition(onOk,e=>{geoErr(e);onErr&&onErr()},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
-$('paint').onclick=()=>{
-  $('paint').disabled=true;$('paint').textContent='位置を取得中…';say('');
+const paintBtn=$('paint');
+paintBtn.onclick=()=>{
+  if(!me())return openSetup();
+  paintBtn.disabled=true;paintBtn.textContent='取得中…';say('');
+  const done=()=>{paintBtn.disabled=false;paintBtn.textContent='ここを塗る'};
   locate(pos=>{
-    const {latitude:lat,longitude:lng,accuracy}=pos.coords;
-    const again=addPaint(lat,lng);showHere(lat,lng,accuracy);
-    map.setView([lat,lng],Math.max(map.getZoom(),17));
+    const {latitude:lat,longitude:lng,accuracy}=pos.coords,pt={lat:+lat.toFixed(6),lng:+lng.toFixed(6)};
+    const again=paints.some(q=>q.pid===meId&&keyOf(q)===keyOf(pt));
+    emit({k:'paint',...pt});showHere(lat,lng,accuracy);map.setView([lat,lng],Math.max(map.getZoom(),17));
     const note=accuracy>60?`（精度 ±${Math.round(accuracy)}m）`:'';
-    again?say(`塗り直しました${note}`):say(`新しいマス！ ${me().name}は${shown.cells}マス${note}`,'new');
-    if(!again&&navigator.vibrate)navigator.vibrate(30);
-    $('paint').disabled=false;$('paint').textContent='ここを塗る';
-  });
+    again?say(`塗り直しました${note}`):say(`新しいマス！ これで${cells(paints.filter(q=>q.pid===meId)).size}マス${note}`,'new');
+    if(!again&&navigator.vibrate)navigator.vibrate(30);done();
+  },done);
 };
 $('locate').onclick=()=>locate(pos=>{const c=pos.coords;showHere(c.latitude,c.longitude,c.accuracy);map.setView([c.latitude,c.longitude],18)});
-$('undo').onclick=()=>{
-  for(let i=st.pts.length-1;i>=0;i--)if(st.pts[i].pid===st.cur){st.pts.splice(i,1);save();render();say('最後の1回を取り消しました');return}
-  say('取り消す記録がありません');
-};
-$('viewBtn').onclick=()=>{st.view=st.view==='me'?'all':'me';save();render()};
-$('tPlus').onclick=()=>{st.tally[st.cur]=(st.tally[st.cur]||0)+1;save();render()};
-$('tMinus').onclick=()=>{st.tally[st.cur]=Math.max(0,(st.tally[st.cur]||0)-1);save();render()};
 
-// マスをタップして色を変える
+// ---- チラシ ----
+const fly=n=>{if(!me())return openSetup();emit({k:'flyer',n});say(n>0?`チラシ +${n}`:'チラシ −1')};
+$('fPlus1').onclick=()=>fly(1);$('fPlus10').onclick=()=>fly(10);
+$('fMinus').onclick=()=>{if(sum(flyers.filter(f=>f.pid===meId))<=0){say('まだ配布数がありません');return}fly(-1)};
+
+// ---- ルート記録 ----
+let rec=null,wake=null;
+async function lockScreen(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+function flush(keepLast){
+  if(!rec||rec.pts.length<2){if(rec&&!keepLast)rec.pts=[];return}
+  emit({k:'track',x:{p:rec.pts}});
+  rec.pts=keepLast?[rec.pts[rec.pts.length-1]]:[];rec.lastFlush=Date.now();
+}
+function startRec(){
+  if(!me())return openSetup();
+  if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
+  rec={pts:[],dist:0,lastFlush:Date.now()};
+  live=L.polyline([],{color:colorOf(me().gid),weight:6,opacity:.9,dashArray:'1 9',lineCap:'round'}).addTo(map);
+  rec.watch=navigator.geolocation.watchPosition(pos=>{
+    const c=pos.coords;showHere(c.latitude,c.longitude,c.accuracy);
+    if(c.accuracy>40)return;
+    const p=[+c.latitude.toFixed(5),+c.longitude.toFixed(5)],prev=rec.pts[rec.pts.length-1];
+    if(prev){const d=dist(prev,p);if(d<8)return;if(d<300)rec.dist+=d}else map.setView(p,Math.max(map.getZoom(),17));
+    rec.pts.push(p);live.addLatLng(p);
+    $('recDist').textContent=rec.dist<1000?Math.round(rec.dist)+'m':(rec.dist/1000).toFixed(2)+'km';
+    if(rec.pts.length>=80||Date.now()-rec.lastFlush>60000)flush(true);
+  },e=>{geoErr(e);if(e.code===1)stopRec()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  $('rec').classList.add('on');$('rec').textContent='記録を止める';$('recBar').hidden=false;$('recDist').textContent='0m';
+  lockScreen();say('歩いた道が線で残ります。画面はつけたままにしてね');
+}
+function stopRec(){
+  if(!rec)return;navigator.geolocation.clearWatch(rec.watch);flush(false);
+  const d=rec.dist;rec=null;if(live){live.remove();live=null}
+  try{wake?.release()}catch(e){}wake=null;
+  $('rec').classList.remove('on');$('rec').textContent='ルート記録';$('recBar').hidden=true;
+  say(`記録しました（${d<1000?Math.round(d)+'m':(d/1000).toFixed(2)+'km'}）`);
+}
+$('rec').onclick=()=>rec?stopRec():startRec();
+addEventListener('pagehide',()=>{if(rec)flush(true)});
+
+// ---- 取り消し・表示 ----
+$('undo').onclick=()=>{
+  const all=[...paints,...tracks].filter(i=>i.pid===meId).sort((a,b)=>a.t-b.t),last=all[all.length-1];
+  if(!last){say('取り消せる記録がありません');return}
+  emit({k:'del',x:{targets:[last.id]}});say(last.k==='track'?'最後のルートを取り消しました':'最後に塗ったマスを取り消しました');
+};
+$('viewBtn').onclick=()=>{view=view==='me'?'all':'me';ls.set('as.view',view);render()};
+
+// ---- マスをタップ ----
 let sel=null;
 const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'今日':d+'日前'};
 map.on('click',e=>{
-  const [x,y]=tileOf(e.latlng.lat,e.latlng.lng,st.z),b=boundsOf(x,y,st.z);
-  sel={k:x+'/'+y,lat:(b[0][0]+b[1][0])/2,lng:(b[0][1]+b[1][1])/2};
+  if(!me())return;
+  const [x,y]=tileOf(e.latlng.lat,e.latlng.lng),b=boundsOf(x,y);
+  sel={k:x+'/'+y,lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6)};
   if(selBox)selBox.remove();
   selBox=L.rectangle(b,{weight:3,color:'#111',dashArray:'5 4',fill:false,interactive:false}).addTo(map);
-  const c=cells(st.pts.filter(p=>keyOf(p)===sel.k)).get(sel.k);
-  if(c){const who=st.people.find(p=>p.id===c.last.pid);
-    $('cellInfo').textContent=`最後に塗った人：${who?who.name:'（削除済み）'}・${grp(c.last.gid)?.name||'?'}・${ago(c.last.t)}（全部で${c.n}回）`}
-  else $('cellInfo').textContent='まだ誰も塗っていないマスです';
-  const g0=me().gid;
-  $('cellSw').innerHTML=st.groups.map(g=>`<button data-g="${esc(g.id)}" class="${g.id===g0?'on':''}"><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('');
-  clearArm(false);$('cellDlg').showModal();
+  const c=cells(paints.filter(p=>keyOf(p)===sel.k)).get(sel.k);sel.ids=c?c.ids:[];
+  $('cellInfo').textContent=c?`最後に塗った人：${nameOf(c.last.pid)}（${grp(c.last.gid)?.name||'?'}）・${ago(c.last.t)}・全部で${c.n}回`:'まだ誰も塗っていないマスです';
+  $('cellSw').innerHTML=[...groups.values()].map(g=>`<button data-g="${esc(g.id)}"><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('');
+  clearArm(false);$('cellClear').hidden=!c;$('cellDlg').showModal();
 });
 $('cellSw').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;
-  addPaint(sel.lat,sel.lng,b.dataset.g);$('cellDlg').close();say(`${grp(b.dataset.g).name}の色で塗りました`)};
+  emit({k:'paint',lat:sel.lat,lng:sel.lng,gid:b.dataset.g});$('cellDlg').close();say(`${grp(b.dataset.g)?.name}の色で塗りました`)};
 let clearArmed=false;
 function clearArm(on){clearArmed=on;$('cellClear').classList.toggle('warn',on);$('cellClear').textContent=on?'本当に消す？もう一度':'このマスを消す'}
 $('cellClear').onclick=()=>{if(!clearArmed){clearArm(true);return}
-  st.pts=st.pts.filter(p=>keyOf(p)!==sel.k);save();render();$('cellDlg').close();say('このマスの記録を消しました')};
+  emit({k:'del',x:{targets:sel.ids}});$('cellDlg').close();say('このマスを消しました')};
 $('cellClose').onclick=()=>$('cellDlg').close();
 $('cellDlg').addEventListener('close',()=>{if(selBox){selBox.remove();selBox=null}});
 
-// 人とグループ
-let delArm=null;
-function renderPeople(){
-  const n=pid=>st.pts.filter(p=>p.pid===pid);
-  $('peopleList').innerHTML=st.people.map(p=>{const g=grp(p.gid),mine=n(p.id);
-    return `<div class="item ${p.id===st.cur?'on':''}" data-p="${esc(p.id)}"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>
-    <div class="nm">${esc(p.name)}<small>${esc(g?g.name:'グループなし')}・${cells(mine).size}マス・${mine.length}回・カウンター${st.tally[p.id]||0}</small></div>
-    <button data-move="${esc(p.id)}">組替</button>${st.people.length>1?`<button data-del="${esc(p.id)}" class="${delArm===p.id?'warn':''}">${delArm===p.id?'消す?':'削除'}</button>`:''}</div>`}).join('');
-  $('groupList').innerHTML=st.groups.map(g=>{const used=st.people.some(p=>p.gid===g.id);
-    return `<div class="item"><input type="color" value="${esc(g.color)}" data-gc="${esc(g.id)}" aria-label="${esc(g.name)}の色">
-    <div class="nm">${esc(g.name)}<small>${st.people.filter(p=>p.gid===g.id).map(p=>esc(p.name)).join('、')||'メンバーなし'}</small></div>
-    ${used?'':`<button data-gdel="${esc(g.id)}">削除</button>`}</div>`}).join('');
-  $('newPersonG').innerHTML=st.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
-  $('newGroupC').value=PAL[st.groups.length%PAL.length];
+// ---- 集計 ----
+let range='today';
+function renderSum(){
+  const now=Date.now(),start=range==='today'?new Date().setHours(0,0,0,0):range==='week'?now-7*DAY:0;
+  const f=flyers.filter(i=>i.t>=start);
+  const gRows=[...groups.values()].map(g=>({name:g.name,color:g.color,n:sum(f.filter(i=>i.gid===g.id)),m:[...people.values()].filter(p=>p.gid===g.id).length}));
+  const pRows=[...people.values()].map(p=>({name:p.name,color:colorOf(p.gid),n:sum(f.filter(i=>i.pid===p.id)),g:grp(p.gid)?.name||''}));
+  const bars=(rows,sub)=>{rows.sort((a,b)=>b.n-a.n);const max=Math.max(1,...rows.map(r=>r.n));
+    return rows.map(r=>`<div class="bar"><div class="lab"><span><i class="dot" style="background:${esc(r.color)}"></i> ${esc(r.name)} <small>${esc(sub(r))}</small></span><b>${r.n.toLocaleString()}枚</b></div>
+      <div class="trk"><i style="width:${Math.max(0,r.n)/max*100}%;background:${esc(r.color)}"></i></div></div>`).join('')||'<p class="note">まだありません</p>'};
+  $('sumGroups').innerHTML=bars(gRows,r=>r.m+'人');
+  $('sumPeople').innerHTML=bars(pRows,r=>r.g);
+  for(const b of document.querySelectorAll('#sumDlg .seg button'))b.classList.toggle('on',b.dataset.r===range);
 }
-$('who').onclick=()=>{delArm=null;renderPeople();$('peopleDlg').showModal()};
-$('peopleClose').onclick=()=>$('peopleDlg').close();
-$('peopleList').onclick=e=>{
-  const mv=e.target.closest('[data-move]'),del=e.target.closest('[data-del]'),it=e.target.closest('[data-p]');
-  if(mv){const p=st.people.find(q=>q.id===mv.dataset.move),i=st.groups.findIndex(g=>g.id===p.gid);
-    p.gid=st.groups[(i+1)%st.groups.length].id;save();render();renderPeople();return}
-  if(del){const id=del.dataset.del;if(delArm!==id){delArm=id;renderPeople();return}
-    st.people=st.people.filter(p=>p.id!==id);st.pts=st.pts.filter(p=>p.pid!==id);delete st.tally[id];delArm=null;ensure();save();render();renderPeople();return}
-  if(it){st.cur=it.dataset.p;save();render();$('peopleDlg').close();say(`${me().name}に切り替えました`)}
-};
-$('addPerson').onclick=()=>{const name=$('newPerson').value.trim();if(!name){$('newPerson').focus();return}
-  const p={id:uid(),name,gid:$('newPersonG').value||st.groups[0].id};st.people.push(p);st.cur=p.id;$('newPerson').value='';save();render();renderPeople()};
-$('addGroup').onclick=()=>{const name=$('newGroup').value.trim();if(!name){$('newGroup').focus();return}
-  st.groups.push({id:uid(),name,color:$('newGroupC').value});$('newGroup').value='';save();render();renderPeople()};
-$('groupList').addEventListener('input',e=>{const id=e.target.dataset.gc;if(!id)return;grp(id).color=e.target.value;save();render()});
-$('groupList').onclick=e=>{const b=e.target.closest('[data-gdel]');if(!b)return;
-  st.groups=st.groups.filter(g=>g.id!==b.dataset.gdel);ensure();save();render();renderPeople()};
+$('openSum').onclick=()=>{renderSum();$('sumDlg').showModal();sync()};
+$('sumDlg').querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b){range=b.dataset.r;renderSum()}};
+$('sumClose').onclick=()=>$('sumDlg').close();
 
-// 設定
+// ---- 人とグループ ----
+function renderTeam(){
+  $('groupList').innerHTML=[...groups.values()].map(g=>`<div class="item"><input type="color" value="${esc(g.color)}" data-gc="${esc(g.id)}" aria-label="${esc(g.name)}の色">
+    <div class="nm">${esc(g.name)}<small>${[...people.values()].filter(p=>p.gid===g.id).map(p=>esc(p.name)).join('、')||'メンバーなし'}</small></div></div>`).join('');
+  $('memberList').innerHTML=[...people.values()].map(p=>`<div class="item"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>
+    <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>${esc(grp(p.gid)?.name||'')}・チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚</small></div>
+    ${p.id===meId?`<button data-move="1">グループ変更</button>`:''}</div>`).join('');
+  $('addGrpColor').value=PAL[groups.size%PAL.length];
+}
+$('who').onclick=()=>{if(!me())return openSetup();renderTeam();$('teamDlg').showModal()};
+$('teamClose').onclick=()=>$('teamDlg').close();
+$('groupList').addEventListener('change',e=>{const id=e.target.dataset.gc,g=grp(id);if(!g)return;
+  emit({k:'group',gid:id,name:g.name,x:{color:e.target.value}})});
+$('memberList').onclick=e=>{if(!e.target.closest('[data-move]'))return;
+  const gs=[...groups.keys()],i=gs.indexOf(me().gid),next=gs[(i+1)%gs.length];
+  emit({k:'person',pid:meId,gid:next,name:me().name});say(`${grp(next).name}に移りました`)};
+$('addGrp').onclick=()=>{const name=$('addGrpName').value.trim();if(!name){$('addGrpName').focus();return}
+  emit({k:'group',gid:uid(),name,x:{color:$('addGrpColor').value}});$('addGrpName').value=''};
+$('switchMe').onclick=()=>{$('teamDlg').close();openSetup(2)};
+
+// ---- はじめに ----
+function openSetup(step){
+  const s2=step===2||(!!pass&&step!==1);
+  $('step1').hidden=s2;$('step2').hidden=!s2;
+  if(s2)renderPick();
+  if(!$('setupDlg').open)$('setupDlg').showModal();
+}
+$('setupDlg').addEventListener('cancel',e=>{if(!pass||!me())e.preventDefault()});
+function renderPick(){
+  $('pickList').innerHTML=[...people.values()].map(p=>`<button class="item" data-pick="${esc(p.id)}"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i><span class="nm">${esc(p.name)}<small>${esc(grp(p.gid)?.name||'')}</small></span></button>`).join('')||'<p class="note" style="margin:0">まだ誰も登録していません</p>';
+  const s=$('newNameG'),keep=s.value,had=s.options.length;
+  s.innerHTML=[...groups.values()].map(g=>`<option value="${esc(g.id)}">${esc(g.name)}に入る</option>`).join('')+'<option value="">新しいグループを作る</option>';
+  if(had&&[...s.options].some(o=>o.value===keep))s.value=keep;
+  if(!had)$('newGrpColor').value=PAL[groups.size%PAL.length];
+  $('newGroupRow').hidden=!!s.value;
+}
+$('newNameG').onchange=()=>{$('newGroupRow').hidden=!!$('newNameG').value};
+$('passOk').onclick=async()=>{
+  const v=$('passIn').value.trim();if(!v)return;
+  $('passOk').disabled=true;$('passErr').textContent='確認中…';
+  const old=pass;pass=v;
+  try{server={rows:[],next:0};const j=await call({action:'pull',since:0});server.rows=j.rows;server.next=j.next;saveS();
+    ls.set('as.pass',v);$('passErr').textContent='';rebuild();openSetup(2);sync()}
+  catch(e){pass=old;$('passErr').textContent=e.message==='key'?'合言葉がちがいます':'つながりませんでした。電波を確認してください'}
+  $('passOk').disabled=false;
+};
+$('pickList').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;
+  meId=b.dataset.pick;ls.set('as.me',meId);$('setupDlg').close();render();say(`${me().name}としてはじめます`)};
+$('nameOk').onclick=()=>{
+  const name=$('newName').value.trim();if(!name){$('nameErr').textContent='名前を入れてください';return}
+  let gid=$('newNameG').value;
+  if(!gid){const gn=$('newGrpName').value.trim();if(!gn){$('nameErr').textContent='グループ名を入れてください';return}
+    gid=uid();emit({k:'group',gid,name:gn,x:{color:$('newGrpColor').value}})}
+  meId=uid();ls.set('as.me',meId);emit({k:'person',pid:meId,gid,name});
+  $('newName').value='';$('nameErr').textContent='';$('setupDlg').close();say(`${name}さん、よろしく！`);
+};
+
+// ---- 設定 ----
 const menu=$('menu');
-$('openMenu').onclick=()=>{$('size').value=String(st.z);resetArm(false);menu.showModal()};
+$('openMenu').onclick=()=>{$('size').value=String(z);menu.showModal()};
 $('close').onclick=()=>menu.close();
-$('size').onchange=e=>{st.z=+e.target.value;save();render()};
-$('export').onclick=()=>{
-  const a=document.createElement('a'),d=new Date();
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:'application/json'}));
-  a.download=`ashiato-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-};
-$('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{
-    const d=JSON.parse(await f.text());if(!Array.isArray(d.pts))throw 0;
-    for(const g of d.groups||[])if(g&&g.id&&!grp(g.id))st.groups.push({id:String(g.id),name:String(g.name),color:String(g.color)});
-    for(const p of d.people||[])if(p&&p.id&&!st.people.some(q=>q.id===p.id))st.people.push({id:String(p.id),name:String(p.name),gid:String(p.gid)});
-    const seen=new Set(st.pts.map(p=>p.t+'|'+p.pid));let add=0;
-    for(const p of d.pts)if(typeof p.lat==='number'&&typeof p.lng==='number'&&typeof p.t==='number'&&!seen.has(p.t+'|'+p.pid)){
-      st.pts.push({lat:p.lat,lng:p.lng,t:p.t,pid:String(p.pid||st.people[0].id),gid:String(p.gid||st.groups[0].id)});add++}
-    for(const [k,v] of Object.entries(d.tally||{}))if(typeof v==='number')st.tally[k]=Math.max(st.tally[k]||0,v);
-    st.pts.sort((a,b)=>a.t-b.t);save();render();menu.close();say(`${add}件の記録を読み込みました`);
-  }catch(_){say('読み込めないファイルでした')}
-  e.target.value='';
-};
-let armed=false;
-function resetArm(on){armed=on;$('reset').classList.toggle('warn',on);$('reset').textContent=on?'本当に全部消す？もう一度押す':'全部消す'}
-$('reset').onclick=()=>{if(!armed){resetArm(true);return}st.pts=[];st.tally={};save();render();resetArm(false);menu.close();say('記録をすべて消しました')};
+$('size').onchange=e=>{z=+e.target.value;ls.set('as.z',z);render()};
+$('syncNow').onclick=()=>{sync();menu.close()};
+$('logout').onclick=()=>{menu.close();openSetup(1)};
 
-render();fit();
-if(!st.pts.length)say('「ここを塗る」で今いるマス、地図をタップで好きなマスを塗れます');
+rebuild();fit();showSync();
+if(!pass)openSetup(1);else{if(!me())openSetup(2);sync()}
 }
 </script>
 </body>
