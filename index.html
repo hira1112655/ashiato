@@ -13,6 +13,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16120f);--ink:light-dark(#1b1410,#f6efe9);--sub:light-dark(#7a6a60,#b5a69b);--line:light-dark(#e6dbd2,#3a2f25);--soft:light-dark(#f6f1ed,#241d17);--acc:#ff5a1f;--rec:#e0242b}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 #map{position:fixed;inset:0;bottom:var(--ph,340px);background:#e8e2dc}
@@ -253,7 +254,8 @@ const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}
 const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
   lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
 function rebuild(){
-  const all=server.rows.map(fromRow),ids=new Set(all.map(i=>i.id));
+  const all=[],ids=new Set();
+  for(const r of server.rows){const i=fromRow(r);if(!ids.has(i.id)){ids.add(i.id);all.push(i)}}
   for(const q of queue)if(!ids.has(q.id))all.push({...q,x:parseX(q.x)});
   const dead=new Set();for(const i of all)if(i.k==='del')for(const t of i.x.targets||[])dead.add(t);
   groups=new Map();people=new Map();ftypes=new Map();assigns=new Map();paints=[];flyers=[];tracks=[];pins=[];
@@ -630,11 +632,11 @@ $('newNameG').onchange=()=>{$('newGroupRow').hidden=!!$('newNameG').value};
 $('passOk').onclick=async()=>{
   const v=$('passIn').value.trim();if(!v)return;
   $('passOk').disabled=true;$('passErr').textContent='確認中…';
-  const old=pass;pass=v;
-  try{server={rows:[],next:0};const j=await call({action:'pull',since:0});server.rows=j.rows;server.next=j.next;saveS();
-    ls.set('as.pass',v);$('passErr').textContent='';rebuild();openSetup(2);sync()}
+  const old=pass;pass=v;syncing=true;
+  try{const j=await call({action:'pull',since:0});server={rows:j.rows,next:j.next};saveS();
+    ls.set('as.pass',v);$('passErr').textContent='';syncing=false;rebuild();openSetup(2);sync()}
   catch(e){pass=old;$('passErr').textContent=e.message==='key'?'合言葉がちがいます':'つながりませんでした。電波を確認してください'}
-  $('passOk').disabled=false;
+  syncing=false;$('passOk').disabled=false;
 };
 $('pickList').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;
   meId=b.dataset.pick;ls.set('as.me',meId);$('setupDlg').close();render();say(`${me().name}としてはじめます`)};
