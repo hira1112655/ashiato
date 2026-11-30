@@ -78,6 +78,9 @@ dialog::backdrop{background:#0006}
 .swatches button.on{border-color:var(--ink)}
 .warn{background:#d92d20!important;color:#fff!important;border-color:#d92d20!important}
 .ngbtn{background:#d92d20!important;color:#fff!important;border:0!important;font-weight:700}
+.form2{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}
+.form2 label{font-size:13px;color:var(--sub);white-space:nowrap}
+.dlg textarea{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;font-family:inherit}
 .note{display:block;color:var(--sub);margin-top:12px;font-size:13px}
 .err{color:#d92d20;font-size:14px;min-height:1.3em;margin:6px 0 0}
 .bars{display:grid;gap:8px}
@@ -130,6 +133,7 @@ dialog::backdrop{background:#0006}
   <div class="row">
     <button id="undo">取り消し</button>
     <button id="openSum">集計</button>
+    <button id="openRep">報告</button>
     <button id="viewBtn"></button>
     <button id="openMenu">設定</button>
   </div>
@@ -170,6 +174,26 @@ dialog::backdrop{background:#0006}
   <h3>担当エリアの進み具合（2週間以内に回ったマス）</h3>
   <div class="bars" id="sumAreas"></div>
   <div class="row"><button id="sumClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="repDlg">
+  <h2>Slack ポスティング報告</h2>
+  <p class="note" style="margin-top:0">今日の記録から下書きを作りました。空いているところを入れて、コピーしてください。</p>
+  <div class="form2">
+    <label for="rTeam">チーム</label><input type="text" id="rTeam" placeholder="例：:鮫島:">
+    <label for="rDate">日付</label><input type="text" id="rDate">
+    <label for="rTime">時間</label><input type="text" id="rTime" placeholder="例：8-9.5">
+    <label for="rPpl">人員</label><input type="text" id="rPpl">
+    <label for="rNum">部数</label><input type="text" id="rNum">
+    <label for="rPlace">場所</label><input type="text" id="rPlace" placeholder="場所を調べています…">
+    <label for="rMiko">見込み</label><input type="text" id="rMiko" placeholder="例：ある">
+    <label for="rNuri">ヌリヌリ</label><input type="text" id="rNuri" placeholder="例：今日">
+    <label for="rWord">一言</label><input type="text" id="rWord" placeholder="ひとこと">
+  </div>
+  <h3>下書き（ここでも直せます）</h3>
+  <textarea id="rText" rows="10"></textarea>
+  <div class="row"><button class="btn primary" id="rSlack">コピーして Slack を開く</button></div>
+  <div class="row"><button id="rCopy">コピーだけ</button><button id="rClose">閉じる</button></div>
 </dialog>
 
 <dialog class="dlg" id="cellDlg">
@@ -445,15 +469,15 @@ let rec=null,wake=null;
 async function lockScreen(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
 function flush(keepLast){
   if(!rec||rec.pts.length<2){if(rec&&!keepLast)rec.pts=[];return}
-  emit({k:'track',x:{p:rec.pts}});
-  rec.pts=keepLast?[rec.pts[rec.pts.length-1]]:[];rec.lastFlush=Date.now();
+  emit({k:'track',x:{p:rec.pts,s:rec.chunkStart||rec.lastFlush}});
+  rec.pts=keepLast?[rec.pts[rec.pts.length-1]]:[];rec.lastFlush=Date.now();rec.chunkStart=Date.now();
 }
 function updRec(){if(!rec)return;const d=fmtDist(rec.dist),m=Math.floor((Date.now()-rec.start)/60000);
   $('recDist').textContent=d;$('darkDist').textContent=d;$('darkTime').textContent=m<60?m+'分':Math.floor(m/60)+'時間'+(m%60)+'分'}
 function startRec(){
   if(!me())return openSetup();
   if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
-  rec={pts:[],dist:0,lastFlush:Date.now(),start:Date.now()};
+  rec={pts:[],dist:0,lastFlush:Date.now(),start:Date.now(),chunkStart:Date.now()};
   live=L.polyline([],{color:colorOf(me().gid),weight:6,opacity:.9,dashArray:'1 9',lineCap:'round'}).addTo(map);
   const onPos=c=>{
     if(!rec)return;showHere(c.latitude,c.longitude,c.accuracy);
@@ -603,6 +627,71 @@ $('openSum').onclick=()=>{renderSum();$('sumDlg').showModal();sync()};
 $('sumRange').onclick=e=>{const b=e.target.closest('button');if(b){range=b.dataset.r;renderSum()}};
 $('sumType').onclick=e=>{const b=e.target.closest('button');if(b){typeF=b.dataset.t;renderSum()}};
 $('sumClose').onclick=()=>$('sumDlg').close();
+
+// ---- Slack ポスティング報告の下書き ----
+const SLACK_URL='https://toshin-kitanara.slack.com/archives/C0ATSA1MUA1'; // #03_共有_ポスティング
+const actStart=i=>i.k==='track'&&i.x.s?+i.x.s:i.t;
+const hrs=t=>{const d=new Date(t);return String(d.getHours()+Math.round(d.getMinutes()/30)/2)};
+function repSession(){
+  const p=me();if(!p)return null;
+  const d0=new Date();d0.setHours(0,0,0,0);
+  const acts=[...paints,...flyers,...tracks].filter(i=>i.t>=+d0);
+  const mine=acts.filter(i=>i.pid===meId).map(i=>({s:actStart(i),e:i.t})).sort((a,b)=>a.e-b.e);
+  if(!mine.length&&!rec)return {none:true};
+  // いちばん最近の回（2時間以上あいたら別の回とみなす）
+  let st=rec?rec.start:mine[mine.length-1].s,en=rec?Date.now():mine[mine.length-1].e;
+  for(let k=mine.length-1;k>=0;k--){if(st-mine[k].e>2*3600e3)break;st=Math.min(st,mine[k].s);en=Math.max(en,mine[k].e)}
+  const w0=st-30*60e3,w1=en+30*60e3;
+  const team=acts.filter(i=>i.gid===p.gid&&i.t>=w0&&actStart(i)<=w1);
+  const cnt=new Map([[meId,0]]);
+  for(const i of team){if(!cnt.has(i.pid))cnt.set(i.pid,0);if(i.k==='flyer')cnt.set(i.pid,cnt.get(i.pid)+i.n)}
+  const pts=[];for(const i of team){if(i.k==='paint')pts.push([i.lat,i.lng]);else if(i.k==='track')pts.push(...i.x.p)}
+  if(rec)pts.push(...rec.pts);
+  return {st,en,cnt,pts};
+}
+const placeCache=new Map(ls.get('as.places',[]));
+async function placeName(lat,lng){
+  const k=(+lat).toFixed(3)+','+(+lng).toFixed(3);if(placeCache.has(k))return placeCache.get(k);
+  try{
+    const j=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lng}`).then(r=>r.json());
+    const n=String(j?.results?.lv01Nm||'').replace(/[　\s]/g,'').replace(/[0-9０-９一二三四五六七八九十]+丁目$/,'').replace(/^[－-]$/,'');
+    placeCache.set(k,n);ls.set('as.places',[...placeCache].slice(-400));return n;
+  }catch(e){return ''}
+}
+async function placesOf(pts){
+  if(!pts.length)return '';
+  const step=Math.max(1,Math.floor(pts.length/12)),s=[];for(let i=0;i<pts.length;i+=step)s.push(pts[i]);s.push(pts[pts.length-1]);
+  const names=await Promise.all(s.map(([a,b])=>placeName(a,b)));
+  return [...new Set(names.filter(Boolean))].slice(0,5).join('、');
+}
+const rIds=['rTeam','rDate','rTime','rPpl','rNum','rPlace','rMiko','rNuri','rWord'];
+function repText(){const v=id=>$(id).value.trim();
+  return `【ポスティング報告】\nチーム：${v('rTeam')}\n日付：${v('rDate')}\n時間：${v('rTime')}\n人員：${v('rPpl')}\n部数：${v('rNum')}\n場所：${v('rPlace')}\n見込み：${v('rMiko')}\nヌリヌリ：${v('rNuri')}\n一言：${v('rWord')}`}
+for(const id of rIds)$(id).addEventListener('input',()=>{$('rText').value=repText();if(id==='rTeam')ls.set('as.rteam',$('rTeam').value)});
+async function openRep(){
+  if(!me())return openSetup();
+  const s=repSession(),now=new Date();
+  $('rTeam').value=ls.get('as.rteam','')||grp(me().gid)?.name||'';
+  $('rDate').value=`${now.getMonth()+1}/${now.getDate()}`;
+  for(const id of ['rTime','rPpl','rNum','rPlace','rMiko','rNuri','rWord'])$(id).value='';
+  if(s&&!s.none){
+    $('rTime').value=`${hrs(s.st)}-${hrs(s.en)}`;
+    const ids=[...s.cnt.keys()];
+    $('rPpl').value=ids.map(nameOf).join('、');
+    $('rNum').value=ids.length>1?ids.map(i=>nameOf(i)+s.cnt.get(i)).join('、'):String(s.cnt.get(meId));
+  }else{$('rPpl').value=me().name;say('今日の記録がまだないので、空欄を入れてください')}
+  $('rText').value=repText();$('repDlg').showModal();
+  if(s&&s.pts?.length){$('rPlace').placeholder='場所を調べています…';const pl=await placesOf(s.pts);
+    if(!$('rPlace').value){$('rPlace').value=pl;$('rText').value=repText()}$('rPlace').placeholder=pl?'':'例：習志野台'}
+  else $('rPlace').placeholder='例：習志野台';
+}
+async function copyRep(){const t=$('rText').value;
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const a=$('rText');a.focus();a.select();try{return document.execCommand('copy')}catch(_){return false}}}
+$('openRep').onclick=openRep;
+$('rCopy').onclick=async()=>{say(await copyRep()?'コピーしました。Slack に貼り付けてください':'コピーできませんでした。下書きを長押ししてコピーしてください')};
+$('rSlack').onclick=async()=>{const ok=await copyRep();say(ok?'コピーしました。Slack で貼り付けてください':'コピーできませんでした');$('repDlg').close();if(ok){const w=window.open(SLACK_URL,'_blank');if(!w)location.href=SLACK_URL}};
+$('rClose').onclick=()=>$('repDlg').close();
 
 // ---- 人とグループ・チラシの種類 ----
 function renderTeam(){
