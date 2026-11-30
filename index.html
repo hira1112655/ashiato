@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="あしあと">
+<meta name="theme-color" content="#ff5a1f">
+<title>あしあとマップ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16120f);--ink:light-dark(#1b1410,#f6efe9);--sub:light-dark(#7a6a60,#b5a69b);--line:light-dark(#eee3db,#33291f);--acc:#ff5a1f;--accd:#c23a0c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;-webkit-tap-highlight-color:transparent}
+#map{position:fixed;inset:0;bottom:var(--ph,240px);background:#e8e2dc}
+.fab{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 14px);z-index:500;width:48px;height:48px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px #0003;display:grid;place-items:center}
+.fab svg{width:24px;height:24px}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0002;padding:14px max(18px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom))}
+.stats{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;align-items:end;margin-bottom:12px}
+.stat b{display:block;font-size:clamp(30px,9vw,44px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat:first-child b{color:var(--acc);font-size:clamp(40px,13vw,60px)}
+.stat span{font-size:13px;color:var(--sub)}
+#paint{width:100%;height:64px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 0 var(--accd);transition:transform .08s}
+#paint:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accd)}
+#paint:disabled{opacity:.7}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button,.dlg button,.dlg select{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px}
+#msg{min-height:1.5em;margin:10px 0 0;font-size:15px;text-align:center;color:var(--sub)}
+#msg.new{color:var(--acc);font-weight:700}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}#paint{transition:none}}
+dialog.dlg{border:0;border-radius:18px;padding:20px;width:min(92vw,420px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0006}
+.dlg h2{margin:0 0 14px;font-size:20px}
+.dlg label{display:block;font-size:14px;color:var(--sub);margin:12px 0 6px}
+.dlg select{width:100%;padding:0 10px;font-size:16px}
+.dlg .row{flex-wrap:wrap}
+#reset.warn{background:#d92d20;color:#fff;border-color:#d92d20}
+.dlg small{display:block;color:var(--sub);margin-top:12px;font-size:13px}
+.leaflet-control-attribution{font-size:10px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<button class="fab" id="locate" aria-label="現在地を表示">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+</button>
+
+<section class="panel" id="panel">
+  <div class="stats">
+    <div class="stat"><b id="cells">0</b><span>塗ったマス</span></div>
+    <div class="stat"><b id="today">0</b><span>今日の新マス</span></div>
+    <div class="stat"><b id="stamps">0</b><span>押した回数</span></div>
+  </div>
+  <button id="paint">ここを塗る</button>
+  <div class="row">
+    <button id="undo">1つ取り消す</button>
+    <button id="openMenu">設定・バックアップ</button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+</section>
+
+<dialog class="dlg" id="menu">
+  <h2>設定・バックアップ</h2>
+  <label for="size">マスの大きさ</label>
+  <select id="size">
+    <option value="17">大きめ（一辺 約250m）</option>
+    <option value="18">ふつう（一辺 約120m）</option>
+    <option value="19">小さめ（一辺 約60m）</option>
+  </select>
+  <label>バックアップ</label>
+  <div class="row">
+    <button id="export">書き出す</button>
+    <button id="importBtn">読み込む</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <label>データ</label>
+  <div class="row"><button id="reset">全部消す</button></div>
+  <div class="row"><button id="close">閉じる</button></div>
+  <small>記録はこのiPhoneのSafariの中だけに保存されます。時々「書き出す」でバックアップしておくと安心です。マスの大きさは東京あたりでの目安で、変えても記録は消えません。</small>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const KEY='ashiato.v1';
+let st={pts:[],z:18};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.pts))st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// パネルの高さに合わせて地図を調整
+const panel=$('panel');
+const fit=()=>{document.documentElement.style.setProperty('--ph',panel.offsetHeight-16+'px');map.invalidateSize()};
+
+const last=st.pts[st.pts.length-1];
+const map=L.map('map',{zoomControl:false}).setView(last?[last.lat,last.lng]:[35.681,139.767],16);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+let me=null;
+new ResizeObserver(fit).observe(panel);
+
+// 地図タイルと同じ区切りでマスを作る（どこでも正方形に見える）
+const tileOf=(lat,lng,z)=>{const n=2**z,r=lat*Math.PI/180;
+  return [Math.floor((lng+180)/360*n),Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)]};
+const boundsOf=(x,y,z)=>{const n=2**z,lng=v=>v/n*360-180,lat=v=>180/Math.PI*Math.atan(Math.sinh(Math.PI-2*Math.PI*v/n));
+  return [[lat(y+1),lng(x)],[lat(y),lng(x+1)]]};
+const keyOf=p=>tileOf(p.lat,p.lng,st.z).join('/');
+const cells=()=>{const m=new Map();for(const p of st.pts){const k=keyOf(p);const c=m.get(k);
+  if(c)c.n++;else{const [x,y]=k.split('/').map(Number);m.set(k,{x,y,n:1,first:p.t})}}return m};
+
+const shown={cells:0,today:0,stamps:0};
+function countTo(id,to){
+  const el=$(id),from=shown[id];shown[id]=to;
+  if(from===to){el.textContent=to;return}
+  if(to>from){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+  if(reduce){el.textContent=to;return}
+  const t0=performance.now(),d=450;
+  const step=t=>{const k=Math.min(1,(t-t0)/d);el.textContent=Math.round(from+(to-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function render(){
+  layer.clearLayers();
+  const m=cells(),start=new Date().setHours(0,0,0,0);let today=0;
+  for(const c of m.values()){
+    if(c.first>=start)today++;
+    L.rectangle(boundsOf(c.x,c.y,st.z),{weight:1,color:'#c23a0c',fillColor:'#ff5a1f',fillOpacity:Math.min(.3+.12*(c.n-1),.8),interactive:false}).addTo(layer);
+  }
+  countTo('cells',m.size);countTo('today',today);countTo('stamps',st.pts.length);
+}
+const say=(t,cls='')=>{const m=$('msg');m.textContent=t;m.className=cls};
+
+function showMe(lat,lng,acc){
+  if(me)me.remove();
+  me=L.layerGroup([
+    L.circle([lat,lng],{radius:acc,weight:0,fillColor:'#2b7bff',fillOpacity:.12,interactive:false}),
+    L.circleMarker([lat,lng],{radius:7,weight:3,color:'#fff',fillColor:'#2b7bff',fillOpacity:1,interactive:false})
+  ]).addTo(map);
+}
+function locate(onOk){
+  if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
+  navigator.geolocation.getCurrentPosition(onOk,err=>{
+    $('paint').disabled=false;$('paint').textContent='ここを塗る';
+    say(err.code===1?'位置情報が許可されていません。設定 › プライバシー › 位置情報サービス で Safari を許可してください'
+      :err.code===3?'位置の取得に時間がかかっています。空が見える場所でもう一度どうぞ'
+      :'位置を取得できませんでした。もう一度押してください');
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+
+$('paint').onclick=()=>{
+  $('paint').disabled=true;$('paint').textContent='位置を取得中…';say('');
+  locate(pos=>{
+    const {latitude:lat,longitude:lng,accuracy}=pos.coords;
+    const p={lat:+lat.toFixed(6),lng:+lng.toFixed(6),t:Date.now(),acc:Math.round(accuracy)};
+    const k=keyOf(p),before=st.pts.filter(q=>keyOf(q)===k).length;
+    st.pts.push(p);save();render();showMe(lat,lng,accuracy);
+    map.setView([lat,lng],Math.max(map.getZoom(),17));
+    const note=accuracy>100?`（精度 ±${Math.round(accuracy)}m）`:'';
+    before?say(`このマスは${before+1}回目${note}`):say(`新しいマス！ これで${shown.cells}マス${note}`,'new');
+    if(!before&&navigator.vibrate)navigator.vibrate(30);
+    $('paint').disabled=false;$('paint').textContent='ここを塗る';
+  });
+};
+$('locate').onclick=()=>locate(pos=>{const c=pos.coords;showMe(c.latitude,c.longitude,c.accuracy);map.setView([c.latitude,c.longitude],17)});
+$('undo').onclick=()=>{if(!st.pts.length){say('取り消す記録がありません');return}st.pts.pop();save();render();say('最後の1回を取り消しました')};
+
+// 設定
+const menu=$('menu');
+$('openMenu').onclick=()=>{$('size').value=String(st.z);resetArm(false);menu.showModal()};
+$('close').onclick=()=>menu.close();
+$('size').onchange=e=>{st.z=+e.target.value;save();render()};
+$('export').onclick=()=>{
+  const blob=new Blob([JSON.stringify(st)],{type:'application/json'});
+  const a=document.createElement('a'),d=new Date();
+  a.href=URL.createObjectURL(blob);a.download=`ashiato-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());if(!Array.isArray(d.pts))throw 0;
+    const seen=new Set(st.pts.map(p=>p.t));let add=0;
+    for(const p of d.pts)if(typeof p.lat==='number'&&typeof p.lng==='number'&&typeof p.t==='number'&&!seen.has(p.t)){st.pts.push(p);add++}
+    st.pts.sort((a,b)=>a.t-b.t);save();render();menu.close();say(`${add}件の記録を読み込みました`);
+  }catch(_){say('読み込めないファイルでした')}
+  e.target.value='';
+};
+let armed=false;
+function resetArm(on){armed=on;const b=$('reset');b.classList.toggle('warn',on);b.textContent=on?'本当に消す？もう一度押す':'全部消す'}
+$('reset').onclick=()=>{if(!armed){resetArm(true);return}st.pts=[];save();render();resetArm(false);menu.close();say('記録をすべて消しました')};
+
+render();fit();
+if(!st.pts.length)say('外に出て「ここを塗る」を押すと、今いるマスが塗られます');
+}
+</script>
+</body>
+</html>
