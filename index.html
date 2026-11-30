@@ -222,6 +222,11 @@ dialog::backdrop{background:#0006}
     <option value="19">ふつう（一辺 約60m）</option>
     <option value="20">細かい（一辺 約30m）</option>
   </select>
+  <div id="apkBox" hidden>
+    <h3>Androidアプリ版</h3>
+    <p class="note" style="margin-top:0">画面を消してもルート記録が続くアプリ版があります（無料）。</p>
+    <div class="row"><a class="btn primary" style="display:grid;place-items:center;text-decoration:none" href="https://github.com/hira1112655/ashiato/releases/latest/download/ashiato.apk">アプリをダウンロード</a></div>
+  </div>
   <h3>同期</h3>
   <div class="row"><button id="syncNow">今すぐ同期</button><button id="logout">合言葉を入れ直す</button></div>
   <div class="row"><button id="close">閉じる</button></div>
@@ -235,6 +240,8 @@ const API='https://script.google.com/macros/s/AKfycbyNMJI79oMKAY3k-fkFO3gkGqFxPq
 const DAY=864e5,FADE=14*DAY;
 const PAL=['#ff5a1f','#2b7bff','#9b5de5','#e5317a','#f2b705','#00a6a6','#3a3a3a'];
 const ANDROID=/Android/i.test(navigator.userAgent);
+const CAP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const BG=CAP&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('BackgroundGeolocation'):null;
 const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -448,20 +455,31 @@ function startRec(){
   if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
   rec={pts:[],dist:0,lastFlush:Date.now(),start:Date.now()};
   live=L.polyline([],{color:colorOf(me().gid),weight:6,opacity:.9,dashArray:'1 9',lineCap:'round'}).addTo(map);
-  rec.watch=navigator.geolocation.watchPosition(pos=>{
-    const c=pos.coords;showHere(c.latitude,c.longitude,c.accuracy);
+  const onPos=c=>{
+    if(!rec)return;showHere(c.latitude,c.longitude,c.accuracy);
     if(c.accuracy>40)return;
     const p=[+c.latitude.toFixed(5),+c.longitude.toFixed(5)],prev=rec.pts[rec.pts.length-1];
     if(prev){const d=dist(prev,p);if(d<8)return;if(d<300)rec.dist+=d}else map.setView(p,Math.max(map.getZoom(),17));
     rec.pts.push(p);live.addLatLng(p);updRec();
     if(rec.pts.length>=80||Date.now()-rec.lastFlush>60000)flush(true);
-  },e=>{geoErr(e);if(e.code===1)stopRec()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  };
+  if(BG){ // Androidアプリ版：画面を消しても記録が続く
+    const r=rec;
+    BG.addWatcher({backgroundTitle:'あしあとマップ',backgroundMessage:'ルートを記録しています',requestPermissions:true,stale:false,distanceFilter:5},(loc,err)=>{
+      if(err){if(err.code==='NOT_AUTHORIZED'){say('位置情報が許可されていません。アプリの設定で位置情報を許可してください');try{BG.openSettings()}catch(_){}}stopRec();return}
+      if(loc)onPos({latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy||0});
+    }).then(id=>{if(rec===r)r.bgId=id;else BG.removeWatcher({id})}).catch(()=>{say('位置情報を取得できませんでした');stopRec()});
+  }else{
+    rec.watch=navigator.geolocation.watchPosition(pos=>onPos(pos.coords),e=>{geoErr(e);if(e.code===1)stopRec()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  }
   rec.timer=setInterval(updRec,30000);
   $('rec').classList.add('on');$('rec').textContent='記録を止める';$('recBar').hidden=false;updRec();
-  lockScreen();say('歩いた道が線で残ります。画面はつけたままにしてね');
+  if(BG)say('記録中です。画面を消しても記録は続きます');else{lockScreen();say('歩いた道が線で残ります。画面はつけたままにしてね')}
 }
 function stopRec(){
-  if(!rec)return;navigator.geolocation.clearWatch(rec.watch);clearInterval(rec.timer);flush(false);
+  if(!rec)return;
+  if(BG){if(rec.bgId!=null)BG.removeWatcher({id:rec.bgId}).catch(()=>{})}else navigator.geolocation.clearWatch(rec.watch);
+  clearInterval(rec.timer);flush(false);
   const d=rec.dist;rec=null;if(live){live.remove();live=null}
   try{wake?.release()}catch(e){}wake=null;$('dark').hidden=true;
   $('rec').classList.remove('on');$('rec').textContent='ルート記録';$('recBar').hidden=true;
@@ -651,7 +669,8 @@ $('nameOk').onclick=()=>{
 
 // ---- 設定 ----
 const menu=$('menu');
-$('openMenu').onclick=()=>{$('size').value=String(z);menu.showModal()};
+$('openMenu').onclick=()=>{$('size').value=String(z);$('apkBox').hidden=!(ANDROID&&!CAP);menu.showModal()};
+if(CAP)$('darkBtn').hidden=true;
 $('close').onclick=()=>menu.close();
 $('size').onchange=e=>{z=+e.target.value;ls.set('as.z',z);render()};
 $('syncNow').onclick=()=>{sync();menu.close()};
