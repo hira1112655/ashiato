@@ -100,6 +100,8 @@ dialog::backdrop{background:#0006}
 #dark small{font-size:14px}
 .results{display:grid;gap:6px;margin-top:8px}
 .leaflet-control-attribution{font-size:10px}
+.tiles-soft{filter:saturate(.45) brightness(1.05) contrast(.9)}
+.tiles-dark{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.35) contrast(.9)}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border:0;border-radius:12px;background:transparent;font-size:11px;color:var(--sub);padding:4px 0}
 .tabs button svg{width:22px;height:22px;stroke:var(--ink)}
@@ -390,8 +392,8 @@ addEventListener('online',sync);
 const panel=$('panel');
 const map=L.map('map',{zoomControl:false,doubleClickZoom:false}).setView(ls.get('as.view0',[35.681,139.767]),17);
 const darkUI=matchMedia('(prefers-color-scheme: dark)').matches;
-L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/${darkUI?'dark_all':'voyager'}/{z}/{x}/{y}{r}.png`,{maxZoom:20,subdomains:'abcd',
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:darkUI?'tiles-dark':'tiles-soft',
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const gapLayer=L.layerGroup().addTo(map);let showGap=false;
 const areaLayer=L.layerGroup().addTo(map),cellLayer=L.layerGroup().addTo(map),trackLayer=L.layerGroup().addTo(map),pinLayer=L.layerGroup().addTo(map);
 let here=null,selBox=null,live=null;
