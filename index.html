@@ -32,6 +32,9 @@ button,input,select{font:inherit;color:inherit}
 .banner button{min-height:34px;border-radius:17px;border:0;padding:0 12px;font-size:13px;font-weight:700}
 .recbar{background:var(--rec);color:#fff}
 .recbar button{background:#fff;color:var(--rec)}
+.planbar{background:#1f7a4d;color:#fff}
+.planbar button{background:#fff;color:#1f7a4d}
+.planlab{font:700 12px/1.2 sans-serif;background:#fff;color:#1b1410;border-radius:10px;padding:3px 7px;box-shadow:0 1px 4px #0005;white-space:nowrap;border:2px solid var(--c,#1f7a4d)}
 .assignbar{background:var(--ink);color:var(--bg);top:calc(env(safe-area-inset-top) + 66px)}
 .assignbar select{min-height:34px;border-radius:17px;border:0;padding:0 8px;font-size:14px;max-width:40vw}
 .assignbar button{background:var(--bg);color:var(--ink)}
@@ -138,11 +141,13 @@ dialog::backdrop{background:#0006}
   <div class="legend" id="legend"></div>
   <div class="fabs">
     <button class="fab" id="locate" aria-label="現在地を表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <button class="fab" id="planBtn" aria-label="今日の行き先を予約" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
     <button class="fab" id="gapBtn" aria-label="まだ回っていない所を表示" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
     <button class="fab" id="openSearch" aria-label="住所で探す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   </div>
 </div>
 <div class="banner recbar" id="recBar" hidden>● 記録中 <span id="recDist">0m</span><button id="darkBtn">画面を暗く</button></div>
+<div class="banner planbar" id="planBar" hidden>🚩 行き先予約：マスをタップ <button id="planDone">完了</button></div>
 <div class="banner assignbar" id="assignBar" hidden>担当エリア <select id="assignG"></select><button id="assignDone">完了</button></div>
 <div id="dark" hidden><small>ルート記録中</small><b id="darkDist">0m</b><small id="darkTime">0分</small><small>ダブルタップで戻る</small></div>
 
@@ -251,6 +256,9 @@ dialog::backdrop{background:#0006}
   <div class="swatches" id="cellSw"></div>
   <h3>担当グループ</h3>
   <div class="swatches" id="cellAs"></div>
+  <h3>今日の行き先</h3>
+  <p class="note" id="cellPlan" style="margin:0 0 6px"></p>
+  <div class="row" style="margin-top:0"><button id="planToggle">今日ここに行く（予約）</button></div>
   <h3>チラシお断りの家</h3>
   <div class="add"><input type="text" id="ngNote" placeholder="メモ（例：〇〇マンション 101）" maxlength="60"></div>
   <div class="row"><button class="btn ngbtn" id="ngAdd">タップした場所にお断りピンを立てる</button></div>
@@ -330,7 +338,7 @@ let queue=ls.get('as.queue',[]);
 const saveQ=()=>ls.set('as.queue',queue),saveS=()=>ls.set('as.server',server);
 
 // ---- 集計用の状態 ----
-let groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),paints=[],flyers=[],tracks=[],pins=[];
+let groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
 const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
   lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
@@ -339,7 +347,7 @@ function rebuild(){
   for(const r of server.rows){const i=fromRow(r);if(!ids.has(i.id)){ids.add(i.id);all.push(i)}}
   for(const q of queue)if(!ids.has(q.id))all.push({...q,x:parseX(q.x)});
   const dead=new Set();for(const i of all)if(i.k==='del')for(const t of i.x.targets||[])dead.add(t);
-  groups=new Map();people=new Map();ftypes=new Map();assigns=new Map();goals=new Map();paints=[];flyers=[];tracks=[];pins=[];
+  groups=new Map();people=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];
   for(const i of all){if(dead.has(i.id))continue;
     if(i.k==='group')groups.set(i.gid,{id:i.gid,name:i.name,color:okColor(i.x.color)});
     else if(i.k==='person')people.set(i.pid,{id:i.pid,name:i.name,gid:i.gid});
@@ -350,7 +358,9 @@ function rebuild(){
     else if(i.k==='flyer')flyers.push(i);
     else if(i.k==='track'&&Array.isArray(i.x.p))tracks.push(i);
     else if(i.k==='pin'&&i.lat!=null)pins.push(i);
-    else if(i.k==='goal'&&i.x.m)goals.set(String(i.x.m),i.n);}
+    else if(i.k==='goal'&&i.x.m)goals.set(String(i.x.m),i.n);
+    else if(i.k==='plan'&&i.lat!=null&&i.x.d){const pz=+i.x.z||19,key=i.x.d+'|'+i.pid+'|'+pz+':'+tileAt(i.lat,i.lng,pz).join('/');
+      if(i.x.on)plans.set(key,{key,d:i.x.d,pid:i.pid,gid:i.gid,z:pz,lat:i.lat,lng:i.lng,t:i.t});else plans.delete(key)}}
   render();
 }
 const me=()=>people.get(meId);
@@ -394,7 +404,7 @@ const map=L.map('map',{zoomControl:false,doubleClickZoom:false}).setView(ls.get(
 const darkUI=matchMedia('(prefers-color-scheme: dark)').matches;
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:darkUI?'tiles-dark':'tiles-soft',
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-const gapLayer=L.layerGroup().addTo(map);let showGap=false;
+const gapLayer=L.layerGroup().addTo(map),planLayer=L.layerGroup().addTo(map);let showGap=false,planMode=false;
 const areaLayer=L.layerGroup().addTo(map),cellLayer=L.layerGroup().addTo(map),trackLayer=L.layerGroup().addTo(map),pinLayer=L.layerGroup().addTo(map);
 let here=null,selBox=null,live=null;
 const fit=()=>{document.documentElement.style.setProperty('--ph',panel.offsetHeight-16+'px');map.invalidateSize()};
@@ -453,7 +463,7 @@ function render(){
   for(const t of mine?tracks.filter(t=>t.pid===meId):tracks)
     L.polyline(t.x.p,{color:colorOf(t.gid),weight:5,opacity:.3+.6*fade(t.t),lineCap:'round',lineJoin:'round',interactive:false}).addTo(trackLayer);
   for(const p of pins)L.marker([p.lat,p.lng],{icon:ngIcon,keyboard:false}).on('click',e=>{L.DomEvent.stop(e);openPin(p)}).addTo(pinLayer);
-  renderGap();renderGoal();
+  renderGap();renderGoal();renderPlans();
   const p=me();
   if(p){
     const g=grp(p.gid);
@@ -499,6 +509,7 @@ paintBtn.onclick=()=>{
     emit({k:'paint',...pt});showHere(lat,lng,accuracy);map.setView([lat,lng],Math.max(map.getZoom(),17));
     const note=accuracy>60?`（精度 ±${Math.round(accuracy)}m）`:'';
     again?say(`塗り直しました${note}`):say(`新しいマス！ これで${cells(paints.filter(q=>q.pid===meId)).size}マス${note}`,'new');
+    {const [px,py]=tileOf(pt.lat,pt.lng),o=othersPlan(px,py);if(o.length)say(`このマスは今日 ${o.map(nameOf).join('、')} さんが予約しています`)}
     if(!again&&navigator.vibrate)navigator.vibrate(30);done();
   },done);
 };
@@ -603,6 +614,7 @@ const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'今日':d+'日�
 map.on('click',e=>{
   if(!me())return;
   const [x,y]=tileOf(e.latlng.lat,e.latlng.lng),b=boundsOf(x,y),akey=z+':'+x+'/'+y;
+  if(planMode){togglePlan(x,y);return}
   if(assignMode){const g=$('assignG').value,cur=assigns.get(akey);
     setAssign(x,y,cur&&cur.gid===g?'':g);return}
   sel={k:x+'/'+y,x,y,akey,lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6),tap:e.latlng};
@@ -615,6 +627,7 @@ map.on('click',e=>{
   $('cellSw').innerHTML=[...groups.values()].map(g=>`<button data-g="${esc(g.id)}"><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('');
   $('cellAs').innerHTML=[...groups.values()].map(g=>`<button data-a="${esc(g.id)}" class="${a&&a.gid===g.id?'on':''}"><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('')
     +`<button data-a="" class="${a?'':'on'}">担当なし</button>`;
+  updCellPlan();
   $('ngNote').value='';clearArm(false);$('cellClear').hidden=!c;$('cellDlg').showModal();
 });
 $('cellSw').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;
@@ -731,6 +744,43 @@ function showReview(sess,d){
 }
 $('revRep').onclick=()=>{$('revDlg').close();openRep()};
 $('revClose').onclick=()=>$('revDlg').close();
+
+// ---- 今日の行き先予約 ----
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const cellCenter=(x,y)=>{const b=boundsOf(x,y);return {lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6)}};
+function plansAt(x,y){const d=todayKey(),out=[];
+  for(const p of plans.values())if(p.d===d){const [px,py]=tileAt(p.lat,p.lng,z);if(px===x&&py===y)out.push(p)}return out}
+const othersPlan=(x,y)=>[...new Set(plansAt(x,y).filter(p=>p.pid!==meId).map(p=>p.pid))];
+const myPlanAt=(x,y)=>plansAt(x,y).find(p=>p.pid===meId);
+function togglePlan(x,y){
+  if(!me())return openSetup();
+  const c=cellCenter(x,y),mine=myPlanAt(x,y),o=othersPlan(x,y);
+  emit({k:'plan',...c,x:{d:todayKey(),z,on:!mine}});
+  if(mine)say('予約を取り消しました');
+  else say(o.length?`予約しました（${o.map(nameOf).join('、')} さんも予約しています。分担を相談してね）`:'今日の行き先に予約しました');
+}
+function renderPlans(){
+  planLayer.clearLayers();
+  const d=todayKey(),byPerson=new Map();
+  for(const p of plans.values()){if(p.d!==d)continue;
+    const [x,y]=tileAt(p.lat,p.lng,p.z),col=colorOf(p.gid);
+    L.rectangle(boundsAt(x,y,p.z),{weight:2.5,color:col,dashArray:'2 6',lineCap:'round',fillColor:col,fillOpacity:.1,interactive:false}).addTo(planLayer);
+    if(!byPerson.has(p.pid))byPerson.set(p.pid,[]);byPerson.get(p.pid).push(p)}
+  for(const [pid,list] of byPerson){
+    const lat=list.reduce((a,p)=>a+p.lat,0)/list.length,lng=list.reduce((a,p)=>a+p.lng,0)/list.length,col=colorOf(list[0].gid);
+    L.marker([lat,lng],{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:null,
+      html:`<div class="planlab" style="--c:${esc(col)};transform:translate(-50%,-50%)">🚩${esc(nameOf(pid))}</div>`})}).addTo(planLayer)}
+}
+function updCellPlan(){
+  if(!sel)return;const mine=myPlanAt(sel.x,sel.y),o=othersPlan(sel.x,sel.y);
+  $('cellPlan').textContent=o.length?`今日の予約：${o.map(nameOf).join('、')}`:(mine?'自分が予約しています':'まだ誰も予約していません');
+  $('planToggle').textContent=mine?'予約を取り消す':'今日ここに行く（予約）';
+}
+$('planToggle').onclick=()=>{if(!sel)return;togglePlan(sel.x,sel.y);$('cellDlg').close()};
+function setPlanMode(on){planMode=on;$('planBar').hidden=!on;$('planBtn').classList.toggle('on',on);$('planBtn').setAttribute('aria-pressed',on);
+  if(on){assignMode=false;$('assignBar').hidden=true;say('今日行くマスをタップして予約。もう一度タップで取り消し')}else say('行き先の予約を終えました')}
+$('planBtn').onclick=()=>{if(!me())return openSetup();setPlanMode(!planMode)};
+$('planDone').onclick=()=>setPlanMode(false);
 
 // ---- まだ回っていない所 ----
 function renderGap(){
