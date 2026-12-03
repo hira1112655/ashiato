@@ -400,7 +400,7 @@ addEventListener('online',sync);
 
 // ---- 地図 ----
 const panel=$('panel');
-const map=L.map('map',{zoomControl:false,doubleClickZoom:false}).setView(ls.get('as.view0',[35.681,139.767]),17);
+const map=L.map('map',{zoomControl:false,doubleClickZoom:false}).setView(ls.get('as.view1',[35.7214,140.0425]),17);
 const darkUI=matchMedia('(prefers-color-scheme: dark)').matches;
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:darkUI?'tiles-dark':'tiles-soft',
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
@@ -409,7 +409,7 @@ const areaLayer=L.layerGroup().addTo(map),cellLayer=L.layerGroup().addTo(map),tr
 let here=null,selBox=null,live=null;
 const fit=()=>{document.documentElement.style.setProperty('--ph',panel.offsetHeight-16+'px');map.invalidateSize()};
 const ro=new ResizeObserver(fit);ro.observe(panel);
-map.on('moveend',()=>{const c=map.getCenter();ls.set('as.view0',[+c.lat.toFixed(5),+c.lng.toFixed(5)])});
+map.on('moveend',()=>{const c=map.getCenter();ls.set('as.view1',[+c.lat.toFixed(5),+c.lng.toFixed(5)])});
 
 function tileAt(lat,lng,zz){const n=2**zz,r=lat*Math.PI/180;
   return [Math.floor((lng+180)/360*n),Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)]}
@@ -577,9 +577,18 @@ function stopRec(){
   const d=rec.dist,sess={start:rec.start,end:Date.now(),pts:live?live.getLatLngs().map(l=>[l.lat,l.lng]):[]};rec=null;if(live){live.remove();live=null}
   try{wake?.release()}catch(e){}wake=null;$('dark').hidden=true;
   $('rec').classList.remove('on');$('rec').querySelector('span').textContent='ルート記録';$('recBar').hidden=true;
-  say(`記録しました（${fmtDist(d)}）`);showReview(sess,d);
+  const mm=Math.round((sess.end-sess.start)/60000);say(`記録しました（${fmtDist(d)}・${mm}分）。報告は下の「報告」から`);
 }
-$('rec').onclick=()=>rec?stopRec():startRec();
+let stopArm=null;
+$('rec').onclick=()=>{
+  if(!rec){startRec();return}
+  if(!stopArm){$('rec').querySelector('span').textContent='もう一度押すと止まります';
+    stopArm=setTimeout(()=>{stopArm=null;if(rec)$('rec').querySelector('span').textContent='記録を止める'},3000);return}
+  clearTimeout(stopArm);stopArm=null;stopRec()};
+// 画面の外側をタップするとダイアログを閉じる
+document.querySelectorAll('dialog.dlg').forEach(dl=>dl.addEventListener('click',e=>{
+  if(e.target!==dl||dl.id==='setupDlg')return;const r=dl.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dl.close()}));
 addEventListener('pagehide',()=>{if(rec)flush(true)});
 // 電池節約：真っ黒な画面（記録は続く）
 $('darkBtn').onclick=()=>{$('dark').hidden=false;updRec()};
