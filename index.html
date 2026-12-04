@@ -472,9 +472,48 @@ body.posting #home{display:none}
 .hm-free{border-width:3px;box-shadow:0 4px 0 var(--ink2)}
 @media(prefers-reduced-motion:reduce){.cl,.sp,.hm-rays,.hm-go::before{animation:none}}
 
-.hm-stage{padding-top:66px;min-height:330px}
-.hm-bubble{top:0;white-space:normal;max-width:94%;font-size:13px;padding:6px 12px;line-height:1.35}
-.hm-rays{top:50px}
+
+/* ---- 1画面におさめる ---- */
+#home{gap:10px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.hm-gear{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink2);background:#fff;color:var(--ink2);display:grid;place-items:center;box-shadow:0 3px 0 var(--ink2);padding:0}
+.hm-gear svg{width:22px;height:22px}
+.hm-gear:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink2)}
+.hm-top .coin{padding:0 10px}
+.hm-stage{padding-top:4px;min-height:0}
+.hm-rays{top:-30px;width:300px;height:300px;margin-left:-150px}
+.hm-char svg{width:150px;height:150px}
+.hm-shadow{width:160px;height:28px;margin-top:-18px}
+.hm-name{padding:2px 14px 3px}
+.hm-name b{font-size:18px}
+.hm-name small{font-size:12px}
+/* 吹き出しはキャラの右うえ */
+.hm-bubble{top:0;left:calc(50% + 46px);right:auto;transform:none;max-width:min(150px,calc(50% - 50px));font-size:12.5px;line-height:1.4;padding:6px 10px;text-align:left;word-break:auto-phrase;text-wrap:balance;border-radius:14px 14px 14px 4px}
+.hm-bubble::after{left:-1px;bottom:-11px;margin-left:0;border:9px solid transparent;border-top-color:#2b1d14;border-left-color:#2b1d14;border-right:0;border-bottom:0}
+.hm-cards{gap:8px}
+.hm-cards div{padding:4px 6px 6px}
+.hm-cards b{font-size:22px}
+.hm-cards span{font-size:10.5px}
+/* ミッションはタップで開く */
+.hm-ms{padding:8px 12px}
+.hm-msh{margin-bottom:0}
+.hm-caret{font-style:normal;display:inline-block;margin-left:4px;transition:transform .2s;font-size:12px}
+.hm-ms[aria-expanded=true] .hm-caret{transform:rotate(180deg)}
+.hm-ms #hmMs{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.hm-ms #hmMs>*{overflow:hidden}
+.hm-ms[aria-expanded=true] #hmMs{grid-template-rows:1fr;margin-top:4px}
+.hm-ms #hmMs{display:block;max-height:0;overflow:hidden;transition:max-height .25s ease}
+.hm-ms[aria-expanded=true] #hmMs{max-height:120px}
+.hm-go{min-height:58px;font-size:20px}
+.hm-grid{grid-template-columns:repeat(4,1fr);gap:7px}
+.hm-grid button{padding:8px 2px 7px;font-size:11.5px;gap:3px;line-height:1.2}
+.hm-grid i svg{width:34px;height:34px}
+.hm-grid button:nth-child(1){background:#ffe0ec}.hm-grid button:nth-child(2){background:#fff2c2}.hm-grid button:nth-child(3){background:#dcf7e3}.hm-grid button:nth-child(4){background:#e9e2ff}
+
+.hm-stage{flex:1 1 auto;justify-content:center}
+.hm-char svg{width:clamp(130px,22vh,200px);height:clamp(130px,22vh,200px)}
+.hm-rays{top:50%;margin-top:-170px;width:340px;height:340px;margin-left:-170px}
+.hm-bubble{top:max(0px,calc(50% - 130px));left:calc(50% + 44px);max-width:calc(50% - 48px)}
+.hm-bubble .nw{white-space:nowrap}
 /* ---- ゲームっぽい見た目 ---- */
 /* 6. 地図の彩度を上げる */
 .tiles-soft{filter:saturate(1.35) brightness(1.03) contrast(1.04)}
@@ -604,6 +643,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
     <button class="lv" id="lvChip" aria-label="レベルとランキング">Lv.<b id="lvN">1</b></button>
     <div class="xp"><div class="lab"><span id="lvName">ルーキー</span><span id="xpTxt"></span></div><div class="trk"><i id="xpBar" style="width:0"></i></div></div>
     <button class="coin" id="coin" aria-label="ポイント（ガチャを開く）"><span id="coinI"></span> <b id="ptN">0</b></button>
+    <button class="hm-gear" id="hmMenu" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div class="hm-stage" id="hmStage">
     <div class="hm-bubble" id="hmBubble" hidden></div>
@@ -617,18 +657,16 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
     <div><b id="hmRank">—</b><span>今週の順位</span></div>
     <div><b id="hmGoal">—</b><span id="hmGoalL">今月の目標</span></div>
   </div>
-  <button class="hm-ms" id="missionLine"><div class="hm-msh"><span><span id="mIco"></span> 今日のミッション</span><b id="msDone">0/3</b></div><div id="hmMs"></div></button>
+  <button class="hm-ms" id="missionLine" aria-expanded="false"><div class="hm-msh"><span><span id="mIco"></span> 今日のミッション <i class="hm-caret">▾</i></span><b id="msDone">0/3</b></div><div id="hmMs"></div></button>
   <button class="hm-free" id="hmFree" hidden><span id="hmFreeI"></span> はじめてのガチャが<b>無料</b>！ タップで回す</button>
   <button class="hm-go" id="goPost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span id="goPostL">ポスティングに行く</span></button>
   <div class="hm-grid">
-    <button id="openGacha"><i id="hgGacha"></i>ガチャ</button>
-    <button id="openDex"><i id="hgDex"></i>キャラ図鑑</button>
+    <button id="openGacha"><i id="hgGacha"></i>ガチャ図鑑</button>
     <button id="openAch"><i id="hgAch"></i>実績</button>
     <button id="hmSum"><i id="hgSum"></i>集計</button>
     <button id="hmRep"><i id="hgRep"></i>Slack報告</button>
-    <button id="hmUndo"><i id="hgUndo"></i>取り消し</button>
   </div>
-  <button class="hm-set" id="hmMenu">設定</button>
+  <div hidden><button id="openDex"><i id="hgDex"></i></button><button id="hmUndo"><i id="hgUndo"></i></button></div>
 </section>
 <section class="panel" id="panel">
   <div class="stats">
@@ -2295,7 +2333,7 @@ function renderAch(){if(!FS)return;
 $('tiList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;emit({k:'equip',x:{ti:b.dataset.id}});say(b.dataset.id?`称号を〈${TITLE.get(b.dataset.id).n}〉にしました`:'称号を外しました')};
 $('achSeg').onclick=e=>{const b=e.target.closest('button');if(b){achTab=b.dataset.t;renderAch()}};
 $('openAch').onclick=()=>{if(!me())return openSetup();renderAch();$('achDlg').showModal()};
-$('missionLine').onclick=()=>{achTab='ms';$('openAch').onclick()};
+$('missionLine').onclick=()=>{const b=$('missionLine');b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')==='true'?'false':'true')};
 $('lvChip').onclick=()=>{achTab='rank';$('openAch').onclick()};
 $('achClose').onclick=()=>$('achDlg').close();
 document.querySelectorAll('#gachaDlg,#achDlg').forEach(dl=>dl.addEventListener('click',e=>{if(e.target!==dl)return;const r=dl.getBoundingClientRect();
@@ -2383,10 +2421,10 @@ function homeLines(){const p=me(),S=FS;if(!p||!S)return ['ようこそ！'];
     'いっしょに歩くの楽しいね！','次はどこに行く？ 地図の白いところがねらい目！'];
   if(S.av&&DESC[S.av])L.push(DESC[S.av]);
   return L}
-function speak(){const L=homeLines();homeLine=(homeLine+1)%L.length;const b=$('hmBubble');b.textContent=L[homeLine];b.hidden=false;
+function speak(){const L=homeLines();homeLine=(homeLine+1)%L.length;const b=$('hmBubble');b.innerHTML=esc(L[homeLine]).replace(/(「[^」]{1,12}」)/g,'<span class="nw">$1</span>');b.hidden=false;
   b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(b._t);b._t=setTimeout(()=>b.hidden=true,4200)}
 function homeRender(){if(!FS)return;const p=me();if(!p)return;
-  $('hmChar').innerHTML=FS.av?avSVG(FS.av,190):`<span class="hm-pick">キャラを<br>えらぼう！</span>`;
+  $('hmChar').innerHTML=FS.av?avSVG(FS.av,150):`<span class="hm-pick">キャラを<br>えらぼう！</span>`;
   $('hmName').textContent=p.name;$('hmTitle').textContent=(FS.ti?'〈'+TITLE.get(FS.ti).n+'〉 ':'')+(FS.av?ITEM.get(FS.av).name:'');
   const t0=day0();
   $('hmToday').textContent=sum(flyers.filter(f=>f.pid===meId&&f.t>=+t0)).toLocaleString();
