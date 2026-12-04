@@ -2,7 +2,7 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'fun/index.html', 'android-app/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'simple/index.html', 'android-app/**', '.github/workflows/android.yml']
   workflow_dispatch:
 concurrency:
   group: android-apk
@@ -25,8 +25,8 @@ jobs:
         run: |
           mkdir -p android-app/www
           cp index.html android-app/www/index.html
-          mkdir -p android-app/www/fun
-          cp fun/index.html android-app/www/fun/index.html
+          mkdir -p android-app/www/simple
+          cp simple/index.html android-app/www/simple/index.html
       - name: Install
         working-directory: android-app
         run: npm install
@@ -46,7 +46,7 @@ jobs:
           (sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin) >/dev/null || true
           mkdir -p assets
           rsvg-convert -w 1024 -h 1024 icon.svg -o assets/icon-only.png || true
-          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#f2470f' --iconBackgroundColorDark '#f2470f' || echo "アイコン生成をスキップしました"
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#5b21b6' --iconBackgroundColorDark '#5b21b6' || echo "アイコン生成をスキップしました"
       - name: Build APK
         working-directory: android-app/android
         run: ./gradlew assembleDebug --no-daemon
@@ -71,5 +71,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest ashiato.apk --title "あしあとマップ Android版" \
+          gh release create latest ashiato.apk --title "あしあとクエスト Android版" \
             --notes "Android用アプリの最新版です。ashiato.apk をダウンロードしてインストールしてください。" --latest
