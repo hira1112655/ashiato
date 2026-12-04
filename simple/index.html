@@ -517,6 +517,9 @@ body:has(#eraseBar:not([hidden]))::after{content:'';position:fixed;left:0;right:
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
+// ダイアログを開いたとき、入力欄や色選択が勝手に開かないようにする
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const a=document.activeElement;
+  if(a&&this.contains(a)&&a.matches('input,select,textarea')){a.blur();this.tabIndex=-1;this.focus({preventScroll:true})}}}
 const API='https://script.google.com/macros/s/AKfycbyNMJI79oMKAY3k-fkFO3gkGqFxPqbPb6xxdErLea09Kg1L-ye7RzVigMFNHsN8YI4/exec';
 const DAY=864e5,FADE=14*DAY,JST=9*36e5;
 // どの端末の時計設定でも、日本時間で「今日」「今月」を数える
