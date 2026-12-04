@@ -509,6 +509,13 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 @keyframes luj{to{transform:translateY(-8px)}}
 @keyframes fadeup{from{transform:translateY(12px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.cmk,.cmk-body,.cmk-ring,.bnc,.rSR::after,.rSSR::after,.rSSR::before,#lvup *{animation:none!important;transition:none!important}}
+
+#quiet{position:fixed;z-index:6050;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:#2b1d14;color:#fff;font-weight:800;font-size:14px;padding:8px 16px;border-radius:999px;box-shadow:0 4px 14px #0004;white-space:nowrap;pointer-events:none}
+#quiet[hidden]{display:none}
+#quiet.in{animation:qin .25s ease-out}
+@keyframes qin{from{opacity:0;transform:translate(-50%,-8px)}}
+.toast::after{content:'タップで閉じる';display:block;font-size:11px;color:#9a8f86;margin-top:6px}
+#lvup::after{content:'タップで閉じる';font-size:12px;color:#7a6a60;margin-top:8px}
 /* ---- ポスティング画面をすっきり ---- */
 #paint,.panel .tabs,#goalBox,#rankLine{display:none!important}
 .acts{grid-template-columns:1fr}
@@ -1848,8 +1855,8 @@ const TITLE=new Map(TITLES.map(t=>[t.id,t]));
 const ITEM=new Map(ITEMS.map(i=>[i.id,i]));
 const COST1=100,COST10=900;
 const LVNAME=l=>l>=20?'レジェンド':l>=15?'マスター':l>=10?'エース':l>=5?'レギュラー':'ルーキー';
-const lvOf=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/40))+1;
-const lvNeed=l=>40*(l-1)**2;
+const lvOf=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/150))+1;
+const lvNeed=l=>150*(l-1)**2;
 const dk=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 
 // バッジ（S＝その人の集計）
@@ -1964,13 +1971,24 @@ function celebrate(S,done,d){
   const lk='fun.lv.'+meId,prevLv=ls.get(lk,0),mk='fun.ms.'+meId,prevMs=ls.get(mk,{d:'',n:0});
   if(first){ls.set(key,S.badges);ls.set(lk,S.lv);ls.set(mk,{d,n:done});ls.set('fun.ti.'+meId,S.titles);return}
   if(localStorage.getItem('fun.ti.'+meId)==null)ls.set('fun.ti.'+meId,S.titles);
+  // いくつ同時に達成しても、お知らせは1回にまとめる
+  const got=[];
   const nb=S.badges.filter(b=>!seen.has(b));
-  if(nb.length){ls.set(key,[...seen,...nb]);for(const id of nb){const b=BADGES.find(x=>x.id===id);toast(badgeSVG(b.id,80),'バッジ獲得！',`${b.n}　+${BADGE_PT}pt`)}}
+  if(nb.length){ls.set(key,[...seen,...nb]);for(const id of nb){const b=BADGES.find(x=>x.id===id);got.push({k:'バッジ',e:badgeSVG(b.id,80),n:b.n})}}
   const tk='fun.ti.'+meId,seenT=new Set(ls.get(tk,[])),nt=S.titles.filter(t=>!seenT.has(t));
-  if(nt.length){ls.set(tk,S.titles);for(const id of nt){const t=TITLE.get(id);toast(tiSVG(t.r,90),'称号ゲット！',`〈${t.n}〉 実績の「称号」でつけられます`)}}
-  if(S.lv>prevLv){ls.set(lk,S.lv);if(prevLv)levelUp(prevLv,S.lv)}
-  if(prevMs.d!==d||done>prevMs.n){if(prevMs.d===d&&done>prevMs.n)toast(msSVG(),done===3?'ミッション全クリア！':'ミッション達成！',done===3?`+${MS_PT+MS_ALL}pt`:`+${MS_PT}pt`);ls.set(mk,{d,n:done})}
+  if(nt.length){ls.set(tk,S.titles);for(const id of nt){const t=TITLE.get(id);got.push({k:'称号',e:tiSVG(t.r,90),n:`〈${t.n}〉`})}}
+  if(S.lv<prevLv)ls.set(lk,S.lv);
+  const sumGot=()=>{const nB=got.filter(g=>g.k==='バッジ').length,nT=got.length-nB;return [nB?`バッジ${nB}つ`:'',nT?`称号${nT}つ`:''].filter(Boolean).join('と')};
+  if(S.lv>prevLv){ls.set(lk,S.lv);if(prevLv){levelUp(prevLv,S.lv);
+    if(got.length){$('lvupS').textContent+=`　＋ ${sumGot()}ゲット！`;got.length=0}}}
+  if(got.length===1){const g=got[0];toast(g.e,g.k==='称号'?'称号ゲット！':'バッジ獲得！',g.k==='称号'?`${g.n} 実績の「称号」でつけられます`:`${g.n}　+${BADGE_PT}pt`)}
+  else if(got.length)toast(got[0].e,sumGot()+'ゲット！',got.map(g=>g.n).join('・').slice(0,60));
+  if(prevMs.d!==d||done>prevMs.n){if(prevMs.d===d&&done>prevMs.n)quiet(done===3?`🎯 ミッション全クリア！ +${MS_PT+MS_ALL}pt`:`🎯 ミッション達成 +${MS_PT}pt`);ls.set(mk,{d,n:done})}
 }
+// 小さいお知らせ（音・紙吹雪なし）
+const qel=document.createElement('div');qel.id='quiet';qel.hidden=true;document.body.appendChild(qel);
+function quiet(text){(document.querySelector('dialog[open]')||document.body).appendChild(qel);qel.textContent=text;qel.hidden=false;
+  qel.classList.remove('in');void qel.offsetWidth;qel.classList.add('in');clearTimeout(qel._t);qel._t=setTimeout(()=>qel.hidden=true,1800)}
 const toasts=[];let toasting=false;
 let holdUntil=0,toastWait=0;
 function toast(e,t,s){toasts.push([e,t,s]);if(toasting)return;const w=holdUntil-Date.now();if(w>0){toasting=true;toastWait=setTimeout(()=>{toastWait=0;toasting=false;nextToast()},w)}else nextToast()}
@@ -1980,7 +1998,7 @@ function nextToast(){const x=toasts.shift();if(!x){toasting=false;return}toastin
   $('toastE').innerHTML=x[0];$('toastT').textContent=x[1];$('toastS').textContent=x[2];
   const el=$('toast');(document.querySelector('dialog[open]')||document.body).appendChild(el);el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');confetti(70);beep('win');
   if(navigator.vibrate)navigator.vibrate([20,60,20,60,40]);
-  clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;nextToast()},2300)}
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;nextToast()},1800)}
 $('toast').onclick=()=>{clearTimeout($('toast')._t);$('toast').hidden=true;nextToast()};
 
 // 紙吹雪
@@ -2138,6 +2156,12 @@ $('machine').innerHTML=machineSVG();$('coinI').innerHTML=coinSVG(22);
 for(const el of document.querySelectorAll('.ci'))el.innerHTML=coinSVG(16);
 $('gIco').innerHTML=ICO.capsule;$('aIco').innerHTML=ICO.trophy;$('mIco').innerHTML=ICO.target;
 funRender();
+
+// どこをタップしてもお知らせを閉じる
+document.addEventListener('pointerdown',e=>{
+  const t=$('toast');if(!t.hidden&&!e.target.closest('#toast')){clearTimeout(t._t);t.hidden=true;toasts.length=0;toasting=false}
+  const l=$('lvup');if(!l.hidden){clearTimeout(l._t);l.hidden=true;releaseToasts()}
+  if(!qel.hidden)qel.hidden=true},true);
 
 
 // ---- キャラの説明 ----
@@ -2300,7 +2324,7 @@ function levelUp(from,to){const el=$('lvup');(document.querySelector('dialog[ope
   $('lvupN').textContent=`Lv.${from} → Lv.${to}`;$('lvupS').textContent=LVNAME(to);
   el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
   confettiRain(220);beep('ssr');if(navigator.vibrate)navigator.vibrate([30,50,30,50,80]);
-  clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3200)}
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;releaseToasts()},2200)}
 $('lvup').onclick=()=>{clearTimeout($('lvup')._t);$('lvup').hidden=true};
 function confettiRain(n){if(reduce)return;(document.querySelector('dialog[open]')||document.body).appendChild(cv);
   cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
