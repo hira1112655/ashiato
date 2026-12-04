@@ -471,6 +471,10 @@ body.posting #home{display:none}
 .hm-set{color:var(--ink2);font-weight:700}
 .hm-free{border-width:3px;box-shadow:0 4px 0 var(--ink2)}
 @media(prefers-reduced-motion:reduce){.cl,.sp,.hm-rays,.hm-go::before{animation:none}}
+
+.hm-stage{padding-top:66px;min-height:330px}
+.hm-bubble{top:0;white-space:normal;max-width:94%;font-size:13px;padding:6px 12px;line-height:1.35}
+.hm-rays{top:50px}
 /* ---- ゲームっぽい見た目 ---- */
 /* 6. 地図の彩度を上げる */
 .tiles-soft{filter:saturate(1.35) brightness(1.03) contrast(1.04)}
@@ -950,6 +954,9 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
+// ダイアログを開いたとき、入力欄や色選択が勝手に開かないようにする
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const a=document.activeElement;
+  if(a&&this.contains(a)&&a.matches('input,select,textarea')){a.blur();this.tabIndex=-1;this.focus({preventScroll:true})}}}
 const API='https://script.google.com/macros/s/AKfycbyNMJI79oMKAY3k-fkFO3gkGqFxPqbPb6xxdErLea09Kg1L-ye7RzVigMFNHsN8YI4/exec';
 const DAY=864e5,FADE=14*DAY,JST=9*36e5;
 // どの端末の時計設定でも、日本時間で「今日」「今月」を数える
@@ -2373,7 +2380,7 @@ function homeLines(){const p=me(),S=FS;if(!p||!S)return ['ようこそ！'];
   const L=[today?`今日は ${today.toLocaleString()}枚 配ったね！`:'今日もポスティング行こう！',
     left.length?`ミッション「${left[0].lab(left[0].n)}」がんばろ！`:'ミッション全部クリア！すごい！',
     S.pt>=COST1?`ポイントが ${S.pt.toLocaleString()} たまってるよ。ガチャ回す？`:`ガチャまで あと ${(COST1-S.pt).toLocaleString()}pt！`,
-    `レベル${S.lv}、${LVNAME(S.lv)}だね。あと ${(lvNeed(S.lv+1)-S.xp).toLocaleString()} XP でレベルアップ！`];
+    'いっしょに歩くの楽しいね！','次はどこに行く？ 地図の白いところがねらい目！'];
   if(S.av&&DESC[S.av])L.push(DESC[S.av]);
   return L}
 function speak(){const L=homeLines();homeLine=(homeLine+1)%L.length;const b=$('hmBubble');b.textContent=L[homeLine];b.hidden=false;
