@@ -220,6 +220,10 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 .panel #sync{position:absolute;right:12px;bottom:calc(100% + 48px);margin:0;padding:3px 9px;border-radius:999px;background:#e0412b;color:#fff;font-size:11px;font-weight:700;box-shadow:0 2px 8px #0003}
 .panel #sync:not(.warn){display:none}
 #paintUndo{bottom:calc(var(--ph,340px) + 108px)}
+.erasebar{background:#e0412b;color:#fff}
+.erasebar button{background:#fff;color:#e0412b}
+body:has(#eraseBar:not([hidden]))::after{content:'';position:fixed;left:0;right:0;top:0;bottom:var(--ph,340px);z-index:450;pointer-events:none;border:5px solid #e0412b;border-radius:0 0 8px 8px}
+#eraseBtn.on{background:#e0412b;color:#fff}
 </style>
 </head>
 <body>
@@ -230,11 +234,13 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
   <div class="fabs">
     <button class="fab" id="locate" aria-label="現在地を表示" data-l="現在地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     <button class="fab" id="planBtn" aria-label="今日の行き先を予約" aria-pressed="false" data-l="予約"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
+    <button class="fab" id="eraseBtn" aria-label="消しゴム（マスやルートを消す）" aria-pressed="false" data-l="消しゴム"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4-4a2 2 0 0 1 0-2.8L13.2 4a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L11 21z"/><path d="M8.5 9.5l6 6"/><path d="M11 21h10"/></svg></button>
     <button class="fab" id="gapBtn" aria-label="まだ回っていない所を表示" aria-pressed="false" data-l="未訪問"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
     <button class="fab" id="openSearch" aria-label="住所で探す" data-l="住所検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   </div>
 </div>
 <div class="banner recbar" id="recBar" hidden>● 記録中 <span id="recDist">0m</span><button id="darkBtn">画面を暗く</button></div>
+<div class="banner erasebar" id="eraseBar" hidden>🧽 消しゴム：消したいマス・ルートをタップ <button id="eraseDone">終わる</button></div>
 <div class="banner planbar" id="planBar" hidden>🚩 予約モード中：行くマスをタップ <button id="planDone">終わる</button></div>
 <div class="banner assignbar" id="assignBar" hidden>担当エリアモード中 <select id="assignG"></select><button id="assignDone">完了</button></div>
 <div class="banner viewbar" id="viewBar" hidden>👤 自分の記録だけ表示中 <button id="viewAll">全員を表示</button></div>
@@ -297,6 +303,7 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 
 <dialog class="dlg" id="sumDlg">
   <h2>チラシ配布数</h2>
+  <p class="note" id="sumSea" style="margin-top:-6px"></p>
   <div id="sumTop"></div>
   <div class="seg" id="sumRange"><button data-r="today" class="on">今日</button><button data-r="week">7日間</button><button data-r="month">今月</button><button data-r="all">ぜんぶ</button></div>
   <div class="seg" id="sumType"></div>
@@ -400,6 +407,8 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
   <h2>設定</h2>
   <div class="row" style="margin-top:0"><button class="btn primary" id="openHelp">使い方を見る</button></div>
   <div id="questBox" class="row"><a class="btn quest" href="../index.html">🎮 あしあとクエスト（ゲーム版）で開く</a></div>
+  <h3>シーズン</h3>
+  <div class="row"><button id="openSeason">シーズンを区切る（全員リセット）</button></div>
   <h3>担当エリア</h3>
   <div class="row"><button id="assignStart">担当エリアを塗り分ける</button></div>
   <h3>今月の目標（チーム全体のチラシ枚数）</h3>
@@ -429,6 +438,31 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
   <div class="row"><button id="stopNo">記録を続ける</button></div>
 </dialog>
 
+<dialog class="dlg" id="routeDlg">
+  <h2>このルート</h2>
+  <p id="routeInfo"></p>
+  <div class="row"><button id="routeDel">このルートを消す</button><button id="routeClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="recDlg">
+  <h2>記録を消す</h2>
+  <p class="note" id="recWho" style="margin-top:0"></p>
+  <div class="list" id="recList"></div>
+  <div class="row"><button id="recAll">全部の記録を消す</button></div>
+  <p class="note">テストで入れた記録や、まちがえた日の記録を日ごとに消せます。消すとみんなの集計からも消えます。</p>
+  <div class="row"><button id="recClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="seasonDlg">
+  <h2>シーズン（全員リセット）</h2>
+  <p id="seaNow" style="margin-top:0"></p>
+  <p class="note">新しいシーズンを始めると、全員のチラシ枚数・塗ったマス・ルート・ランキング・レベルが0からになります。お断りピン・担当エリア・メンバー・集めたキャラはそのまま残ります。前の記録はスプレッドシートに残っています。</p>
+  <h3>シーズンの名前</h3>
+  <input type="text" id="seaName" maxlength="20">
+  <div class="row"><button class="btn primary" id="seaGo">全員の記録をリセットして始める</button></div>
+  <div class="row"><button id="seaUndo">直前のリセットを取り消す</button><button id="seaClose">閉じる</button></div>
+</dialog>
+
 <dialog class="dlg" id="undoDlg">
   <h2>1つ戻す</h2>
   <p id="undoInfo"></p>
@@ -454,6 +488,7 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
     <li><b>現在地</b>：今いる場所に地図を動かす</li>
     <li><b>予約</b>：今日行くマスをタップして予約（仲間とかぶらないように）</li>
     <li><b>未訪問</b>：2週間以上だれも回っていない所を表示</li>
+    <li><b>消しゴム</b>：押してから、消したいマスやルートをタップすると消える（まちがえたら「元に戻す」）</li>
     <li><b>住所検索</b>：住所や町名で地図を動かす</li>
   </ul>
   <h3>下のボタン</h3>
@@ -471,8 +506,10 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
   <p>今月の目標と今週の順位は「集計」のいちばん上に出ます。「今週の順位」は月曜から今日までの枚数で、「4人中 1位」のように何人（何組）の中の順位かを出します。今月の目標を超えたら、次の目標が自動で出ます。</p>
   <h3>ゲーム版</h3>
   <p>設定 →「あしあとクエスト（ゲーム版）で開く」で、同じ記録のままゲーム版に切り替えられます。ゲーム版の設定から、ふつう版に戻れます。</p>
-  <h3>人の削除</h3>
-  <p>設定 → 人とグループ（左上の名前）から、使わなくなった名前を削除できます。配った枚数はグループの合計に残ります。</p>
+  <h3>記録・人の削除</h3>
+  <p>左上の名前 →「人とグループ」で、メンバーごとの「記録」から日ごとに記録を消せます（テストで入れた分など）。「削除」はその人の名前と記録をまとめて消します。地図のルートはタップすると消せます。</p>
+  <h3>シーズン（全員リセット）</h3>
+  <p>設定 →「シーズンを区切る」で、全員の枚数・マス・ルート・レベルを0からにできます。お断りピンや集めたキャラは残ります。まちがえたら「直前のリセットを取り消す」。</p>
   <div class="row"><button id="helpClose">閉じる</button></div>
 </dialog>
 
@@ -503,6 +540,7 @@ const saveQ=()=>ls.set('as.queue',queue),saveS=()=>ls.set('as.server',server);
 
 // ---- 集計用の状態 ----
 let groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
+let seasonStart=0,seasonName='',season=null,allRec=[];
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
 const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
   lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
@@ -510,7 +548,10 @@ function rebuild(){
   const all=[],ids=new Set();
   for(const r of server.rows){const i=fromRow(r);if(!ids.has(i.id)){ids.add(i.id);all.push(i)}}
   for(const q of queue)if(!ids.has(q.id))all.push({...q,x:parseX(q.x)});
-  const dead=new Set();for(const i of all)if(i.k==='del')for(const t of i.x.targets||[])dead.add(t);
+  const dels=all.filter(i=>i.k==='del'),hit=new Set();for(const i of dels)for(const t of i.x.targets||[])hit.add(t);
+  const dead=new Set();for(const i of dels)if(!hit.has(i.id))for(const t of i.x.targets||[])dead.add(t);
+  season=null;for(const i of all)if(i.k==='season'&&!dead.has(i.id)&&(!season||i.t>season.t))season=i;
+  seasonStart=season?season.t:0;seasonName=season?season.name:'';allRec=[];
   groups=new Map();people=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];
   for(const i of all){if(dead.has(i.id))continue;
     if(i.k==='group')groups.set(i.gid,{id:i.gid,name:i.name,color:okColor(i.x.color)});
@@ -518,9 +559,9 @@ function rebuild(){
     else if(i.k==='ftype'){if(i.x.hidden)ftypes.delete(i.x.fid);else ftypes.set(String(i.x.fid),{id:String(i.x.fid),name:i.name})}
     else if(i.k==='assign'&&i.lat!=null){const az=+i.x.z||19,key=az+':'+tileAt(i.lat,i.lng,az).join('/');
       if(i.gid)assigns.set(key,{key,z:az,lat:i.lat,lng:i.lng,gid:i.gid});else assigns.delete(key)}
-    else if(i.k==='paint'&&i.lat!=null)paints.push(i);
-    else if(i.k==='flyer')flyers.push(i);
-    else if(i.k==='track'&&Array.isArray(i.x.p))tracks.push(i);
+    else if(i.k==='paint'&&i.lat!=null){allRec.push(i);if(i.t>=seasonStart)paints.push(i)}
+    else if(i.k==='flyer'){allRec.push(i);if(i.t>=seasonStart)flyers.push(i)}
+    else if(i.k==='track'&&Array.isArray(i.x.p)){allRec.push(i);if(i.t>=seasonStart)tracks.push(i)}
     else if(i.k==='pin'&&i.lat!=null)pins.push(i);
     else if(i.k==='goal'&&i.x.m)goals.set(String(i.x.m),i.n);
     else if(i.k==='plan'&&i.lat!=null&&i.x.d){const pz=+i.x.z||19,key=i.x.d+'|'+i.pid+'|'+pz+':'+tileAt(i.lat,i.lng,pz).join('/');
@@ -534,13 +575,13 @@ const nameOf=pid=>people.get(pid)?.name||'?';
 const ftName=fid=>fid?(ftypes.get(fid)?.name||'（削除した種類）'):'チラシ';
 
 // ---- 同期 ----
-let syncing=false,lastSync=0,online=true;
+let syncing=false,syncAgain=false,lastSync=0,online=true;
 async function call(body){
   const r=await fetch(API,{method:'POST',body:JSON.stringify({key:pass,...body})});
   const j=await r.json();if(j.error==='key')throw new Error('key');if(j.error)throw new Error(j.error);return j;
 }
 async function sync(){
-  if(syncing||!pass)return;syncing=true;
+  if(!pass)return;if(syncing){syncAgain=true;return}syncing=true;syncAgain=false;
   try{
     while(queue.length){const items=queue.slice(0,100).map(i=>({...i,x:JSON.stringify(i.x||{})}));
       await call({action:'push',items});queue.splice(0,items.length);saveQ();}
@@ -549,7 +590,7 @@ async function sync(){
     else{server.rows.push(...j.rows);server.next=j.next}
     saveS();online=true;lastSync=Date.now();rebuild();
   }catch(e){online=false;if(e.message==='key'){pass='';ls.set('as.pass','');openSetup()}}
-  finally{syncing=false;showSync()}
+  finally{syncing=false;showSync();if(syncAgain&&online){syncAgain=false;setTimeout(sync,150)}}
 }
 function showSync(){
   const t=lastSync?new Date(lastSync).toTimeString().slice(0,5):'—';
@@ -626,7 +667,8 @@ function render(){
     L.rectangle(boundsOf(c.x,c.y),{pane:'cellPane',weight:1,color:col,opacity:.6,fillColor:col,fillOpacity:.12+.33*fade(c.last.t),interactive:false,className:Date.now()-c.last.t<4000?'cellnew':''}).addTo(cellLayer);
   }
   for(const t of mine?tracks.filter(t=>t.pid===meId):tracks)
-    L.polyline(t.x.p,{color:colorOf(t.gid),weight:5,opacity:.3+.6*fade(t.t),lineCap:'round',lineJoin:'round',interactive:false}).addTo(trackLayer);
+  {L.polyline(t.x.p,{color:colorOf(t.gid),weight:5,opacity:.3+.6*fade(t.t),lineCap:'round',lineJoin:'round',interactive:false}).addTo(trackLayer);
+    L.polyline(t.x.p,{color:'#000',weight:22,opacity:0,interactive:true,bubblingMouseEvents:false}).on('click',e=>{L.DomEvent.stop(e);if(eraseMode){delIds([t.id]);undoDel('ルートを元に戻しました');say('ルートを消しました');return}if(!planMode&&!assignMode)openRoute(t)}).addTo(trackLayer)}
   for(const p of pins)L.marker([p.lat,p.lng],{icon:ngIcon,keyboard:false}).on('click',e=>{L.DomEvent.stop(e);openPin(p)}).addTo(pinLayer);
   renderGap();renderGoal();renderPlans();
   const p=me();
@@ -820,7 +862,7 @@ function renderAssignSel(){
   s.innerHTML=[...groups.values()].map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')+'<option value="">担当なし</option>';
   s.value=[...s.options].some(o=>o.value===keep)?keep:(me()?.gid||'');
 }
-$('assignStart').onclick=()=>{menu.close();assignMode=true;$('assignBar').hidden=false;renderAssignSel();
+$('assignStart').onclick=()=>{menu.close();if(eraseMode)setEraseMode(false);assignMode=true;$('assignBar').hidden=false;renderAssignSel();
   say('マスをタップすると担当グループを付け外しできます')};
 $('assignDone').onclick=()=>{assignMode=false;$('assignBar').hidden=true;say('担当エリアの編集を終えました')};
 function setAssign(x,y,gid){const b=boundsOf(x,y);
@@ -839,10 +881,13 @@ map.on('contextmenu',e=>{cellDetail=true;map.fire('click',{latlng:e.latlng});cel
 map.on('click',e=>{
   if(!me())return;
   const [x,y]=tileOf(e.latlng.lat,e.latlng.lng),b=boundsOf(x,y),akey=z+':'+x+'/'+y;
+  if(eraseMode){const ids=paints.filter(p=>keyOf(p)===x+'/'+y).map(p=>p.id);
+    if(!ids.length){say('このマスは塗られていません');return}
+    delIds(ids);undoDel('マスを元に戻しました');say('マスを消しました');if(navigator.vibrate)navigator.vibrate(12);return}
   if(planMode){togglePlan(x,y);return}
   if(assignMode){const g=$('assignG').value,cur=assigns.get(akey);
     setAssign(x,y,cur&&cur.gid===g?'':g);return}
-  if(!cellDetail){paintUndo(emit({k:'paint',lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6)}));say('塗りました（長押しでくわしく・消す）');if(navigator.vibrate)navigator.vibrate(12);return}
+  if(!cellDetail){paintUndo(emit({k:'paint',lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6)}));say('塗りました（消すときは右上の消しゴム）');if(navigator.vibrate)navigator.vibrate(12);return}
   sel={k:x+'/'+y,x,y,akey,lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6),tap:e.latlng};
   if(selBox)selBox.remove();
   selBox=L.rectangle(b,{weight:3,color:'#111',dashArray:'5 4',fill:false,interactive:false}).addTo(map);
@@ -872,11 +917,54 @@ $('cellDlg').addEventListener('close',()=>{if(selBox){selBox.remove();selBox=nul
 
 // ---- 今塗ったマスをすぐ取り消す ----
 let puT=null,puId=null;
-function paintUndo(it){if(!it)return;puId=it.id;const b=$('paintUndo');b.hidden=false;b.classList.remove('in');void b.offsetWidth;b.classList.add('in');
-  clearTimeout(puT);puT=setTimeout(()=>{b.hidden=true;puId=null},7000)}
-$('paintUndo').onclick=()=>{clearTimeout(puT);$('paintUndo').hidden=true;if(!puId)return;
-  if(!paints.some(p=>p.id===puId)){puId=null;return}
-  emit({k:'del',x:{targets:[puId]}});puId=null;say('今塗ったマスを取り消しました')};
+let puFn=null;
+function showUndo(text,fn){const b=$('paintUndo');b.textContent=text;puFn=fn;b.hidden=false;b.classList.remove('in');void b.offsetWidth;b.classList.add('in');
+  clearTimeout(puT);puT=setTimeout(()=>{b.hidden=true;puFn=null},7000)}
+function paintUndo(it){if(!it)return;const id=it.id;showUndo('↩ 今塗ったマスを取り消す',()=>{
+  if(!paints.some(p=>p.id===id))return;emit({k:'del',x:{targets:[id]}});say('今塗ったマスを取り消しました')})}
+$('paintUndo').onclick=()=>{clearTimeout(puT);$('paintUndo').hidden=true;const f=puFn;puFn=null;if(f)f()};
+
+// ---- 記録をまとめて消す ----
+const jdk=t=>{const d=jstNow(t);return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`};
+let lastDel=[];
+function delIds(ids){ids=[...new Set(ids)];lastDel=[];for(let i=0;i<ids.length;i+=300)lastDel.push(emit({k:'del',x:{targets:ids.slice(i,i+300)}}).id);return ids.length}
+function undoDel(msg){const evs=lastDel.slice();showUndo('↩ 元に戻す',()=>{emit({k:'del',x:{targets:evs}});say(msg||'元に戻しました')})}
+const fmtDay=d=>{const x=new Date(d+'T12:00');return `${x.getMonth()+1}/${x.getDate()}(${'日月火水木金土'[x.getDay()]})`};
+// ルート
+let routeSel=null,routeArm=false;
+function openRoute(t){routeSel=t;routeArm=false;const st=new Date(actStart(t)),en=new Date(t.t),hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+  $('routeInfo').textContent=`${nameOf(t.pid)}（${grp(t.gid)?.name||''}）・${ago(t.t)} ${hm(st)}〜${hm(en)}・${fmtDist(pathLen(t.x.p))}`;
+  $('routeDel').textContent='このルートを消す';$('routeDel').classList.remove('warn');$('routeDlg').showModal()}
+$('routeDel').onclick=()=>{if(!routeSel)return;if(!routeArm){routeArm=true;$('routeDel').textContent='本当に消す？もう一度';$('routeDel').classList.add('warn');return}
+  delIds([routeSel.id]);$('routeDlg').close();say('ルートを消しました')};
+$('routeClose').onclick=()=>$('routeDlg').close();
+// 人ごとの記録
+let recPid=null,recArm=null;
+function openRec(pid){recPid=pid;recArm=null;renderRec();$('recDlg').showModal()}
+function renderRec(){const pid=recPid,days=new Map();
+  for(const i of allRec){if(i.pid!==pid||i.t<seasonStart)continue;const d=jdk(i.t);let r=days.get(d);if(!r)days.set(d,r={d,fly:0,cell:0,route:0,ids:[]});
+    r.ids.push(i.id);if(i.k==='flyer')r.fly+=i.n;else if(i.k==='paint')r.cell++;else r.route++}
+  const rows=[...days.values()].sort((a,b)=>b.d<a.d?-1:1);
+  $('recWho').textContent=`${nameOf(pid)} さんの記録${seasonStart?'（今のシーズン）':''}`;
+  $('recList').innerHTML=rows.map(r=>`<div class="item"><div class="nm">${fmtDay(r.d)}<small>チラシ ${r.fly.toLocaleString()}枚・マス ${r.cell}・ルート ${r.route}</small></div><button class="del${recArm===r.d?' arm':''}" data-rd="${r.d}">${recArm===r.d?'本当に消す':'この日を消す'}</button></div>`).join('')||'<p class="note" style="margin:0">記録はありません</p>';
+  $('recAll').hidden=!rows.length;$('recAll').textContent=recArm==='*'?'本当に全部消す？もう一度':'全部の記録を消す';$('recAll').classList.toggle('warn',recArm==='*');
+  recRows=rows}
+let recRows=[];
+$('recList').onclick=e=>{const b=e.target.closest('[data-rd]');if(!b)return;const d=b.dataset.rd;
+  if(recArm!==d){recArm=d;renderRec();return}
+  const r=recRows.find(x=>x.d===d);recArm=null;const n=delIds(r?r.ids:[]);say(`${fmtDay(d)}の記録を${n}件消しました`);renderRec()};
+$('recAll').onclick=()=>{if(recArm!=='*'){recArm='*';renderRec();return}
+  recArm=null;const n=delIds(recRows.flatMap(r=>r.ids));say(`${nameOf(recPid)}さんの記録を${n}件消しました`);renderRec()};
+$('recClose').onclick=()=>$('recDlg').close();
+// シーズン（全員リセット）
+let seaArm=false;
+function openSeason(){seaArm=false;$('seaNow').textContent=season?`いまのシーズン：${seasonName||'（名前なし）'}（${fmtDay(jdk(seasonStart))}から）`:'まだシーズンを区切っていません（最初からの合計）';
+  $('seaUndo').hidden=!season;$('seaGo').textContent='全員の記録をリセットして始める';$('seaGo').classList.remove('warn');
+  const d=jstNow();$('seaName').value=`${d.getUTCFullYear()}年${d.getUTCMonth()+1}月〜`;$('seasonDlg').showModal()}
+$('seaGo').onclick=()=>{if(!me())return openSetup();if(!seaArm){seaArm=true;$('seaGo').textContent='本当にリセット？もう一度押す';$('seaGo').classList.add('warn');return}
+  const name=$('seaName').value.trim()||'新しいシーズン';emit({k:'season',name,x:{}});$('seasonDlg').close();menu.close();say(`「${name}」を始めました。全員の枚数・マス・ルートが0からです`)};
+$('seaUndo').onclick=()=>{if(!season)return;delIds([season.id]);$('seasonDlg').close();say('直前のリセットを取り消しました')};
+$('seaClose').onclick=()=>$('seasonDlg').close();
 
 // ---- お断りピン ----
 let pinSel=null,pinArmed=false;
@@ -925,6 +1013,7 @@ function rankHTML(rows,unit,key){rows.sort((a,b)=>b.n-a.n);const act=rows.filter
 document.addEventListener('click',e=>{const b=e.target.closest('.rk-more');if(!b)return;const k=b.dataset.k;rkOpen.has(k)?rkOpen.delete(k):rkOpen.add(k);
   if(k==='people')renderSum();else document.dispatchEvent(new CustomEvent('rkmore',{detail:k}))});
 function renderSum(){
+  $('sumSea').textContent=season?`シーズン：${seasonName}（${fmtDay(jdk(seasonStart))}〜）`:'';
   const start=range==='today'?day0():range==='week'?day0()-6*DAY:range==='month'?monthStart():0;
   const types=[...ftypes.values()];
   $('sumType').innerHTML=types.length>1?`<button data-t="all" class="${typeF==='all'?'on':''}">全種類</button>`+types.map(f=>`<button data-t="${esc(f.id)}" class="${typeF===f.id?'on':''}">${esc(f.name)}</button>`).join(''):'';
@@ -1037,7 +1126,12 @@ function updCellPlan(){
   $('planToggle').textContent=mine?'予約を取り消す':'今日ここに行く（予約）';
 }
 $('planToggle').onclick=()=>{if(!sel)return;togglePlan(sel.x,sel.y);$('cellDlg').close()};
-function setPlanMode(on){planMode=on;$('planBar').hidden=!on;$('planBtn').classList.toggle('on',on);$('planBtn').setAttribute('aria-pressed',on);
+let eraseMode=false;
+function setEraseMode(on){eraseMode=on;$('eraseBar').hidden=!on;$('eraseBtn').classList.toggle('on',on);$('eraseBtn').setAttribute('aria-pressed',on);
+  if(on){if(planMode)setPlanMode(false);assignMode=false;$('assignBar').hidden=true;say('消したいマスやルートをタップ。まちがえたら「元に戻す」')}else say('消しゴムを終えました')}
+$('eraseBtn').onclick=()=>{if(!me())return openSetup();setEraseMode(!eraseMode)};
+$('eraseDone').onclick=()=>setEraseMode(false);
+function setPlanMode(on){if(on&&eraseMode)setEraseMode(false);planMode=on;$('planBar').hidden=!on;$('planBtn').classList.toggle('on',on);$('planBtn').setAttribute('aria-pressed',on);
   if(on){assignMode=false;$('assignBar').hidden=true;say('今日行くマスをタップして予約。もう一度タップで取り消し')}else say('行き先の予約を終えました')}
 $('planBtn').onclick=()=>{if(!me())return openSetup();setPlanMode(!planMode)};
 $('planDone').onclick=()=>setPlanMode(false);
@@ -1133,7 +1227,7 @@ function renderTeam(){
     <button data-fh="${esc(f.id)}">一覧から外す</button></div>`).join('')||'<p class="note" style="margin:0">まだ登録がありません（すべて「チラシ」として数えます）</p>';
   $('memberList').innerHTML=[...people.values()].map(p=>`<div class="item"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>
     <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>${esc(grp(p.gid)?.name||'')}・チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚</small></div>
-    ${p.id===meId?`<button data-move="1">グループ変更</button>`:`<button class="del" data-del="${esc(p.id)}">削除</button>`}</div>`).join('');
+    <button data-rec="${esc(p.id)}">記録</button>${p.id===meId?`<button data-move="1">グループ変更</button>`:`<button class="del" data-del="${esc(p.id)}">削除</button>`}</div>`).join('');
   if(!$('addGrpName').value)$('addGrpColor').value=PAL[groups.size%PAL.length];
 }
 $('who').onclick=()=>{if(!me())return openSetup();renderTeam();$('teamDlg').showModal()};
@@ -1143,8 +1237,9 @@ $('groupList').addEventListener('change',e=>{const id=e.target.dataset.gc,g=grp(
 let delArm=null;
 $('memberList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;e.stopPropagation();const p=people.get(b.dataset.del);if(!p)return;
   if(delArm!==b){if(delArm){delArm.classList.remove('arm');delArm.textContent='削除'}delArm=b;b.classList.add('arm');b.textContent='本当に削除';
-    say(`${p.name}さんを一覧から消します。配った枚数はグループの合計に残ります。もう一度押すと削除`);return}
-  delArm=null;emit({k:'person',pid:p.id,gid:p.gid,name:p.name,x:{hidden:true}});say(`${p.name}さんを削除しました`)},true);
+    say(`${p.name}さんと、その人の記録（枚数・マス・ルート）を全部消します。もう一度押すと削除`);return}
+  delArm=null;const n=delIds(allRec.filter(i=>i.pid===p.id).map(i=>i.id));emit({k:'person',pid:p.id,gid:p.gid,name:p.name,x:{hidden:true}});say(`${p.name}さんと記録${n}件を削除しました`)},true);
+$('memberList').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;e.stopPropagation();openRec(b.dataset.rec)},true);
 $('memberList').onclick=e=>{if(!e.target.closest('[data-move]'))return;
   const gs=[...groups.keys()],i=gs.indexOf(me().gid),next=gs[(i+1)%gs.length];
   emit({k:'person',pid:meId,gid:next,name:me().name});say(`${grp(next).name}に移りました`)};
@@ -1198,6 +1293,7 @@ const menu=$('menu');
 $('openMenu').onclick=()=>{$('size').value=String(z);$('apkBox').hidden=!(ANDROID&&!CAP);menu.showModal()};
 if(CAP)$('darkBtn').hidden=true;
 $('close').onclick=()=>menu.close();
+$('openSeason').onclick=()=>{openSeason()};
 $('openHelp').onclick=()=>{menu.close();$('helpDlg').showModal()};$('helpClose').onclick=()=>$('helpDlg').close();
 $('size').onchange=e=>{z=+e.target.value;ls.set('as.z',z);render()};
 $('syncNow').onclick=()=>{sync();menu.close()};
