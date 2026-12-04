@@ -400,6 +400,7 @@ body:has(#eraseBar:not([hidden]))::after{content:'';position:fixed;left:0;right:
   <div class="add"><input type="text" id="addFtName" placeholder="例：12月号チラシ" maxlength="20"><button class="btn" id="addFt">追加</button></div>
   <h3>メンバー</h3>
   <div class="list" id="memberList"></div>
+  <div id="ghostBox" hidden><h3>削除した人の記録（まだ残っている分）</h3><div class="list" id="ghostList"></div></div>
   <div class="row"><button id="switchMe">この端末の人を変える</button><button id="teamClose">閉じる</button></div>
 </dialog>
 
@@ -540,7 +541,7 @@ const saveQ=()=>ls.set('as.queue',queue),saveS=()=>ls.set('as.server',server);
 
 // ---- 集計用の状態 ----
 let groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
-let seasonStart=0,seasonName='',season=null,allRec=[];
+let seasonStart=0,seasonName='',season=null,allRec=[],ghosts=new Map();
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
 const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
   lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
@@ -552,10 +553,10 @@ function rebuild(){
   const dead=new Set();for(const i of dels)if(!hit.has(i.id))for(const t of i.x.targets||[])dead.add(t);
   season=null;for(const i of all)if(i.k==='season'&&!dead.has(i.id)&&(!season||i.t>season.t))season=i;
   seasonStart=season?season.t:0;seasonName=season?season.name:'';allRec=[];
-  groups=new Map();people=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];
+  groups=new Map();people=new Map();ghosts=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];
   for(const i of all){if(dead.has(i.id))continue;
     if(i.k==='group')groups.set(i.gid,{id:i.gid,name:i.name,color:okColor(i.x.color)});
-    else if(i.k==='person'){if(i.x.hidden)people.delete(i.pid);else people.set(i.pid,{id:i.pid,name:i.name,gid:i.gid})}
+    else if(i.k==='person'){if(i.x.hidden){people.delete(i.pid);ghosts.set(i.pid,{id:i.pid,name:i.name,gid:i.gid})}else{people.set(i.pid,{id:i.pid,name:i.name,gid:i.gid});ghosts.delete(i.pid)}}
     else if(i.k==='ftype'){if(i.x.hidden)ftypes.delete(i.x.fid);else ftypes.set(String(i.x.fid),{id:String(i.x.fid),name:i.name})}
     else if(i.k==='assign'&&i.lat!=null){const az=+i.x.z||19,key=az+':'+tileAt(i.lat,i.lng,az).join('/');
       if(i.gid)assigns.set(key,{key,z:az,lat:i.lat,lng:i.lng,gid:i.gid});else assigns.delete(key)}
@@ -571,7 +572,7 @@ function rebuild(){
 const me=()=>people.get(meId);
 const grp=id=>groups.get(id);
 const colorOf=gid=>grp(gid)?.color||'#999999';
-const nameOf=pid=>people.get(pid)?.name||'?';
+const nameOf=pid=>people.get(pid)?.name||ghosts.get(pid)?.name||'?';
 const ftName=fid=>fid?(ftypes.get(fid)?.name||'（削除した種類）'):'チラシ';
 
 // ---- 同期 ----
@@ -955,7 +956,7 @@ $('recList').onclick=e=>{const b=e.target.closest('[data-rd]');if(!b)return;cons
   const r=recRows.find(x=>x.d===d);recArm=null;const n=delIds(r?r.ids:[]);say(`${fmtDay(d)}の記録を${n}件消しました`);renderRec()};
 $('recAll').onclick=()=>{if(recArm!=='*'){recArm='*';renderRec();return}
   recArm=null;const n=delIds(recRows.flatMap(r=>r.ids));say(`${nameOf(recPid)}さんの記録を${n}件消しました`);renderRec()};
-$('recClose').onclick=()=>$('recDlg').close();
+$('recClose').onclick=()=>{$('recDlg').close();if($('teamDlg').open)renderTeam()};
 // シーズン（全員リセット）
 let seaArm=false;
 function openSeason(){seaArm=false;$('seaNow').textContent=season?`いまのシーズン：${seasonName||'（名前なし）'}（${fmtDay(jdk(seasonStart))}から）`:'まだシーズンを区切っていません（最初からの合計）';
@@ -1228,6 +1229,10 @@ function renderTeam(){
   $('memberList').innerHTML=[...people.values()].map(p=>`<div class="item"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>
     <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>${esc(grp(p.gid)?.name||'')}・チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚</small></div>
     <button data-rec="${esc(p.id)}">記録</button>${p.id===meId?`<button data-move="1">グループ変更</button>`:`<button class="del" data-del="${esc(p.id)}">削除</button>`}</div>`).join('');
+  {const left=new Map();for(const i of allRec){if(people.has(i.pid)||i.t<seasonStart)continue;let r=left.get(i.pid);if(!r)left.set(i.pid,r={pid:i.pid,name:ghosts.get(i.pid)?.name||i.name||'?',gid:i.gid,fly:0,n:0});r.n++;if(i.k==='flyer')r.fly+=i.n}
+   $('ghostBox').hidden=!left.size;
+   $('ghostList').innerHTML=[...left.values()].map(r=>`<div class="item"><i class="dot" style="background:${esc(colorOf(r.gid))}"></i>
+    <div class="nm">${esc(r.name)}（削除済み）<small>${esc(grp(r.gid)?.name||'')}・チラシ${r.fly.toLocaleString()}枚・記録${r.n}件</small></div><button data-rec="${esc(r.pid)}">記録</button></div>`).join('')}
   if(!$('addGrpName').value)$('addGrpColor').value=PAL[groups.size%PAL.length];
 }
 $('who').onclick=()=>{if(!me())return openSetup();renderTeam();$('teamDlg').showModal()};
@@ -1240,6 +1245,7 @@ $('memberList').addEventListener('click',e=>{const b=e.target.closest('[data-del
     say(`${p.name}さんと、その人の記録（枚数・マス・ルート）を全部消します。もう一度押すと削除`);return}
   delArm=null;const n=delIds(allRec.filter(i=>i.pid===p.id).map(i=>i.id));emit({k:'person',pid:p.id,gid:p.gid,name:p.name,x:{hidden:true}});say(`${p.name}さんと記録${n}件を削除しました`)},true);
 $('memberList').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;e.stopPropagation();openRec(b.dataset.rec)},true);
+$('ghostList').onclick=e=>{const b=e.target.closest('[data-rec]');if(b)openRec(b.dataset.rec)};
 $('memberList').onclick=e=>{if(!e.target.closest('[data-move]'))return;
   const gs=[...groups.keys()],i=gs.indexOf(me().gid),next=gs[(i+1)%gs.length];
   emit({k:'person',pid:meId,gid:next,name:me().name});say(`${grp(next).name}に移りました`)};
