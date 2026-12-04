@@ -525,6 +525,14 @@ body.posting #home{display:none}
 .hg2 svg:last-child{width:28px;height:28px;margin-left:-4px}
 .hm-top .xp .lab span:last-child{display:none}
 .hm-top .xp .lab span:first-child{white-space:nowrap}
+.hm-char svg{width:clamp(130px,23vh,210px);height:clamp(130px,23vh,210px)}
+.hm-rays{top:auto;margin-top:0;bottom:calc(58px + clamp(130px,23vh,210px) / 2 - 170px)}
+.hm-bubble{bottom:calc(clamp(130px,23vh,210px) + 30px)}
+#home{--cs:clamp(130px,calc(100vh - 580px),250px)}
+.hm-char svg{width:var(--cs);height:var(--cs)}
+.hm-rays{width:calc(var(--cs) + 170px);height:calc(var(--cs) + 170px);margin-left:calc((var(--cs) + 170px) / -2);bottom:calc(58px + var(--cs) / 2 - (var(--cs) + 170px) / 2)}
+.hm-bubble{bottom:calc(var(--cs) + 30px)}
+.hm-shadow{width:calc(var(--cs) * .95)}
 /* ---- ゲームっぽい見た目 ---- */
 /* 6. 地図の彩度を上げる */
 .tiles-soft{filter:saturate(1.35) brightness(1.03) contrast(1.04)}
@@ -2344,6 +2352,7 @@ function renderAch(){if(!FS)return;
 $('tiList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;emit({k:'equip',x:{ti:b.dataset.id}});say(b.dataset.id?`称号を〈${TITLE.get(b.dataset.id).n}〉にしました`:'称号を外しました')};
 $('achSeg').onclick=e=>{const b=e.target.closest('button');if(b){achTab=b.dataset.t;renderAch()}};
 $('openAch').onclick=()=>{if(!me())return openSetup();renderAch();$('achDlg').showModal()};
+if(innerHeight>=760)$('missionLine').setAttribute('aria-expanded','true');
 $('missionLine').onclick=()=>{const b=$('missionLine');b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')==='true'?'false':'true')};
 $('lvChip').onclick=()=>{achTab='rank';$('openAch').onclick()};
 $('achClose').onclick=()=>$('achDlg').close();
