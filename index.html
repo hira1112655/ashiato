@@ -193,6 +193,10 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 .help .ic svg{width:15px;height:15px}
 .dl-big{font-size:28px;font-weight:800;text-align:center;margin:6px 0}
 @media(min-width:720px){.panel{left:50%;right:auto;width:560px;transform:translateX(-50%)}#map{bottom:0}}
+.stat small{display:block;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#paintUndo{position:fixed;z-index:700;left:50%;transform:translateX(-50%);bottom:calc(var(--ph,340px) + 30px);border:0;border-radius:22px;min-height:44px;padding:0 18px;font-size:15px;font-weight:800;background:var(--ink);color:var(--bg);box-shadow:0 4px 14px #0005;white-space:nowrap}
+#paintUndo.in{animation:puin .25s ease-out}
+@keyframes puin{from{opacity:0;transform:translate(-50%,10px)}}
 </style>
 </head>
 <body>
@@ -211,13 +215,14 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 <div class="banner planbar" id="planBar" hidden>🚩 予約モード中：行くマスをタップ <button id="planDone">終わる</button></div>
 <div class="banner assignbar" id="assignBar" hidden>担当エリアモード中 <select id="assignG"></select><button id="assignDone">完了</button></div>
 <div class="banner viewbar" id="viewBar" hidden>👤 自分の記録だけ表示中 <button id="viewAll">全員を表示</button></div>
+<button id="paintUndo" hidden>↩ 今塗ったマスを取り消す</button>
 <div id="dark" hidden><small>ルート記録中</small><b id="darkDist">0m</b><small id="darkTime">0分</small><small>ダブルタップで戻る</small></div>
 
 <section class="panel" id="panel">
   <div class="stats">
-    <div class="stat"><b id="myFly">0</b><span>自分のチラシ</span></div>
-    <div class="stat"><b id="grpFly">0</b><span id="grpFlyL">グループ合計</span></div>
-    <div class="stat"><b id="cells">0</b><span>塗ったマス</span></div>
+    <div class="stat"><b id="myFly">0</b><span>今日の自分のチラシ</span><small id="myFlyAll">累計 0枚</small></div>
+    <div class="stat"><b id="grpFly">0</b><span id="grpFlyL">今日のグループ</span><small id="grpFlyAll">累計 0枚</small></div>
+    <div class="stat"><b id="cells">0</b><span>今日塗ったマス</span><small id="cellsAll">累計 0マス</small></div>
   </div>
   <div class="goal" id="goalBox" hidden><div class="lab"><span id="goalL">今月の目標</span><b id="goalN"></b></div><div class="trk"><i id="goalBar" style="width:0"></i></div></div>
   <div class="rankline" id="rankLine" hidden></div>
@@ -434,7 +439,9 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
     <li><b>全員表示／自分だけ</b>：地図にみんなの記録を出すか、自分の分だけにするかの切り替え</li>
   </ul>
   <h3>マスを長押し・タップ</h3>
-  <p>地図のマスをタップすると、色を選んで塗る・担当グループ・予約・お断りピンが使えます。</p>
+  <p>地図のマスをタップすると、色を選んで塗る・担当グループ・予約・お断りピンが使えます。塗ったマスを消すときも、マスをタップして「このマスを消す」。塗った直後なら、出てくる「↩ 今塗ったマスを取り消す」を押すだけで消せます。</p>
+  <h3>上の数字</h3>
+  <p>大きい数字は<b>今日</b>の分（日本時間の0時で切り替わり）、その下の小さい「累計」がこれまでの合計です。</p>
   <h3>順位と目標</h3>
   <p>「今週の順位」は月曜から今日までの枚数で、「4人中 1位」のように何人（何組）の中の順位かを出します。今月の目標を超えたら、次の目標が自動で出ます。</p>
   <h3>人の削除</h3>
@@ -598,10 +605,14 @@ function render(){
   const p=me();
   if(p){
     const g=grp(p.gid);
-    countTo('myFly',sum(flyers.filter(f=>f.pid===meId)));
-    countTo('grpFly',sum(flyers.filter(f=>f.gid===p.gid)));
-    countTo('cells',cells(paints.filter(q=>q.pid===meId)).size);
-    $('grpFlyL').textContent=(g?g.name:'グループ')+'の合計';
+    const d0=day0(),myF=flyers.filter(f=>f.pid===meId),gF=flyers.filter(f=>f.gid===p.gid),myP=paints.filter(q=>q.pid===meId);
+    countTo('myFly',sum(myF.filter(f=>f.t>=d0)));
+    countTo('grpFly',sum(gF.filter(f=>f.t>=d0)));
+    countTo('cells',cells(myP.filter(q=>q.t>=d0)).size);
+    $('myFlyAll').textContent=`累計 ${sum(myF).toLocaleString()}枚`;
+    $('grpFlyAll').textContent=`累計 ${sum(gF).toLocaleString()}枚`;
+    $('cellsAll').textContent=`累計 ${cells(myP).size.toLocaleString()}マス`;
+    $('grpFlyL').textContent='今日の'+(g?g.name:'グループ');
     document.documentElement.style.setProperty('--pc',colorOf(p.gid));
     $('whoDot').style.background=colorOf(p.gid);$('whoName').textContent=p.name;
   }
@@ -643,11 +654,11 @@ paintBtn.onclick=()=>{
   locate(pos=>{
     const {latitude:lat,longitude:lng,accuracy}=pos.coords,pt={lat:+lat.toFixed(6),lng:+lng.toFixed(6)};
     const again=paints.some(q=>q.pid===meId&&keyOf(q)===keyOf(pt));
-    emit({k:'paint',...pt});showHere(lat,lng,accuracy);map.setView([lat,lng],Math.max(map.getZoom(),17));
+    const it=emit({k:'paint',...pt});showHere(lat,lng,accuracy);map.setView([lat,lng],Math.max(map.getZoom(),17));
     const note=accuracy>60?`（精度 ±${Math.round(accuracy)}m）`:'';
     again?say(`塗り直しました${note}`):say(`新しいマス！ これで${cells(paints.filter(q=>q.pid===meId)).size}マス${note}`,'new');
     {const [px,py]=tileOf(pt.lat,pt.lng),o=othersPlan(px,py);if(o.length)say(`このマスは今日 ${o.map(nameOf).join('、')} さんが予約しています`)}
-    if(!again&&navigator.vibrate)navigator.vibrate(30);done();
+    paintUndo(it);if(!again&&navigator.vibrate)navigator.vibrate(30);done();
   },done);
 };
 $('locate').onclick=()=>locate(pos=>{const c=pos.coords;showHere(c.latitude,c.longitude,c.accuracy);map.setView([c.latitude,c.longitude],18)});
@@ -823,6 +834,14 @@ $('cellClear').onclick=()=>{if(!clearArmed){clearArm(true);return}
   emit({k:'del',x:{targets:sel.ids}});$('cellDlg').close();say('このマスを消しました')};
 $('cellClose').onclick=()=>$('cellDlg').close();
 $('cellDlg').addEventListener('close',()=>{if(selBox){selBox.remove();selBox=null}});
+
+// ---- 今塗ったマスをすぐ取り消す ----
+let puT=null,puId=null;
+function paintUndo(it){if(!it)return;puId=it.id;const b=$('paintUndo');b.hidden=false;b.classList.remove('in');void b.offsetWidth;b.classList.add('in');
+  clearTimeout(puT);puT=setTimeout(()=>{b.hidden=true;puId=null},7000)}
+$('paintUndo').onclick=()=>{clearTimeout(puT);$('paintUndo').hidden=true;if(!puId)return;
+  if(!paints.some(p=>p.id===puId)){puId=null;return}
+  emit({k:'del',x:{targets:[puId]}});puId=null;say('今塗ったマスを取り消しました')};
 
 // ---- お断りピン ----
 let pinSel=null,pinArmed=false;
