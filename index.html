@@ -197,6 +197,7 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 #paintUndo{position:fixed;z-index:700;left:50%;transform:translateX(-50%);bottom:calc(var(--ph,340px) + 30px);border:0;border-radius:22px;min-height:44px;padding:0 18px;font-size:15px;font-weight:800;background:var(--ink);color:var(--bg);box-shadow:0 4px 14px #0005;white-space:nowrap}
 #paintUndo.in{animation:puin .25s ease-out}
 @keyframes puin{from{opacity:0;transform:translate(-50%,10px)}}
+.btn.quest{display:grid;place-items:center;text-decoration:none;color:#fff;font-weight:800;background:linear-gradient(135deg,#9b5de5,#2b7bff);border:0}
 </style>
 </head>
 <body>
@@ -375,6 +376,7 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 <dialog class="dlg" id="menu">
   <h2>設定</h2>
   <div class="row" style="margin-top:0"><button class="btn primary" id="openHelp">使い方を見る</button></div>
+  <div id="questBox" class="row"><a class="btn quest" href="fun/index.html">🎮 あしあとクエスト（ゲーム版）で開く</a></div>
   <h3>担当エリア</h3>
   <div class="row"><button id="assignStart">担当エリアを塗り分ける</button></div>
   <h3>今月の目標（チーム全体のチラシ枚数）</h3>
@@ -444,6 +446,8 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
   <p>大きい数字は<b>今日</b>の分（日本時間の0時で切り替わり）、その下の小さい「累計」がこれまでの合計です。</p>
   <h3>順位と目標</h3>
   <p>「今週の順位」は月曜から今日までの枚数で、「4人中 1位」のように何人（何組）の中の順位かを出します。今月の目標を超えたら、次の目標が自動で出ます。</p>
+  <h3>ゲーム版</h3>
+  <p>設定 →「あしあとクエスト（ゲーム版）で開く」で、同じ記録のままゲーム版に切り替えられます。ゲーム版の設定から、ふつう版に戻れます。</p>
   <h3>人の削除</h3>
   <p>設定 → 人とグループ（左上の名前）から、使わなくなった名前を削除できます。配った枚数はグループの合計に残ります。</p>
   <div class="row"><button id="helpClose">閉じる</button></div>
