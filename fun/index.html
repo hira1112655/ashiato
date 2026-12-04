@@ -153,13 +153,13 @@ dialog::backdrop{background:#0006}
 .tabs button.hot svg{stroke:#9b5de5}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #viewBtn.fab span{display:none}
-.toast{position:fixed;z-index:4000;left:50%;top:30%;transform:translate(-50%,-50%);background:var(--bg);color:var(--ink);border-radius:22px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0006;min-width:220px;border:3px solid #f2b705}
+.toast{position:fixed;z-index:6001;left:50%;top:30%;transform:translate(-50%,-50%);background:var(--bg);color:var(--ink);border-radius:22px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0006;min-width:220px;border:3px solid #f2b705}
 .toast i{display:block;font-style:normal;line-height:0}
 .toast b{display:block;font-size:20px;margin-top:4px}
 .toast small{display:block;color:var(--sub);font-size:14px}
 .toast.in{animation:tin .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes tin{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
-#confetti{position:fixed;inset:0;z-index:3999;pointer-events:none;width:100vw;height:100vh}
+#confetti{position:fixed;inset:0;z-index:6000;pointer-events:none;width:100vw;height:100vh}
 #combo{position:fixed;z-index:950;left:50%;top:38%;transform:translateX(-50%);font:900 34px/1 sans-serif;color:#ff5a1f;-webkit-text-stroke:2px #fff;text-shadow:0 3px 0 #0003;pointer-events:none;white-space:nowrap}
 #combo.in{animation:cin .9s ease-out forwards}
 @keyframes cin{0%{transform:translateX(-50%) scale(.5);opacity:0}20%{transform:translateX(-50%) scale(1.25);opacity:1}100%{transform:translateX(-50%) translateY(-30px);opacity:0}}
@@ -202,6 +202,69 @@ dialog::backdrop{background:#0006}
 .bdg.lock b{color:var(--sub)}
 .bar.ms .lab span{font-weight:700}
 .howto{font-size:12px;color:var(--sub);margin:10px 0 0;padding-left:1.2em}
+
+.dexh{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--sub);margin-top:6px}
+.dexh small{font-weight:400}
+.tii{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 10px;border-radius:12px;border:2px solid transparent;background:var(--soft);text-align:left}
+.tii i{flex:none;line-height:0;width:44px}
+.tii span{flex:1}
+.tii b{display:block;font-size:15px}
+.tii small{display:block;font-size:12px;color:var(--sub)}
+.tii em{font-style:normal;font-size:11px;font-weight:800;color:var(--sub)}
+.tii.lock{opacity:.5}
+.tii.lock i{filter:grayscale(1)}
+.tii.eq{border-color:var(--ink)}
+#gstage{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;overflow:hidden;background:radial-gradient(circle at 50% 42%,#4a3277,#140b26 65%,#07040f);user-select:none;-webkit-user-select:none}
+#gstage[hidden]{display:none}
+#gstage.quake{animation:quake .5s}
+@keyframes quake{10%,50%,90%{transform:translate(-6px,3px)}30%,70%{transform:translate(6px,-3px)}}
+.gs-flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.gs-flash.purple{background:radial-gradient(circle,#fff,#b48cff 60%);animation:fl .9s ease-out}
+.gs-flash.gold{background:radial-gradient(circle,#fff,#ffd34d 60%);animation:fl .9s ease-out}
+.gs-flash.rainbow{background:conic-gradient(#ff8fab,#ffd166,#8be38a,#7fd6e6,#b79cff,#ff8fab);animation:fl 1.1s ease-out}
+@keyframes fl{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+#gsSkip{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #fff6;background:#0005;color:#fff;font-size:14px}
+.gs-msg{min-height:34px;font-size:22px;font-weight:900;text-align:center;text-shadow:0 2px 0 #0008;line-height:1.3;padding:0 16px}
+.gs-msg.in{animation:mi .4s ease-out}
+@keyframes mi{from{transform:scale(.6);opacity:0}}
+.gs-msg.hot{color:#ffe27a}
+.gs-msg.rainbow b{font-size:34px;background:linear-gradient(90deg,#ff8fab,#ffd166,#8be38a,#7fd6e6,#b79cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.gs-msg .banner{display:inline-block;padding:2px 16px;border-radius:8px;background:#e0242b;color:#fff;font-size:18px;letter-spacing:.2em;transform:rotate(-4deg)}
+.gs-main{position:relative;width:min(92vw,400px);min-height:320px;display:grid;place-items:center}
+.gs-sub{min-height:20px;font-size:14px;opacity:.8}
+.gmach{animation:mach .25s infinite alternate}
+@keyframes mach{from{transform:rotate(-4deg) scale(1.6)}to{transform:rotate(4deg) scale(1.6)}}
+.capin{animation:drop .7s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes drop{from{transform:translateY(-110vh) rotate(-200deg)}}
+.bigcap.wob{animation:wob .14s infinite alternate}
+@keyframes wob{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.bigcap.crack{animation:crack .5s ease-out forwards}
+@keyframes crack{to{transform:scale(1.4);opacity:0;filter:brightness(3)}}
+.capsvg .ctop,.capsvg .cbot{transition:transform .5s ease-in,opacity .5s}
+.bigcap.opening .ctop{transform:translate(-30px,-90px) rotate(-35deg);opacity:0}
+.bigcap.opening .cbot{transform:translateY(40px);opacity:0}
+.bigcap.opening{filter:drop-shadow(0 0 30px #fff)}
+.rv{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;animation:rvin .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rvin{from{transform:scale(.2);opacity:0}}
+.rv .rays{position:absolute;top:-90px;left:50%;width:520px;height:520px;margin-left:-260px;border-radius:50%;background:repeating-conic-gradient(var(--rc) 0 9deg,transparent 9deg 18deg);opacity:.45;animation:spin 8s linear infinite;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rv.t0{--rc:#8fb8ff}.rv.t1{--rc:#2b7bff}.rv.t2{--rc:#c9a7ff}.rv.t3{--rc:#ffd34d}
+.rv.t3 .rays{opacity:.8;background:repeating-conic-gradient(#ffd34d 0 9deg,transparent 9deg 18deg,#ff8fab 18deg 27deg,transparent 27deg 36deg)}
+.rvc{filter:drop-shadow(0 8px 20px #0008)}
+.rv.t3 .rvc{animation:float 1.6s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-8px)}}
+.rvr{font-size:22px;color:var(--rc);letter-spacing:2px;font-weight:900;text-shadow:0 2px 0 #0008}
+.rvr span{margin-left:8px;font-size:18px;color:#fff;background:var(--rc);padding:0 8px;border-radius:6px;text-shadow:none}
+.rv.t3 .rvr span{color:#2b1d14}
+.rvn{font-size:26px;font-weight:900}
+.rvs{font-size:13px;opacity:.85}
+.rvs b{color:#ffe27a}
+.grid10{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
+.c10{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:#fff1;position:relative}
+.c10.got{animation:rvin .35s ease-out;border:2px solid var(--rc);background:#fff2}
+.c10.got.t0{--rc:#8fb8ff}.c10.got.t1{--rc:#2b7bff}.c10.got.t2{--rc:#c9a7ff;box-shadow:0 0 12px #c9a7ff}.c10.got.t3{--rc:#ffd34d;box-shadow:0 0 16px #ffd34d}
+.c10 small{position:absolute;bottom:-2px;font-size:10px;font-weight:800}
+@media(prefers-reduced-motion:reduce){.gmach,.capin,.rv,.rays,.bigcap.wob{animation:none}}
 @media(prefers-reduced-motion:reduce){.machine.shake,.card,.toast.in,#combo.in{animation:none}}
 </style>
 </head>
@@ -403,18 +466,19 @@ dialog::backdrop{background:#0006}
   <div class="gres" id="gRes"></div>
   <p class="err" id="gMsg"></p>
   <div class="gbtn"><button id="g1">1回まわす<small><span class="ci"></span> 100</small></button><button id="g10">10連<small><span class="ci"></span> 900・R以上1つ確定</small></button></div>
-  <h3>図鑑 <span id="dexN"></span></h3>
-  <div class="seg" id="dexSeg"><button data-t="av" class="on">アバター</button><button data-t="ti">称号</button></div>
+  <h3>キャラ図鑑 <span id="dexN"></span></h3>
   <div class="dex" id="dex"></div>
   <p class="note" id="dexHint"></p>
-  <p class="note">出る確率：SSR 2%・SR 10%・R 28%・N 60%。もっているものが出たらポイントに戻ります（N 5・R 15・SR 40・SSR 100）。</p>
+  <p class="note">出る確率：SSR 2%・SR 10%・R 28%・N 60%。もっているキャラが出たらポイントに戻ります（N 5・R 15・SR 40・SSR 100）。称号はガチャではなく、実績でもらえます。</p>
   <div class="row"><button id="gClose">閉じる</button></div>
+  <div id="gstage" hidden><div class="gs-flash" id="gsFlash"></div><button id="gsSkip">スキップ ▸▸</button><div class="gs-msg" id="gsMsg"></div><div class="gs-main" id="gsMain"></div><div class="gs-sub" id="gsSub"></div></div>
 </dialog>
 
 <dialog class="dlg" id="achDlg">
   <h2><span id="aIco"></span> 実績 <small id="achN" style="font-size:13px;color:var(--sub);font-weight:400"></small></h2>
-  <div class="seg" id="achSeg"><button data-t="badge" class="on">バッジ</button><button data-t="ms">ミッション</button><button data-t="rank">レベル順位</button></div>
+  <div class="seg" id="achSeg"><button data-t="badge" class="on">バッジ</button><button data-t="ti">称号</button><button data-t="ms">ミッション</button><button data-t="rank">レベル順位</button></div>
   <div id="ach_badge"><div class="badges" id="badgeGrid"></div><p class="note">バッジ1つで +50pt。</p></div>
+  <div id="ach_ti" hidden><p class="note" style="margin-top:0">実績を達成すると称号がもらえます。タップで名前の横につけられます。<b id="tiN"></b></p><div class="list" id="tiList"></div></div>
   <div id="ach_ms" hidden><div class="bars" id="msList"></div></div>
   <div id="ach_rank" hidden><div class="bars" id="lvRank"></div>
     <h3>ポイントのため方</h3>
@@ -1063,7 +1127,7 @@ rebuild();fit();showSync();
 if(!pass)openSetup(1);else{if(!me())openSetup(2);sync()}
 
 // ---- オリジナルのイラスト（SVG） ----
-let _gid=0;const gid=()=>'g'+(++_gid);
+let _gid=0;const gid=()=>'svg_'+(++_gid);
 // あしあとキャラ：足のうらの形の体＋指（耳）
 const AV={
   aN0:{n:'ももあし',c:['#ffc2cf','#ff6f91'],e:'dot'},
@@ -1185,16 +1249,115 @@ const ICO={
 function lvSVG(l){return `<svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true"><path d="m50 4 12 24 27 4-19 19 4 27-24-13-24 13 4-27L11 32l27-4z" fill="#9b5de5" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/><text x="50" y="58" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="-apple-system,sans-serif">${l}</text></svg>`}
 function msSVG(){return `<svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#2b1d14" stroke-width="3"/><circle cx="50" cy="50" r="28" fill="#ff5a1f"/><circle cx="50" cy="50" r="16" fill="#fff"/><circle cx="50" cy="50" r="6" fill="#ff5a1f"/><path d="M50 50 86 14" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"/><path d="m80 8 10-2-2 10z" fill="#1f9d55" stroke="#2b1d14" stroke-width="2"/></svg>`}
 
+// ---- 4つの新シリーズ（ポスト・チラシ・ピン・おうち） ----
+const SERIES={a:'あしあと',p:'ポスト',c:'チラシ',m:'マップピン',h:'おうち'};
+Object.assign(AV,{
+  pN0:{n:'ポストくん',c:['#ff8a80','#e0242b'],e:'dot'},
+  pN1:{n:'そくたつポスト',c:['#9cc8ff','#2b6fdc'],e:'happy'},
+  pN2:{n:'もりのポスト',c:['#a6e3a1','#2e9e48'],e:'wink'},
+  pR0:{n:'キャップポスト',c:['#ff8a80','#e0242b'],e:'dot',a:'cap'},
+  pR1:{n:'マフラーポスト',c:['#ffb4a8','#e0412b'],e:'happy',a:'scarf'},
+  pS0:{n:'さくらポスト',c:['#ffe3ea','#ff6f91'],e:'spark',a:'petal',sr:1},
+  pX0:{n:'伝説のポスト',c:['#fff3b0','#e0a100'],e:'spark',a:'crown',ssr:'gold'},
+  cN0:{n:'チラシくん',c:['#ffffff','#efe7dc'],e:'dot'},
+  cN1:{n:'きいろチラシ',c:['#fff6b8','#ffd84d'],e:'happy'},
+  cN2:{n:'みずいろチラシ',c:['#e2f4ff','#9fd3ff'],e:'sleepy'},
+  cR0:{n:'メガネチラシ',c:['#ffffff','#efe7dc'],e:'dot',a:'glasses'},
+  cR1:{n:'ヘッドホンチラシ',c:['#ffe2c7','#ffb46b'],e:'happy',a:'phones'},
+  cS0:{n:'ネオンチラシ',c:['#3b2a5c','#120b24'],e:'neon',a:'neon',sr:1},
+  cX0:{n:'虹のチラシ',c:['#ff8fab','#7fd6e6'],e:'spark',a:'halo',ssr:'rainbow'},
+  mN0:{n:'ピンちゃん',c:['#ff8a80','#e0242b'],e:'dot'},
+  mN1:{n:'あおピン',c:['#9cc8ff','#2b6fdc'],e:'happy'},
+  mN2:{n:'みどりピン',c:['#a6e3a1','#2e9e48'],e:'dot'},
+  mR0:{n:'リボンピン',c:['#ffd1dc','#ff6f91'],e:'happy',a:'ribbon'},
+  mR1:{n:'アンテナピン',c:['#dcc6ff','#9b5de5'],e:'wink',a:'antenna'},
+  mS0:{n:'うみのピン',c:['#6fc3ff','#1d4fb8'],e:'big',a:'bubble',sr:1},
+  mX0:{n:'夜空のピン',c:['#3a4ea8','#0b1033'],e:'spark',a:'moon',ssr:'night'},
+  hN0:{n:'おうちくん',c:['#fff4e2','#f3dcbc'],roof:'#ff7a1f',e:'dot'},
+  hN1:{n:'あおやねハウス',c:['#fff4e2','#f3dcbc'],roof:'#2b6fdc',e:'happy'},
+  hN2:{n:'みどりやねハウス',c:['#fff4e2','#f3dcbc'],roof:'#2e9e48',e:'sleepy'},
+  hR0:{n:'えんとつハウス',c:['#ffe9d6','#f0c9a0'],roof:'#8a5a3c',e:'happy',a:'smoke'},
+  hR1:{n:'マフラーハウス',c:['#fff4e2','#f3dcbc'],roof:'#e0242b',e:'dot',a:'scarf'},
+  hS0:{n:'さくらハウス',c:['#fff0f4','#ffd1dc'],roof:'#ff6f91',e:'spark',a:'petal',sr:1},
+  hX0:{n:'黄金のお城',c:['#fff3b0','#e0a100'],roof:'#b8860b',e:'spark',a:'crown',ssr:'gold'},
+});
+const SHAPE={ // 体の形・顔の高さ・頭のてっぺん
+  p:{ey:64,top:16,body:f=>`<path d="M26 40a24 24 0 0 1 48 0v48a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6z" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><rect x="36" y="38" width="28" height="5" rx="2.5" fill="#2b1d14"/><path d="M30 94h40" stroke="#2b1d14" stroke-width="2.5"/>`},
+  c:{ey:58,top:18,body:f=>`<path d="M20 18h46l14 14v62H20z" fill="${f}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 18v14h14" fill="#00000018" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 84h40M30 89h26" stroke="#2b1d1433" stroke-width="2.5" stroke-linecap="round"/>`},
+  m:{ey:46,top:12,body:f=>`<path d="M50 98C40 82 18 66 18 44a32 32 0 0 1 64 0c0 22-22 38-32 54z" fill="${f}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>`},
+  h:{ey:62,top:12,body:(f,d)=>`<rect x="62" y="16" width="10" height="20" fill="${d.roof}" stroke="#2b1d14" stroke-width="2.5"/><rect x="22" y="40" width="56" height="54" rx="3" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><path d="M12 46 50 12l38 34z" fill="${d.roof}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><rect x="44" y="80" width="12" height="14" rx="2" fill="${d.roof}" stroke="#2b1d14" stroke-width="2"/>`},
+};
+function faceSVG(E,ey,dark){const ink='#2b1d14',eL=39,eR=61;let s='';
+  if(E==='dot'||E==='dotw')s+=[eL,eR].map(x=>`<circle cx="${x}" cy="${ey}" r="4.5" fill="${E==='dotw'?'#fff':dark}"/><circle cx="${x+1.5}" cy="${ey-1.5}" r="1.4" fill="${E==='dotw'?ink:'#fff'}"/>`).join('');
+  if(E==='happy')s+=[eL,eR].map(x=>`<path d="M${x-5} ${ey+1}q5-7 10 0" fill="none" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>`).join('');
+  if(E==='sleepy')s+=[eL,eR].map(x=>`<path d="M${x-5} ${ey}h10" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>`).join('');
+  if(E==='wink')s+=`<circle cx="${eL}" cy="${ey}" r="4.5" fill="${dark}"/><circle cx="${eL+1.5}" cy="${ey-1.5}" r="1.4" fill="#fff"/><path d="M${eR-5} ${ey+1}q5-7 10 0" fill="none" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>`;
+  if(E==='big'||E==='spark'||E==='neon')s+=[eL,eR].map(x=>`<ellipse cx="${x}" cy="${ey}" rx="6" ry="7" fill="${dark}"/><circle cx="${x+2}" cy="${ey-3}" r="2.4" fill="#fff"/><circle cx="${x-2}" cy="${ey+3}" r="1.2" fill="#fff"/>`).join('');
+  if(E==='spark')s+=`<path d="M${eL+5} ${ey-9}l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#fff"/>`;
+  s+=`<ellipse cx="30" cy="${ey+11}" rx="6" ry="3.5" fill="#ff5a7a" opacity=".35"/><ellipse cx="70" cy="${ey+11}" rx="6" ry="3.5" fill="#ff5a7a" opacity=".35"/>`;
+  s+=`<path d="M45 ${ey+11}q2.5 3 5 0q2.5 3 5 0" fill="none" stroke="${dark}" stroke-width="2.2" stroke-linecap="round"/>`;
+  return s}
+const _avFoot=avSVG;
+avSVG=function(id,size=40){const sr=id[0];if(sr==='a')return _avFoot(id,size);
+  const d=AV[id],S=SHAPE[sr];if(!d||!S)return '';const g=gid(),ink='#2b1d14',dh=S.top-17,df=S.ey-60;
+  let defs=`<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.c[0]}"/><stop offset="1" stop-color="${d.c[1]}"/></linearGradient>`;
+  if(d.ssr==='rainbow')defs=`<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fab"/><stop offset=".3" stop-color="#ffd166"/><stop offset=".55" stop-color="#8be38a"/><stop offset=".8" stop-color="#7fd6e6"/><stop offset="1" stop-color="#b79cff"/></linearGradient>`;
+  const f=`url(#${g})`,A=d.a,H=x=>`<g transform="translate(0 ${dh})">${x}</g>`,F=x=>`<g transform="translate(0 ${df})">${x}</g>`;
+  let s=`<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" style="overflow:visible"><defs>${defs}</defs>`;
+  if(A==='halo')s+=H(`<ellipse cx="50" cy="8" rx="20" ry="5" fill="none" stroke="#ffd34d" stroke-width="4"/>`);
+  if(A==='antenna'||A==='moon')s+=H(`<path d="M50 16V3" stroke="${ink}" stroke-width="2.5"/>`+(A==='moon'?`<path d="M54 1a6 6 0 1 1-7 8 5 5 0 0 0 7-8z" fill="#ffe680"/>`:`<circle cx="50" cy="3" r="4" fill="#ff5a1f" stroke="${ink}" stroke-width="2"/>`));
+  if(A==='smoke')s+=`<path d="M70 12c-4-3 0-6 4-5 1-4 7-4 8 0 4 0 5 5 1 6" fill="#fff" stroke="${ink}" stroke-width="2"/>`;
+  let body=S.body(f,d);if(A==='neon')body=body.replace(/stroke="#2b1d14" stroke-width="2.5"/g,'stroke="#39f0ff" stroke-width="3"');
+  s+=body;
+  if(d.ssr==='night')s+=[[34,30],[64,26],[70,58],[30,56],[50,74]].map(([x,y])=>`<path d="M${x} ${y-3}l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#fff"/>`).join('');
+  if(sr!=='h')s+=`<ellipse cx="38" cy="${S.top+20}" rx="8" ry="4.5" fill="#fff" opacity=".35"/>`;
+  if(A==='petal')s+=`<path d="M74 52c4-4 9-1 7 4-1 3-5 3-7-4zM28 84c-3-4 0-8 4-6 3 1 2 5-4 6z" fill="#fff" stroke="#ff8fab" stroke-width="1.5"/>`;
+  if(A==='bubble')s+=`<circle cx="84" cy="30" r="4" fill="none" stroke="#bfe6ff" stroke-width="2"/><circle cx="90" cy="20" r="2.5" fill="none" stroke="#bfe6ff" stroke-width="2"/>`;
+  s+=faceSVG(d.e,S.ey,A==='neon'?'#39f0ff':ink);
+  if(A==='cap')s+=H(`<path d="M26 32c2-16 48-16 50 0z" fill="#2b7bff" stroke="${ink}" stroke-width="2.5"/><path d="M60 31h26c0 5-8 6-26 4z" fill="#1d5ed6" stroke="${ink}" stroke-width="2.5"/><circle cx="50" cy="20" r="3" fill="#fff"/>`);
+  if(A==='ribbon')s+=H(`<path d="M64 20l-12-8v16zM64 20l12-8v16z" fill="#ff3b6b" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><circle cx="64" cy="20" r="4" fill="#ff3b6b" stroke="${ink}" stroke-width="2"/>`);
+  if(A==='crown')s+=H(`<path d="M30 20 34 2l9 10 7-12 7 12 9-10 4 18z" fill="#ffd34d" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="14" r="2.5" fill="#e0242b"/>`);
+  if(A==='glasses')s+=F(`<g fill="#fff" fill-opacity=".25" stroke="${ink}" stroke-width="2.5"><circle cx="39" cy="60" r="9"/><circle cx="61" cy="60" r="9"/></g><path d="M48 60h4" stroke="${ink}" stroke-width="2.5"/>`);
+  if(A==='phones')s+=F(`<path d="M16 58c0-36 68-36 68 0" fill="none" stroke="${ink}" stroke-width="4"/><rect x="10" y="52" width="10" height="18" rx="4" fill="#ff5a1f" stroke="${ink}" stroke-width="2.5"/><rect x="80" y="52" width="10" height="18" rx="4" fill="#ff5a1f" stroke="${ink}" stroke-width="2.5"/>`);
+  if(A==='scarf')s+=`<path d="M22 80q28 9 56 0l1 8q-29 9-58 0z" fill="#e0242b" stroke="${ink}" stroke-width="2.5"/><path d="M64 86l4 12 8-3-4-11z" fill="#e0242b" stroke="${ink}" stroke-width="2.5"/>`;
+  if(d.ssr||d.sr)s+=`<path d="M88 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${d.ssr?'#ffd34d':'#c9a7ff'}" stroke="${ink}" stroke-width="1.5"/>`;
+  return s+'</svg>'};
+
+// カプセル（ガチャ演出）
+function capSVG(t,size=120,open=false){const g=gid();
+  const fill=t===3?`url(#${g})`:t===2?`url(#${g})`:t===1?'#2b7bff':'#8fb8ff';
+  const defs=t===3?`<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fab"/><stop offset=".3" stop-color="#ffd166"/><stop offset=".55" stop-color="#8be38a"/><stop offset=".8" stop-color="#7fd6e6"/><stop offset="1" stop-color="#b79cff"/></linearGradient>`:
+    `<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd34d"/><stop offset="1" stop-color="#d29a00"/></linearGradient>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" class="capsvg"><defs>${defs}</defs>`+
+    `<g class="cbot"><path d="M12 52a38 38 0 0 0 76 0z" fill="#fff" stroke="#2b1d14" stroke-width="3"/><path d="M22 62a30 30 0 0 0 20 22" fill="none" stroke="#0001" stroke-width="5" stroke-linecap="round"/></g>`+
+    `<g class="ctop"><path d="M12 48a38 38 0 0 1 76 0z" fill="${fill}" stroke="#2b1d14" stroke-width="3"/><rect x="10" y="46" width="80" height="8" rx="4" fill="#2b1d14"/><path d="M26 32a26 26 0 0 1 16-14" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/></g></svg>`}
+
 // ===================== あしあとクエスト（エンタメ機能） =====================
 const RAR={N:{p:60,c:'#8a8f98',back:5,lab:'N'},R:{p:28,c:'#2b7bff',back:15,lab:'R'},SR:{p:10,c:'#9b5de5',back:40,lab:'SR'},SSR:{p:2,c:'#f2b705',back:100,lab:'SSR'}};
-const ITEMS=[
-  ...Object.keys(AV).map(id=>({id,t:'av',r:{N:'N',R:'R',S:'SR',X:'SSR'}[id[1]],name:AV[id].n})),
-  ...'見習いポスター,近所の顔,雨にも負けず,ポスト職人,早歩き'.split(',').map((n,i)=>({id:'tN'+i,t:'ti',r:'N',name:n})),
-  ...'路地裏マスター,坂道ファイター,団地の守護者,階段ダッシャー'.split(',').map((n,i)=>({id:'tR'+i,t:'ti',r:'R',name:n})),
-  ...'伝説の配達人,地図を塗る者,千枚の手'.split(',').map((n,i)=>({id:'tS'+i,t:'ti',r:'SR',name:n})),
-  ...'ポスティング神,町のすべてを知る者'.split(',').map((n,i)=>({id:'tX'+i,t:'ti',r:'SSR',name:n})),
+const ITEMS=Object.keys(AV).map(id=>({id,t:'av',s:id[0],r:{N:'N',R:'R',S:'SR',X:'SSR'}[id[1]],name:AV[id].n}));
+const itemIcon=(it,sz)=>avSVG(it.id,sz);
+// 称号：ガチャではなく、実績・レベルで手に入る
+const TITLES=[
+  {id:'tN0',r:'N',n:'見習いポスター',d:'レベル2になる',ok:S=>S.lv>=2},
+  {id:'tN1',r:'N',n:'近所の顔',d:'3日続けて配る',ok:S=>S.streak>=3},
+  {id:'tN4',r:'N',n:'早歩き',d:'合計5km歩く',ok:S=>S.km>=5},
+  {id:'tN5',r:'N',n:'朝の配達人',d:'朝8時より前に配る',ok:S=>S.early},
+  {id:'tN6',r:'N',n:'夜の配達人',d:'夜7時以降に配る',ok:S=>S.night},
+  {id:'tN3',r:'R',n:'ポスト職人',d:'合計500枚配る',ok:S=>S.fly>=500},
+  {id:'tR0',r:'R',n:'路地裏マスター',d:'50マス塗る',ok:S=>S.cells>=50},
+  {id:'tR1',r:'R',n:'坂道ファイター',d:'合計20km歩く',ok:S=>S.km>=20},
+  {id:'tR3',r:'R',n:'階段ダッシャー',d:'＋10を10回連打',ok:S=>S.combo>=10},
+  {id:'tR4',r:'R',n:'有言実行の人',d:'予約したマスをその日に塗る',ok:S=>S.plan},
+  {id:'tN2',r:'SR',n:'雨にも負けず',d:'7日続けて配る',ok:S=>S.streak>=7},
+  {id:'tR2',r:'SR',n:'団地の守護者',d:'1日で300枚配る',ok:S=>S.maxDay>=300},
+  {id:'tS2',r:'SR',n:'千枚の手',d:'合計1000枚配る',ok:S=>S.fly>=1000},
+  {id:'tS0',r:'SR',n:'伝説の配達人',d:'合計3000枚配る',ok:S=>S.fly>=3000},
+  {id:'tS1',r:'SR',n:'地図を塗る者',d:'200マス塗る',ok:S=>S.cells>=200},
+  {id:'tS3',r:'SR',n:'ガチャの申し子',d:'SSRを引き当てる',ok:S=>S.ssr>=1},
+  {id:'tX0',r:'SSR',n:'ポスティング神',d:'合計1万枚配る',ok:S=>S.fly>=10000},
+  {id:'tX1',r:'SSR',n:'町のすべてを知る者',d:'レベル20になる',ok:S=>S.lv>=20},
 ];
-const itemIcon=(it,sz)=>it.t==='av'?avSVG(it.id,sz):tiSVG(it.r,sz);
+const TITLE=new Map(TITLES.map(t=>[t.id,t]));
 const ITEM=new Map(ITEMS.map(i=>[i.id,i]));
 const COST1=100,COST10=900;
 const LVNAME=l=>l>=20?'レジェンド':l>=15?'マスター':l>=10?'エース':l>=5?'レギュラー':'ルーキー';
@@ -1227,8 +1390,8 @@ const BADGES=[
   {id:'plan',e:'🚩',n:'有言実行',d:'予約したマスをその日に塗った',ok:S=>S.plan},
   {id:'g1',e:'🎰',n:'はじめてのガチャ',d:'ガチャを回した',ok:S=>S.pulls>=1},
   {id:'ssr',e:'💎',n:'SSRゲット',d:'SSRを引き当てた',ok:S=>S.ssr>=1},
-  {id:'dex10',e:'📚',n:'コレクター',d:'図鑑を10種類あつめた',ok:S=>S.own>=10},
-  {id:'dexAll',e:'🌟',n:'コンプリート',d:'図鑑をぜんぶあつめた',ok:S=>S.own>=ITEMS.length},
+  {id:'dex10',e:'📚',n:'コレクター',d:'キャラを10種類あつめた',ok:S=>S.own>=10},
+  {id:'dexAll',e:'🌟',n:'コンプリート',d:'キャラ図鑑をぜんぶあつめた',ok:S=>S.own>=ITEMS.length},
 ];
 const BADGE_PT=50;
 
@@ -1279,13 +1442,14 @@ function statsOf(pid,ev){
         if(S.owned.has(id)){S.owned.set(id,S.owned.get(id)+1);S.refund+=RAR[it.r].back}else S.owned.set(id,1);if(it.r==='SSR')S.ssr++}}
     else if(g.k==='equip'){if(g.x.av!=null)S.av=g.x.av;if(g.x.ti!=null)S.ti=g.x.ti}}
   S.own=S.owned.size;
-  if(S.av&&!S.owned.has(S.av))S.av='';if(S.ti&&!S.owned.has(S.ti))S.ti='';
+  if(S.av&&!S.owned.has(S.av))S.av='';
   // ミッション
   const actDays=new Set([...S.byDay.keys(),...S.paintByDay.keys(),...S.kmByDay.keys()]);
   S.msPt=0;for(const d of actDays){const ms=missionsOf(d);let c=0;for(const m of ms)if(m.get(S,d)>=m.n){c++;S.msPt+=MS_PT}if(c===3)S.msPt+=MS_ALL}
   S.badges=BADGES.filter(b=>b.ok(S)).map(b=>b.id);
   S.xp=Math.max(0,S.fly)+5*S.cells+(S.paints-S.cells)+Math.floor(S.km*10)+3*S.pins+BADGE_PT*S.badges.length+S.msPt+10*actDays.size;
   S.pt=S.xp+S.refund-S.spent;S.lv=lvOf(S.xp);
+  S.titles=TITLES.filter(t=>t.ok(S)).map(t=>t.id);if(S.ti&&!S.titles.includes(S.ti))S.ti='';
   return S}
 
 let FS=null,FEV=[];
@@ -1295,7 +1459,7 @@ function funRender(){
   FS=statsOf(meId,FEV);
   const l=FS.lv,a=lvNeed(l),b=lvNeed(l+1);
   countTo('lvN',l);countTo('ptN',FS.pt);
-  $('lvName').textContent=LVNAME(l)+(FS.ti?'・'+ITEM.get(FS.ti).name:'');
+  $('lvName').textContent=LVNAME(l)+(FS.ti?'・'+TITLE.get(FS.ti).n:'');
   $('xpTxt').textContent=`あと ${(b-FS.xp).toLocaleString()} XP`;
   $('xpBar').style.width=Math.min(100,(FS.xp-a)/(b-a)*100)+'%';
   const p=me();if(p)$('whoName').innerHTML=avOf(FS,26)+esc(p.name);
@@ -1311,16 +1475,21 @@ const _render=render;render=function(){_render();funRender()};
 function celebrate(S,done,d){
   const key='fun.seen.'+meId,first=localStorage.getItem(key)==null,seen=new Set(ls.get(key,[]));
   const lk='fun.lv.'+meId,prevLv=ls.get(lk,0),mk='fun.ms.'+meId,prevMs=ls.get(mk,{d:'',n:0});
-  if(first){ls.set(key,S.badges);ls.set(lk,S.lv);ls.set(mk,{d,n:done});return}
+  if(first){ls.set(key,S.badges);ls.set(lk,S.lv);ls.set(mk,{d,n:done});ls.set('fun.ti.'+meId,S.titles);return}
+  if(localStorage.getItem('fun.ti.'+meId)==null)ls.set('fun.ti.'+meId,S.titles);
   const nb=S.badges.filter(b=>!seen.has(b));
   if(nb.length){ls.set(key,[...seen,...nb]);for(const id of nb){const b=BADGES.find(x=>x.id===id);toast(badgeSVG(b.id,80),'バッジ獲得！',`${b.n}　+${BADGE_PT}pt`)}}
+  const tk='fun.ti.'+meId,seenT=new Set(ls.get(tk,[])),nt=S.titles.filter(t=>!seenT.has(t));
+  if(nt.length){ls.set(tk,S.titles);for(const id of nt){const t=TITLE.get(id);toast(tiSVG(t.r,90),'称号ゲット！',`〈${t.n}〉 実績の「称号」でつけられます`)}}
   if(S.lv>prevLv){ls.set(lk,S.lv);if(prevLv)toast(lvSVG(S.lv),`レベルアップ！ Lv.${S.lv}`,LVNAME(S.lv))}
   if(prevMs.d!==d||done>prevMs.n){if(prevMs.d===d&&done>prevMs.n)toast(msSVG(),done===3?'ミッション全クリア！':'ミッション達成！',done===3?`+${MS_PT+MS_ALL}pt`:`+${MS_PT}pt`);ls.set(mk,{d,n:done})}
 }
 const toasts=[];let toasting=false;
-let holdUntil=0;
-function toast(e,t,s){toasts.push([e,t,s]);if(toasting)return;const w=holdUntil-Date.now();if(w>0){toasting=true;setTimeout(()=>{toasting=false;nextToast()},w)}else nextToast()}
+let holdUntil=0,toastWait=0;
+function toast(e,t,s){toasts.push([e,t,s]);if(toasting)return;const w=holdUntil-Date.now();if(w>0){toasting=true;toastWait=setTimeout(()=>{toastWait=0;toasting=false;nextToast()},w)}else nextToast()}
+function releaseToasts(){holdUntil=0;if(toastWait){clearTimeout(toastWait);toastWait=0;toasting=false;nextToast()}}
 function nextToast(){const x=toasts.shift();if(!x){toasting=false;return}toasting=true;
+  if(!$('gstage').hidden){toasts.unshift(x);toastWait=setTimeout(()=>{toastWait=0;nextToast()},600);return}
   $('toastE').innerHTML=x[0];$('toastT').textContent=x[1];$('toastS').textContent=x[2];
   const el=$('toast');(document.querySelector('dialog[open]')||document.body).appendChild(el);el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');confetti(70);beep('win');
   if(navigator.vibrate)navigator.vibrate([20,60,20,60,40]);
@@ -1356,43 +1525,94 @@ for(const id of ['fPlus1','fPlus10'])$(id).addEventListener('click',()=>{
     clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,1100);if(combo%5===0)beep('rare')}});
 
 // ---- ガチャ ----
-let dexTab='av';
+const RI=r=>['N','R','SR','SSR'].indexOf(r);
 function draw(n){const out=[];const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/2**32};
   for(let i=0;i<n;i++){let x=rnd()*100,r='N';for(const k of ['SSR','SR','R']){if(x<RAR[k].p){r=k;break}x-=RAR[k].p}
     if(n===10&&i===9&&out.every(id=>ITEM.get(id).r==='N')&&r==='N')r='R';
     const pool=ITEMS.filter(it=>it.r===r);out.push(pool[Math.floor(rnd()*pool.length)].id)}
   return out}
-function pull(n){if(!me())return openSetup();const cost=n===10?COST10:COST1;
+const gs=$('gstage'),gsMain=$('gsMain'),gsMsg=$('gsMsg'),gsSub=$('gsSub'),gsFlash=$('gsFlash');
+let gsSkip=false,gsTap=null;
+const gsl=ms=>gsSkip?Promise.resolve():new Promise(r=>setTimeout(r,reduce?Math.min(ms,250):ms));
+const waitTap=(auto)=>gsSkip?Promise.resolve():new Promise(r=>{gsTap=r;if(auto)setTimeout(()=>{if(gsTap===r){gsTap=null;r()}},auto)});
+gs.addEventListener('click',e=>{if(e.target.closest('#gsSkip'))return;if(gsTap){const r=gsTap;gsTap=null;r()}});
+$('gsSkip').onclick=()=>{gsSkip=true;if(gsTap){const r=gsTap;gsTap=null;r()}};
+function flash(kind){gsFlash.className='gs-flash';void gsFlash.offsetWidth;gsFlash.className='gs-flash '+kind}
+function msg(t,cls=''){gsMsg.className='gs-msg '+cls;gsMsg.innerHTML=t;gsMsg.classList.remove('in');void gsMsg.offsetWidth;gsMsg.classList.add('in')}
+function shakeScreen(){gs.classList.remove('quake');void gs.offsetWidth;gs.classList.add('quake')}
+const RCOL=['#8fb8ff','#2b7bff','#f2b705','#ff8fab'];
+function revealHTML(it,dup){const t=RI(it.r);
+  return `<div class="rv t${t}"><div class="rays"></div><div class="rvc">${avSVG(it.id,170)}</div>
+    <div class="rvr">${'★'.repeat(t+1)}<span>${it.r}</span></div><div class="rvn">${esc(it.name)}</div>
+    <div class="rvs">${SERIES[it.s]}シリーズ・${dup?`ダブり +${RAR[it.r].back}pt`:'<b>NEW!</b>'}</div></div>`}
+async function bigReveal(it,dup,shown){const t=RI(it.r);
+  // 昇格演出
+  if(shown<t){const c=gsMain.querySelector('.bigcap');if(c){c.classList.add('wob');await gsl(700);c.classList.remove('wob');c.classList.add('crack');flash(t===3?'rainbow':'gold');beep('rare');
+    msg(t===3?'昇格！！ <b>SSR確定</b>':'昇格！！','hot');await gsl(500);c.outerHTML=`<div class="bigcap capin">${capSVG(t,170)}</div>`;await gsl(900)}}
+  const c=gsMain.querySelector('.bigcap');if(c){c.classList.add('opening');beep(t>=2?'rare':undefined);await gsl(t>=2?700:380)}
+  if(t>=2)flash(t===3?'rainbow':'purple');
+  gsMain.innerHTML=revealHTML(it,dup);msg('');
+  if(t===3){shakeScreen();confetti(160,['#f2b705','#ffe08a','#fff','#ff8fab','#7fd6e6']);beep('ssr');if(navigator.vibrate)navigator.vibrate([60,40,120])}
+  else if(t===2){confetti(80,['#9b5de5','#c9a7ff','#fff']);beep('rare');if(navigator.vibrate)navigator.vibrate(40)}
+  else beep('win');
+  gsSub.textContent='タップで次へ'}
+async function runGacha(items,before){
+  gsSkip=false;gs.hidden=false;$('toast').hidden=true;gs.className='';gsMain.innerHTML='';gsSub.textContent='';msg('');$('gsSkip').hidden=false;
+  const tiers=items.map(id=>RI(ITEM.get(id).r)),best=Math.max(...tiers);
+  const rnd=()=>Math.random();
+  // 見た目のカプセル色（わざと低く見せて昇格させることがある）
+  const shown=tiers.map(t=>t===3?(rnd()<.45?2:rnd()<.3?1:3):t===2?(rnd()<.35?1:2):t);
+  const seen=new Set(before),dups=items.map(id=>{const d=seen.has(id);seen.add(id);return d});
+  // 1. マシンが動く
+  gsMain.innerHTML=`<div class="gmach">${machineSVG()}</div>`;msg('ガチャ…ガチャ…');beep();await gsl(450);beep();await gsl(500);
+  // 2. 予兆
+  const sure=best===3&&rnd()<.5;
+  if(best>=2&&rnd()<.75){flash('purple');msg('…！？ なにかが違う…','hot');beep('rare');await gsl(1100)}
+  if(sure){flash('rainbow');shakeScreen();msg('<span class="banner">確定演出</span><br><b>SSR確定！！</b>','rainbow');beep('ssr');confetti(60,['#ffd34d','#fff']);await gsl(1600)}
+  // 3. カプセルが出てくる
+  if(items.length===1){
+    gsMain.innerHTML=`<div class="bigcap capin">${capSVG(sure?3:shown[0],170)}</div>`;msg('タップしてあける');gsSub.textContent='';
+    await waitTap();await bigReveal(ITEM.get(items[0]),dups[0],sure?3:shown[0]);await waitTap(gsSkip?1:0);
+  }else{
+    gsMain.innerHTML=`<div class="grid10">${items.map((id,i)=>`<div class="c10 capin" style="animation-delay:${i*70}ms" data-i="${i}">${capSVG(shown[i],58)}</div>`).join('')}</div>`;
+    msg('タップしてあける');await gsl(900);await waitTap();msg('');
+    for(let i=0;i<items.length;i++){
+      const it=ITEM.get(items[i]),t=tiers[i],cell=gsMain.querySelector(`.c10[data-i="${i}"]`);
+      if(t>=2&&!gsSkip){
+        const keep=gsMain.innerHTML;
+        gsMain.innerHTML=`<div class="bigcap capin">${capSVG(shown[i],170)}</div>`;msg(t===3?'…！！':'…！','hot');await gsl(700);
+        await bigReveal(it,dups[i],shown[i]);await waitTap(4000);
+        gsMain.innerHTML=keep;gsSub.textContent='';
+      }
+      const c=gsMain.querySelector(`.c10[data-i="${i}"]`);
+      if(c){c.className='c10 got t'+t;c.innerHTML=`${avSVG(it.id,52)}<small>${it.r}${dups[i]?'':' NEW'}</small>`}
+      if(t<2){beep();await gsl(160)}
+    }
+    msg('結果');gsSub.textContent='タップでとじる';$('gsSkip').hidden=true;gsSkip=false;await waitTap();
+  }
+  gs.hidden=true;
+}
+async function pull(n){if(!me())return openSetup();const cost=n===10?COST10:COST1;
   if(!FS||FS.pt<cost){$('gMsg').textContent=`ポイントが足りません（あと ${(cost-(FS?.pt||0)).toLocaleString()}pt）`;return}
-  const before=new Set(FS.owned.keys()),items=draw(n);holdUntil=Date.now()+3800;
-  for(const b of ['g1','g10'])$(b).disabled=true;$('gMsg').textContent='';$('gRes').innerHTML='';
-  const m=$('machine');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');beep();
-  setTimeout(()=>{
-    emit({k:'gacha',n:cost,x:{items}});
-    const best=items.reduce((a,id)=>Math.max(a,['N','R','SR','SSR'].indexOf(ITEM.get(id).r)),0);
-    const seenNow=new Set(before);
-    $('gRes').innerHTML=items.map((id,i)=>{const it=ITEM.get(id),dup=seenNow.has(id);seenNow.add(id);
-      return `<div class="card r${it.r}" style="animation-delay:${i*110}ms"><i>${itemIcon(it,40)}</i><b>${esc(it.name)}</b><small>${it.r}${dup?`・ダブり +${RAR[it.r].back}pt`:'・NEW!'}</small></div>`}).join('');
-    m.classList.remove('shake');
-    if(best>=3){confetti(140,['#f2b705','#ffe08a','#fff','#ff5a1f']);beep('ssr');if(navigator.vibrate)navigator.vibrate([40,40,80])}
-    else if(best>=2){confetti(70,['#9b5de5','#c9a7ff','#fff']);beep('rare')}else beep('win');
-    for(const b of ['g1','g10'])$(b).disabled=false;
-  },900)}
+  const before=new Set(FS.owned.keys()),items=draw(n);holdUntil=Date.now()+600000;
+  for(const b of ['g1','g10'])$(b).disabled=true;$('gMsg').textContent='';
+  emit({k:'gacha',n:cost,x:{items}});
+  try{await runGacha(items,before)}finally{gs.hidden=true;setTimeout(releaseToasts,400);for(const b of ['g1','g10'])$(b).disabled=false}
+  const seenNow=new Set(before);
+  $('gRes').innerHTML=items.map(id=>{const it=ITEM.get(id),dup=seenNow.has(id);seenNow.add(id);
+    return `<div class="card r${it.r}"><i>${itemIcon(it,40)}</i><b>${esc(it.name)}</b><small>${it.r}${dup?`・+${RAR[it.r].back}pt`:'・NEW!'}</small></div>`}).join('');
+  renderGacha()}
 function renderGacha(){if(!FS)return;
   $('gPt').textContent=FS.pt.toLocaleString();
   $('g1').classList.toggle('poor',FS.pt<COST1);$('g10').classList.toggle('poor',FS.pt<COST10);
-  const list=ITEMS.filter(i=>i.t===dexTab),own=list.filter(i=>FS.owned.has(i.id)).length;
   $('dexN').textContent=`${FS.own} / ${ITEMS.length}`;
-  for(const b of $('dexSeg').querySelectorAll('button'))b.classList.toggle('on',b.dataset.t===dexTab);
-  const cur=dexTab==='av'?FS.av:FS.ti;
-  $('dex').innerHTML=list.map(it=>{const has=FS.owned.has(it.id);
-    return `<button class="dexi r${it.r}${has?'':' lock'}${cur===it.id?' eq':''}" data-id="${it.id}" ${has?'':'disabled'}><i>${has?itemIcon(it,40):'<span class="q">？</span>'}</i><b>${has?esc(it.name):'？？？'}</b><small>${it.r}${has&&FS.owned.get(it.id)>1?' ×'+FS.owned.get(it.id):''}</small></button>`}).join('')+
-    `<button class="dexi${cur?'':' eq'}" data-id=""><i><span class="q">✕</span></i><small>つけない</small></button>`;
-  $('dexHint').textContent=`${dexTab==='av'?'アバター':'称号'} ${own}/${list.length}。持っているものをタップすると名前の横につきます。`}
-$('dexSeg').onclick=e=>{const b=e.target.closest('button');if(b){dexTab=b.dataset.t;renderGacha()}};
+  let h='';for(const s of Object.keys(SERIES)){const list=ITEMS.filter(i=>i.s===s),own=list.filter(i=>FS.owned.has(i.id)).length;
+    h+=`<div class="dexh">${SERIES[s]}シリーズ <small>${own}/${list.length}</small></div>`+list.map(it=>{const has=FS.owned.has(it.id);
+      return `<button class="dexi r${it.r}${has?'':' lock'}${FS.av===it.id?' eq':''}" data-id="${it.id}" ${has?'':'disabled'}><i>${has?itemIcon(it,40):'<span class="q">？</span>'}</i><b>${has?esc(it.name):'？？？'}</b><small>${it.r}${has&&FS.owned.get(it.id)>1?' ×'+FS.owned.get(it.id):''}</small></button>`}).join('')}
+  $('dex').innerHTML=h+`<button class="dexi${FS.av?'':' eq'}" data-id=""><i><span class="q">✕</span></i><small>つけない</small></button>`;
+  $('dexHint').textContent='持っているキャラをタップすると、名前の横につきます。'}
 $('dex').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  emit(dexTab==='av'?{k:'equip',x:{av:b.dataset.id}}:{k:'equip',x:{ti:b.dataset.id}});
-  say(b.dataset.id?`${ITEM.get(b.dataset.id).t==='av'?'アバター':'称号'}を「${ITEM.get(b.dataset.id).name}」にしました`:'外しました')};
+  emit({k:'equip',x:{av:b.dataset.id}});say(b.dataset.id?`キャラを「${ITEM.get(b.dataset.id).name}」にしました`:'キャラを外しました')};
 $('g1').onclick=()=>pull(1);$('g10').onclick=()=>pull(10);
 $('openGacha').onclick=()=>{if(!me())return openSetup();$('gRes').innerHTML='';$('gMsg').textContent='';renderGacha();$('gachaDlg').showModal()};
 $('coin').onclick=$('openGacha').onclick;
@@ -1402,17 +1622,22 @@ $('gClose').onclick=()=>$('gachaDlg').close();
 let achTab='badge';
 function renderAch(){if(!FS)return;
   for(const b of $('achSeg').querySelectorAll('button'))b.classList.toggle('on',b.dataset.t===achTab);
-  for(const t of ['badge','ms','rank'])$('ach_'+t).hidden=t!==achTab;
+  for(const t of ['badge','ti','ms','rank'])$('ach_'+t).hidden=t!==achTab;
   const got=new Set(FS.badges);
   $('achN').textContent=`${got.size} / ${BADGES.length}`;
   if(achTab==='badge')$('badgeGrid').innerHTML=BADGES.map(b=>`<div class="bdg${got.has(b.id)?'':' lock'}"><i>${badgeSVG(b.id,56)}</i><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`).join('');
+  if(achTab==='ti'){const has=new Set(FS.titles);
+    $('tiList').innerHTML=TITLES.map(t=>`<button class="tii${has.has(t.id)?'':' lock'}${FS.ti===t.id?' eq':''}" data-id="${t.id}" ${has.has(t.id)?'':'disabled'}><i>${tiSVG(t.r,44)}</i><span><b>${has.has(t.id)?esc(t.n):'？？？'}</b><small>${esc(t.d)}${FS.ti===t.id?'・つけている':''}</small></span><em>${t.r}</em></button>`).join('')+
+      `<button class="tii${FS.ti?'':' eq'}" data-id=""><i></i><span><b>称号をつけない</b></span></button>`;
+    $('tiN').textContent=`${has.size} / ${TITLES.length}`}
   if(achTab==='ms'){const d=dk(Date.now()),ms=missionsOf(d);
     $('msList').innerHTML=ms.map(m=>{const v=m.get(FS,d),ok=v>=m.n;return `<div class="bar ms${ok?' ok':''}"><div class="lab"><span>${ok?'✅':'⬜'} ${esc(m.lab(m.n))}</span><b>${Math.min(v,m.n)}${m.unit||''} / ${m.n}${m.unit||''}　+${MS_PT}pt</b></div><div class="trk"><i style="width:${Math.min(100,v/m.n*100)}%;background:${ok?'#1f9d55':'var(--pc,var(--acc))'}"></i></div></div>`}).join('')+
       `<p class="note">3つ全部クリアでさらに +${MS_ALL}pt。ミッションは毎日0時に変わります。</p>`}
   if(achTab==='rank'){const rows=[...people.values()].map(p=>({p,S:statsOf(p.id,FEV)})).filter(r=>r.S.xp>0).sort((a,b)=>b.S.xp-a.S.xp);
     const max=rows[0]?.S.xp||1,md=['#f2b705','#aeb8c2','#c98a52'];
-    $('lvRank').innerHTML=rows.map((r,i)=>`<div class="bar"><div class="lab"><span><span class="rk" style="background:${md[i]||'var(--soft)'};color:${md[i]?'#2b1d14':'var(--sub)'}">${i+1}</span>${avOf(r.S,22)}${esc(r.p.name)} <small>${r.S.ti?'〈'+esc(ITEM.get(r.S.ti).name)+'〉':''}</small></span><b>Lv.${r.S.lv} <small>${r.S.badges.length}バッジ</small></b></div><div class="trk"><i style="width:${r.S.xp/max*100}%;background:${esc(colorOf(r.p.gid))}"></i></div></div>`).join('')||'<p class="note">まだ記録がありません</p>'}
+    $('lvRank').innerHTML=rows.map((r,i)=>`<div class="bar"><div class="lab"><span><span class="rk" style="background:${md[i]||'var(--soft)'};color:${md[i]?'#2b1d14':'var(--sub)'}">${i+1}</span>${avOf(r.S,22)}${esc(r.p.name)} <small>${r.S.ti?'〈'+esc(TITLE.get(r.S.ti).n)+'〉':''}</small></span><b>Lv.${r.S.lv} <small>${r.S.badges.length}バッジ</small></b></div><div class="trk"><i style="width:${r.S.xp/max*100}%;background:${esc(colorOf(r.p.gid))}"></i></div></div>`).join('')||'<p class="note">まだ記録がありません</p>'}
 }
+$('tiList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;emit({k:'equip',x:{ti:b.dataset.id}});say(b.dataset.id?`称号を〈${TITLE.get(b.dataset.id).n}〉にしました`:'称号を外しました')};
 $('achSeg').onclick=e=>{const b=e.target.closest('button');if(b){achTab=b.dataset.t;renderAch()}};
 $('openAch').onclick=()=>{if(!me())return openSetup();renderAch();$('achDlg').showModal()};
 $('missionLine').onclick=()=>{achTab='ms';$('openAch').onclick()};
