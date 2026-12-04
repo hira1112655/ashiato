@@ -514,6 +514,17 @@ body.posting #home{display:none}
 .hm-rays{top:50%;margin-top:-170px;width:340px;height:340px;margin-left:-170px}
 .hm-bubble{top:max(0px,calc(50% - 130px));left:calc(50% + 44px);max-width:calc(50% - 48px)}
 .hm-bubble .nw{white-space:nowrap}
+
+.hm-stage{justify-content:flex-end}
+.hm-bubble{top:auto;bottom:calc(clamp(130px,22vh,200px) + 30px)}
+.hm-top .xp .lab{align-items:baseline}
+.hm-top .xp .lab span:first-child{overflow:visible;text-overflow:clip;font-size:13px}
+.hm-top .xp .lab span:last-child{font-size:10.5px}
+.hg2{display:flex;align-items:flex-end;gap:0;line-height:0}
+.hg2 svg:first-child{width:auto;height:34px}
+.hg2 svg:last-child{width:28px;height:28px;margin-left:-4px}
+.hm-top .xp .lab span:last-child{display:none}
+.hm-top .xp .lab span:first-child{white-space:nowrap}
 /* ---- ゲームっぽい見た目 ---- */
 /* 6. 地図の彩度を上げる */
 .tiles-soft{filter:saturate(1.35) brightness(1.03) contrast(1.04)}
@@ -661,7 +672,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <button class="hm-free" id="hmFree" hidden><span id="hmFreeI"></span> はじめてのガチャが<b>無料</b>！ タップで回す</button>
   <button class="hm-go" id="goPost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span id="goPostL">ポスティングに行く</span></button>
   <div class="hm-grid">
-    <button id="openGacha"><i id="hgGacha"></i>ガチャ図鑑</button>
+    <button id="openGacha"><i id="hgGacha"></i>ガチャ＆図鑑</button>
     <button id="openAch"><i id="hgAch"></i>実績</button>
     <button id="hmSum"><i id="hgSum"></i>集計</button>
     <button id="hmRep"><i id="hgRep"></i>Slack報告</button>
@@ -2138,7 +2149,7 @@ function funRender(){
   FS=statsOf(meId,FEV);
   const l=FS.lv,a=lvNeed(l),b=lvNeed(l+1);
   countTo('lvN',l);countTo('ptN',FS.pt);
-  $('lvName').textContent=LVNAME(l)+(FS.ti?'・'+TITLE.get(FS.ti).n:'');
+  $('lvName').textContent=LVNAME(l);
   $('xpTxt').textContent=`あと ${(b-FS.xp).toLocaleString()} XP`;
   $('xpBar').style.width=Math.min(100,(FS.xp-a)/(b-a)*100)+'%';
   const p=me();if(p)$('whoName').innerHTML=avOf(FS,26)+esc(p.name);
@@ -2442,7 +2453,7 @@ $('hmChar').onclick=()=>{const c=$('hmChar');c.classList.remove('boing');void c.
   if(!FS?.av){$('openDex').onclick();return}speak();if(navigator.vibrate)navigator.vibrate(10)};
 $('openDex').onclick=()=>{if(!me())return openSetup();$('openGacha').onclick();setTimeout(()=>$('dex').scrollIntoView({block:'start',behavior:'smooth'}),80)};
 $('hmSum').onclick=()=>$('openSum').onclick();$('hmMenu').onclick=()=>$('openMenu').onclick();
-$('hgGacha').innerHTML=machineSVG().replace('height="104"','height="40"');
+$('hgGacha').innerHTML='<span class="hg2">'+machineSVG().replace('height="104"','height="34"')+'<svg viewBox="0 0 40 40" width="30" height="30"><path d="M6 9c5-2 10-2 14 1v24c-4-3-9-3-14-1z" fill="#2b7bff" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 9c-5-2-10-2-14 1v24c4-3 9-3 14-1z" fill="#ff8fab" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 15h6M10 20h6M24 15h6M24 20h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>';
 $('hgDex').innerHTML=avSVG('aN0',40);$('hgAch').innerHTML=badgeSVG('f1000',40);
 $('hmFreeI').innerHTML=capSVG(3,30);
 $('hgSum').innerHTML='<svg viewBox="0 0 40 40" width="40" height="40"><rect x="5" y="20" width="8" height="15" rx="2" fill="#2b7bff" stroke="#2b1d14" stroke-width="2"/><rect x="16" y="9" width="8" height="26" rx="2" fill="#ff5a1f" stroke="#2b1d14" stroke-width="2"/><rect x="27" y="15" width="8" height="20" rx="2" fill="#f2b705" stroke="#2b1d14" stroke-width="2"/></svg>';
