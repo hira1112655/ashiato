@@ -540,7 +540,10 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
 let pass=ls.get('as.pass',''),meId=ls.get('as.me',''),z=ls.get('as.z',19),view=ls.get('as.view','all'),ftCur=ls.get('as.ft','');
 let server=ls.get('as.server',{rows:[],next:0});
 let queue=ls.get('as.queue',[]);
-const saveQ=()=>ls.set('as.queue',queue),saveS=()=>ls.set('as.server',server);
+const saveQ=()=>ls.set('as.queue',queue);
+let saveST=0;const saveNow=()=>{clearTimeout(saveST);saveST=0;ls.set('as.server',server)};
+const saveS=()=>{if(!saveST)saveST=setTimeout(saveNow,30000)};
+addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 // ---- 集計用の状態 ----
 let groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
@@ -548,9 +551,12 @@ let seasonStart=0,seasonName='',season=null,allRec=[],ghosts=new Map();
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
 const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
   lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
+let parsed=[],parsedSrc=null;
 function rebuild(){
+  if(parsedSrc!==server.rows||parsed.length>server.rows.length){parsed=[];parsedSrc=server.rows}
+  for(let k=parsed.length;k<server.rows.length;k++)parsed.push(fromRow(server.rows[k]));
   const all=[],ids=new Set();
-  for(const r of server.rows){const i=fromRow(r);if(!ids.has(i.id)){ids.add(i.id);all.push(i)}}
+  for(const i of parsed){if(!ids.has(i.id)){ids.add(i.id);all.push(i)}}
   for(const q of queue)if(!ids.has(q.id))all.push({...q,x:parseX(q.x)});
   const dels=all.filter(i=>i.k==='del'),hit=new Set();for(const i of dels)for(const t of i.x.targets||[])hit.add(t);
   const dead=new Set();for(const i of dels)if(!hit.has(i.id))for(const t of i.x.targets||[])dead.add(t);
@@ -598,11 +604,22 @@ async function sync(){
 }
 function showSync(){
   const t=lastSync?new Date(lastSync).toTimeString().slice(0,5):'—';
-  $('sync').textContent=queue.length?`未送信 ${queue.length}件（つながったら送ります）`:online?`同期済み ${t}`:`オフライン（最終同期 ${t}）`;
+  // 押してすぐの数秒は「送信中」。15秒以上たっても送れていない時や、つながらない時だけ赤で知らせる
+  const late=queue.length&&(!online||Date.now()-queue[0].t>15000);
+  $('sync').textContent=late?`未送信 ${queue.length}件（つながったら送ります）`:queue.length?`送信中…`:online?`同期済み ${t}`:`オフライン（最終同期 ${t}）`;
 }
+setInterval(showSync,5000);
+// 続けて押したときは、まとめて送る
+let syncT=0;const syncSoon=()=>{clearTimeout(syncT);syncT=setTimeout(sync,700)};
+// 画面の作り直しは1フレームに1回だけ
+let rbRaf=0;const rebuildSoon=()=>{if(!rbRaf)rbRaf=requestAnimationFrame(()=>{rbRaf=0;rebuild()})};
 function emit(o){const p=me();const it={t:Date.now(),id:uid(),pid:meId,gid:p?.gid||'',name:p?.name||'',n:0,lat:null,lng:null,x:{},...o};
   it.gname=grp(it.gid)?.name||'';
-  queue.push(it);saveQ();rebuild();showSync();sync();return it}
+  queue.push(it);saveQ();
+  // 一覧の集計だけすぐ反映（枚数は即時、地図は次のフレーム）
+  if(it.k==='flyer'){flyers.push({...it});quickCounts()}rebuildSoon();showSync();syncSoon();return it}
+function quickCounts(){const p=me();if(!p)return;const d0=day0();
+  countTo('myFly',sum(flyers.filter(f=>f.pid===meId&&f.t>=d0)));countTo('grpFly',sum(flyers.filter(f=>f.gid===p.gid&&f.t>=d0)))}
 setInterval(()=>{if(!document.hidden)sync()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(rec)lockScreen()}});
 addEventListener('online',sync);
@@ -658,8 +675,15 @@ function countTo(id,to){
 }
 const sum=list=>list.reduce((a,i)=>a+i.n,0);
 const ngIcon=L.divIcon({className:'',html:'<div class="ngpin">✕</div>',iconSize:[26,26],iconAnchor:[13,13]});
+let mapSig='';
 function render(){
   const mine=view==='me';
+  const sig=[paints.length,paints[paints.length-1]?.id,tracks.length,tracks[tracks.length-1]?.id,pins.length,assigns.size,[...assigns.keys()].join(),view,z,meId,
+    [...groups.values()].map(g=>g.color).join(),Math.floor(Date.now()/36e5),seasonStart].join('|');
+  if(sig!==mapSig){mapSig=sig;drawMap(mine)}
+  renderRest();
+}
+function drawMap(mine){
   areaLayer.clearLayers();cellLayer.clearLayers();trackLayer.clearLayers();pinLayer.clearLayers();
   const visited=visitedAreaKeys();
   for(const a of assigns.values()){
@@ -674,7 +698,11 @@ function render(){
   {L.polyline(t.x.p,{color:colorOf(t.gid),weight:5,opacity:.3+.6*fade(t.t),lineCap:'round',lineJoin:'round',interactive:false}).addTo(trackLayer);
     L.polyline(t.x.p,{color:'#000',weight:22,opacity:0,interactive:true,bubblingMouseEvents:false}).on('click',e=>{L.DomEvent.stop(e);if(eraseMode){delIds([t.id]);undoDel('ルートを元に戻しました');say('ルートを消しました');return}if(!planMode&&!assignMode)openRoute(t)}).addTo(trackLayer)}
   for(const p of pins)L.marker([p.lat,p.lng],{icon:ngIcon,keyboard:false}).on('click',e=>{L.DomEvent.stop(e);openPin(p)}).addTo(pinLayer);
-  renderGap();renderGoal();renderPlans();
+  renderGap();
+}
+function renderRest(){
+  const mine=view==='me';
+  renderGoal();renderPlans();
   const p=me();
   if(p){
     const g=grp(p.gid);
@@ -695,6 +723,7 @@ function render(){
   if($('assignBar').hidden===false)renderAssignSel();
   if($('sumDlg').open)renderSum();
   if($('teamDlg').open)renderTeam();
+  if($('recDlg').open)renderRec();
   if($('setupDlg').open&&!$('step2').hidden)renderPick();
 }
 const say=(t,cls='')=>{const m=$('msg');m.textContent=t;m.className=cls};
