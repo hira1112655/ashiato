@@ -44,6 +44,29 @@ button,input,select{font:inherit;color:inherit}
 .stat b{display:block;font-size:clamp(26px,8vw,38px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
 .stat:first-child b{color:var(--pc,var(--acc));font-size:clamp(34px,11vw,52px)}
 .stat span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin:4px 0 10px}
+.pd{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pd b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd span{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;font-weight:700}
+.pd-av{line-height:0;margin-bottom:2px}
+.pd-av .rk-dot{width:26px;height:26px}
+.pd-step{width:100%;margin-top:4px;border-radius:10px 10px 4px 4px;background:var(--c);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;box-shadow:inset 0 -4px 0 #0002}
+.pd1 .pd-step{height:64px;font-size:26px}.pd2 .pd-step{height:46px}.pd3 .pd-step{height:34px}
+.pd1 .pd-step::before{content:'';position:absolute}
+.pd.me b{color:var(--pc,var(--acc))}
+.rks{display:flex;flex-direction:column;gap:4px}
+.rk{position:relative;display:grid;grid-template-columns:26px auto 1fr auto;align-items:center;gap:8px;min-height:38px;padding:4px 10px 6px;border-radius:10px;background:var(--soft);overflow:hidden}
+.rk.me{outline:2px solid var(--pc,var(--acc));background:color-mix(in srgb,var(--pc,var(--acc)) 12%,var(--bg))}
+.rk-n{font-weight:800;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums}
+.rk-dot{display:inline-block;width:14px;height:14px;border-radius:50%}
+.rk-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700}
+.rk-name small{margin-left:6px;font-weight:400;color:var(--sub);font-size:11px}
+.rk-name em{font-style:normal;font-size:10px;margin-left:4px;padding:0 5px;border-radius:6px;background:var(--pc,var(--acc));color:#fff}
+.rk b{font-variant-numeric:tabular-nums;font-size:14px}
+.rk-bar{position:absolute;left:0;bottom:0;height:3px;border-radius:0 2px 2px 0;opacity:.8}
+.rk-gap{text-align:center;color:var(--sub);line-height:1}
+.rk-more{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--sub);font-size:13px}
+.rk-zero{font-size:12px;color:var(--sub);margin:8px 0 0}
 .withbar{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;min-height:36px;padding:0 12px;border-radius:12px;border:1px dashed var(--line);background:transparent;font-size:13px;color:var(--sub)}
 .withbar b{color:var(--ink);font-weight:700;white-space:nowrap}
 .withbar.on{border:2px solid var(--pc,var(--acc));color:var(--ink);background:var(--soft)}
@@ -728,13 +751,29 @@ $('searchForm').onsubmit=async e=>{
 
 // ---- 集計 ----
 let range='today',typeF='all';
+// ---- 人数が多くても見やすい順位表 ----
+let avatarHTML=id=>'';const rkOpen=new Set();
+function rankHTML(rows,unit,key){rows.sort((a,b)=>b.n-a.n);const act=rows.filter(r=>r.n>0),zero=rows.filter(r=>r.n<=0);
+  const max=Math.max(1,...act.map(r=>r.n)),val=r=>r.v??(r.n.toLocaleString()+unit),av=r=>avatarHTML(r.id)||`<i class="rk-dot" style="background:${esc(r.color)}"></i>`;
+  let h='';const top=act.length>=3?3:0;
+  if(top)h+='<div class="podium">'+[1,0,2].map(i=>{const r=act[i];return `<div class="pd pd${i+1}${r.me?' me':''}"><div class="pd-av">${av(r)}</div><b>${esc(r.name)}</b><span>${val(r)}</span><div class="pd-step" style="--c:${esc(r.color)}">${i+1}</div></div>`}).join('')+'</div>';
+  const list=act.slice(top),lim=7,open=rkOpen.has(key),meIdx=list.findIndex(r=>r.me);
+  const row=(r,n)=>`<div class="rk${r.me?' me':''}"><span class="rk-n">${n}</span>${av(r)}<span class="rk-name">${esc(r.name)}${r.me?'<em>自分</em>':''}<small>${esc(r.sub||'')}</small></span><b>${val(r)}</b><i class="rk-bar" style="width:${r.n/max*100}%;background:${esc(r.color)}"></i></div>`;
+  h+='<div class="rks">'+(open?list:list.slice(0,lim)).map((r,i)=>row(r,top+i+1)).join('');
+  if(!open&&meIdx>=lim)h+='<div class="rk-gap">⋮</div>'+row(list[meIdx],top+meIdx+1);
+  h+='</div>';
+  if(list.length>lim)h+=`<button class="rk-more" data-k="${key}">${open?'たたむ':`ほか ${list.length-lim}人も見る`}</button>`;
+  if(zero.length)h+=`<p class="rk-zero">まだ0${unit}：${zero.map(r=>esc(r.name)).join('、')}</p>`;
+  return h||'<p class="note" style="margin:0">まだありません</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.rk-more');if(!b)return;const k=b.dataset.k;rkOpen.has(k)?rkOpen.delete(k):rkOpen.add(k);
+  if(k==='people')renderSum();else document.dispatchEvent(new CustomEvent('rkmore',{detail:k}))});
 function renderSum(){
   const now=Date.now(),start=range==='today'?new Date().setHours(0,0,0,0):range==='week'?now-7*DAY:range==='month'?monthStart():0;
   const types=[...ftypes.values()];
   $('sumType').innerHTML=types.length>1?`<button data-t="all" class="${typeF==='all'?'on':''}">全種類</button>`+types.map(f=>`<button data-t="${esc(f.id)}" class="${typeF===f.id?'on':''}">${esc(f.name)}</button>`).join(''):'';
   const fAll=flyers.filter(i=>i.t>=start),f=typeF==='all'?fAll:fAll.filter(i=>(i.x.ft||'')===typeF);
   const gRows=[...groups.values()].map(g=>({name:g.name,color:g.color,n:sum(f.filter(i=>i.gid===g.id)),sub:[...people.values()].filter(p=>p.gid===g.id).length+'人'}));
-  const pRows=[...people.values()].map(p=>({name:p.name,color:colorOf(p.gid),n:sum(f.filter(i=>i.pid===p.id)),sub:grp(p.gid)?.name||''}));
+  const pRows=[...people.values()].map(p=>({id:p.id,me:p.id===meId,name:p.name,color:colorOf(p.gid),n:sum(f.filter(i=>i.pid===p.id)),sub:grp(p.gid)?.name||''}));
   const tIds=new Set(fAll.map(i=>i.x.ft||''));types.forEach(t=>tIds.add(t.id));
   const tRows=[...tIds].map(id=>({name:ftName(id),color:'#7a6a60',n:sum(fAll.filter(i=>(i.x.ft||'')===id)),sub:''}));
   const vis=visitedAreaKeys(),aRows=[...groups.values()].map(g=>{const mine=[...assigns.values()].filter(a=>a.gid===g.id);
@@ -743,7 +782,7 @@ function renderSum(){
     return rows.map((r,i)=>`<div class="bar"><div class="lab"><span>${medal?`<span class="medal">${r.n>0&&i<3?['🥇','🥈','🥉'][i]:i+1}</span>`:''}<i class="dot" style="background:${esc(r.color)}"></i> ${esc(r.name)} <small>${esc(r.sub)}</small></span><b>${r.n.toLocaleString()}${unit}</b></div>
       <div class="trk"><i style="width:${Math.max(0,r.n)/max*100}%;background:${esc(r.color)}"></i></div></div>`).join('')||'<p class="note" style="margin:0">まだありません</p>'};
   $('sumGroups').innerHTML=bars(gRows,'枚',1);
-  $('sumPeople').innerHTML=bars(pRows,'枚',1);
+  $('sumPeople').innerHTML=rankHTML(pRows,'枚','people');
   $('sumTypes').innerHTML=bars(tRows,'枚');
   $('sumAreas').innerHTML=aRows.map(r=>`<div class="bar"><div class="lab"><span><i class="dot" style="background:${esc(r.color)}"></i> ${esc(r.name)}</span><b>${r.n} / ${r.total}マス</b></div>
     <div class="trk"><i style="width:${r.n/r.total*100}%;background:${esc(r.color)}"></i></div></div>`).join('')||'<p class="note" style="margin:0">担当エリアはまだありません（設定 → 担当エリアを塗り分ける）</p>';
