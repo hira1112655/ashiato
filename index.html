@@ -198,6 +198,28 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 #paintUndo.in{animation:puin .25s ease-out}
 @keyframes puin{from{opacity:0;transform:translate(-50%,10px)}}
 .btn.quest{display:grid;place-items:center;text-decoration:none;color:#fff;font-weight:800;background:linear-gradient(135deg,#9b5de5,#2b7bff);border:0}
+/* v13: 地図を広く */
+#paint,#goalBox,#rankLine{display:none!important}
+#sumDlg #goalBox,#sumDlg #rankLine{display:block!important;margin:0 0 10px}
+#sumDlg #rankLine{display:flex!important}
+.acts{grid-template-columns:1fr}
+.acts .big{height:50px;font-size:17px}
+.stats{grid-template-columns:1.2fr 1fr 1fr}
+.stat b{font-size:clamp(20px,6vw,26px)}
+.stat:first-child b{font-size:clamp(28px,8.5vw,38px)}
+.stat span{font-size:11px}
+.withbar{min-height:32px;margin-top:6px}
+.tally{margin:6px 0;padding:5px}
+.tally select{min-height:28px;font-size:14px}
+.tally button{height:46px}
+.tabs{margin-top:4px;gap:2px}
+.tabs button{min-height:40px;font-size:10px;gap:1px;padding:2px 0}
+.tabs button svg{width:20px;height:20px}
+.panel #msg{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);margin:0;min-height:0;max-width:92%;padding:6px 14px;border-radius:999px;background:var(--bg);color:var(--ink);box-shadow:0 3px 12px #0003;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s,transform .3s;pointer-events:none}
+.panel #msg:empty,.panel #msg.gone{opacity:0;transform:translate(-50%,6px)}
+.panel #sync{position:absolute;right:12px;bottom:calc(100% + 48px);margin:0;padding:3px 9px;border-radius:999px;background:#e0412b;color:#fff;font-size:11px;font-weight:700;box-shadow:0 2px 8px #0003}
+.panel #sync:not(.warn){display:none}
+#paintUndo{bottom:calc(var(--ph,340px) + 108px)}
 </style>
 </head>
 <body>
@@ -275,6 +297,7 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 
 <dialog class="dlg" id="sumDlg">
   <h2>チラシ配布数</h2>
+  <div id="sumTop"></div>
   <div class="seg" id="sumRange"><button data-r="today" class="on">今日</button><button data-r="week">7日間</button><button data-r="month">今月</button><button data-r="all">ぜんぶ</button></div>
   <div class="seg" id="sumType"></div>
   <h3>グループ別</h3>
@@ -419,7 +442,7 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
   <h3>基本の流れ</h3>
   <ul>
     <li>チラシを配ったら <b>＋1／＋10／＋100</b> を押す（まちがえたら −1／−10）</li>
-    <li>配った場所は<b>「ここを塗る」</b>で今いるマスを塗るか、<b>「ルート記録を始める」</b>で歩いた道を線で残す</li>
+    <li>配った場所は<b>地図のマスをタップ</b>して塗るか、<b>「ルート記録」</b>で歩いた道を線で残す</li>
     <li>枚数と場所は別々に記録されます。どちらを先に押してもOK</li>
   </ul>
   <h3>ルート記録</h3>
@@ -440,12 +463,12 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
     <li><b>報告</b>：Slack 報告の下書きを作る</li>
     <li><b>全員表示／自分だけ</b>：地図にみんなの記録を出すか、自分の分だけにするかの切り替え</li>
   </ul>
-  <h3>マスを長押し・タップ</h3>
-  <p>地図のマスをタップすると、色を選んで塗る・担当グループ・予約・お断りピンが使えます。塗ったマスを消すときも、マスをタップして「このマスを消す」。塗った直後なら、出てくる「↩ 今塗ったマスを取り消す」を押すだけで消せます。</p>
+  <h3>マスをタップ・長押し</h3>
+  <p>地図のマスを<b>タップ</b>すると、そのマスを自分のグループの色で塗ります。まちがえたら、すぐ出てくる「↩ 今塗ったマスを取り消す」。マスを<b>長押し</b>すると、色を選んで塗る・担当グループ・予約・お断りピン・「このマスを消す」が使えます。</p>
   <h3>上の数字</h3>
   <p>大きい数字は<b>今日</b>の分（日本時間の0時で切り替わり）、その下の小さい「累計」がこれまでの合計です。</p>
   <h3>順位と目標</h3>
-  <p>「今週の順位」は月曜から今日までの枚数で、「4人中 1位」のように何人（何組）の中の順位かを出します。今月の目標を超えたら、次の目標が自動で出ます。</p>
+  <p>今月の目標と今週の順位は「集計」のいちばん上に出ます。「今週の順位」は月曜から今日までの枚数で、「4人中 1位」のように何人（何組）の中の順位かを出します。今月の目標を超えたら、次の目標が自動で出ます。</p>
   <h3>ゲーム版</h3>
   <p>設定 →「あしあとクエスト（ゲーム版）で開く」で、同じ記録のままゲーム版に切り替えられます。ゲーム版の設定から、ふつう版に戻れます。</p>
   <h3>人の削除</h3>
@@ -806,12 +829,20 @@ function setAssign(x,y,gid){const b=boundsOf(x,y);
 // ---- マスをタップ ----
 let sel=null;
 const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'今日':d+'日前'};
+// 長押しでマスの詳しい画面
+let cellDetail=false;
+map.on('contextmenu',e=>{cellDetail=true;map.fire('click',{latlng:e.latlng});cellDetail=false});
+// メッセージは数秒で消える
+{const m=$('msg');new MutationObserver(()=>{m.classList.remove('gone');clearTimeout(m._t);if(m.textContent)m._t=setTimeout(()=>m.classList.add('gone'),2600)}).observe(m,{childList:true,characterData:true,subtree:true})}
+// 同期の表示は、未送信やエラーのときだけ
+{const s=$('sync'),f=()=>s.classList.toggle('warn',/未送信|エラー|失敗|オフライン|ちがい/.test(s.textContent));new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f()}
 map.on('click',e=>{
   if(!me())return;
   const [x,y]=tileOf(e.latlng.lat,e.latlng.lng),b=boundsOf(x,y),akey=z+':'+x+'/'+y;
   if(planMode){togglePlan(x,y);return}
   if(assignMode){const g=$('assignG').value,cur=assigns.get(akey);
     setAssign(x,y,cur&&cur.gid===g?'':g);return}
+  if(!cellDetail){paintUndo(emit({k:'paint',lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6)}));say('塗りました（長押しでくわしく・消す）');if(navigator.vibrate)navigator.vibrate(12);return}
   sel={k:x+'/'+y,x,y,akey,lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6),tap:e.latlng};
   if(selBox)selBox.remove();
   selBox=L.rectangle(b,{weight:3,color:'#111',dashArray:'5 4',fill:false,interactive:false}).addTo(map);
@@ -918,6 +949,7 @@ function renderSum(){
     <div class="trk"><i style="width:${r.n/r.total*100}%;background:${esc(r.color)}"></i></div></div>`).join('')||'<p class="note" style="margin:0">担当エリアはまだありません（設定 → 担当エリアを塗り分ける）</p>';
   for(const b of $('sumRange').querySelectorAll('button'))b.classList.toggle('on',b.dataset.r===range);
 }
+$('sumTop').append($('goalBox'),$('rankLine'));
 $('openSum').onclick=()=>{renderSum();$('sumDlg').showModal();sync()};
 $('sumRange').onclick=e=>{const b=e.target.closest('button');if(b){range=b.dataset.r;renderSum()}};
 $('sumType').onclick=e=>{const b=e.target.closest('button');if(b){typeF=b.dataset.t;renderSum()}};
