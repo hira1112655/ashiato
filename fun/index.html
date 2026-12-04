@@ -166,6 +166,34 @@ dialog::backdrop{background:#0006}
 .gapkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 @media(prefers-reduced-motion:reduce){.floatup,.cellnew{animation:none}}
 
+/* v10: わかりやすさ */
+.fabs{gap:16px}
+.fab{position:relative}
+.fab[data-l]::after{content:attr(data-l);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap;padding:0 4px;border-radius:5px;background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002;pointer-events:none}
+.banner{font-size:15px;padding:8px 8px 8px 16px;animation:bpulse 1.6s ease-in-out infinite}
+@keyframes bpulse{50%{box-shadow:0 0 0 6px #ffffff55,0 2px 10px #0003}}
+@media(prefers-reduced-motion:reduce){.banner{animation:none}}
+body:has(#planBar:not([hidden]))::after,body:has(#assignBar:not([hidden]))::after,body:has(#recBar:not([hidden]))::after{content:'';position:fixed;left:0;right:0;top:0;bottom:var(--ph,340px);z-index:450;pointer-events:none;border:5px solid #1f7a4d;border-radius:0 0 8px 8px}
+body:has(#assignBar:not([hidden]))::after{border-color:var(--ink)}
+body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
+.viewbar{background:#2b7bff;color:#fff;top:auto;bottom:calc(var(--ph,340px) + 26px)}
+.viewbar button{background:#fff;color:#2b7bff}
+#rec .st{display:block;font-size:11px;font-weight:600;opacity:.85}
+#rec.on{animation:recblink 1.4s ease-in-out infinite}
+@keyframes recblink{50%{filter:brightness(1.15)}}
+.goal.done .trk i{background:linear-gradient(90deg,#f2b705,#ff5a1f)}
+.goal.done #goalL{color:#c27c00;font-weight:800}
+.goal .nx{display:block;font-size:11px;margin-top:2px}
+.item .del{color:#c0392b}
+.item .del.arm{background:#c0392b;color:#fff}
+.help h3{margin:14px 0 4px}
+.help p,.help li{font-size:14px;margin:2px 0}
+.help ul{padding-left:1.2em;margin:4px 0}
+.help .ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);vertical-align:-5px;margin-right:4px}
+.help .ic svg{width:15px;height:15px}
+.dl-big{font-size:28px;font-weight:800;text-align:center;margin:6px 0}
+@media(min-width:720px){.panel{left:50%;right:auto;width:560px;transform:translateX(-50%)}#map{bottom:0}}
+
 /* ---- あしあとクエスト ---- */
 .panel{border-top:4px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,#ff5a1f,#f2b705,#2b7bff,#9b5de5) border-box}
 .funbar{display:flex;align-items:center;gap:8px;margin:0 0 8px}
@@ -507,17 +535,18 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <button class="chip" id="who"><span class="dot" id="whoDot"></span><span id="whoName">…</span><span aria-hidden="true">▾</span></button>
   <div class="legend" id="legend"></div>
   <div class="fabs">
-    <button class="fab" id="homeFab" aria-label="ホームへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
-    <button class="fab" id="locate" aria-label="現在地を表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-    <button class="fab" id="planBtn" aria-label="今日の行き先を予約" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
-    <button class="fab" id="gapBtn" aria-label="まだ回っていない所を表示" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
-    <button class="fab" id="viewBtn" aria-label="全員の記録／自分だけを切り替え"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a4.5 4.5 0 0 1 4.5 4.5"/></svg><span class="sr" id="viewL">全員</span></button>
-    <button class="fab" id="openSearch" aria-label="住所で探す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    <button class="fab" id="homeFab" aria-label="ホームへ" data-l="ホーム"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+    <button class="fab" id="locate" aria-label="現在地を表示" data-l="現在地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <button class="fab" id="planBtn" aria-label="今日の行き先を予約" aria-pressed="false" data-l="予約"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
+    <button class="fab" id="gapBtn" aria-label="まだ回っていない所を表示" aria-pressed="false" data-l="未訪問"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
+    <button class="fab" id="viewBtn" aria-label="全員の記録／自分だけを切り替え" data-l="表示切替"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a4.5 4.5 0 0 1 4.5 4.5"/></svg><span class="sr" id="viewL">全員表示</span></button>
+    <button class="fab" id="openSearch" aria-label="住所で探す" data-l="住所検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   </div>
 </div>
 <div class="banner recbar" id="recBar" hidden>● 記録中 <span id="recDist">0m</span><button id="darkBtn">画面を暗く</button></div>
-<div class="banner planbar" id="planBar" hidden>🚩 行き先予約：マスをタップ <button id="planDone">完了</button></div>
-<div class="banner assignbar" id="assignBar" hidden>担当エリア <select id="assignG"></select><button id="assignDone">完了</button></div>
+<div class="banner planbar" id="planBar" hidden>🚩 予約モード中：行くマスをタップ <button id="planDone">終わる</button></div>
+<div class="banner assignbar" id="assignBar" hidden>担当エリアモード中 <select id="assignG"></select><button id="assignDone">完了</button></div>
+<div class="banner viewbar" id="viewBar" hidden>👤 自分の記録だけ表示中 <button id="viewAll">全員を表示</button></div>
 <div id="dark" hidden><small>ルート記録中</small><b id="darkDist">0m</b><small id="darkTime">0分</small><small>ダブルタップで戻る</small></div>
 
 <section id="home" aria-label="ホーム">
@@ -573,10 +602,10 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   </div>
   <div class="acts">
     <button class="big" id="paint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 0 5-1.5 5-4a3 3 0 0 0-3-3c-2 0-3 1.5-3 3.5V20z"/><path d="m9 13 10-10 2 2-10 10"/></svg><span>ここを塗る</span></button>
-    <button class="big" id="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span>ルート記録</span></button>
+    <button class="big" id="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span>ルート記録<small class="st">押すと開始</small></span></button>
   </div>
   <div class="tabs">
-    <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>取り消し</button>
+    <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>1つ戻す</button>
     <button id="openSum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>集計</button>
     <button id="openRep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>報告</button>
     <button id="goHome" class="hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ホーム</button>
@@ -673,7 +702,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 
 <dialog class="dlg" id="withDlg">
   <h2>一緒に配る人</h2>
-  <p class="note" style="margin-top:0">選んだ人と、＋1・＋10の枚数を人数で分けて記録します（＋10を2人なら5枚ずつ、＋1は交代で1枚ずつ）。他のチームの人も選べます。選んだ人は今日だけ有効です。</p>
+  <p class="note" style="margin-top:0">選んだ人と、＋1・＋10の枚数を人数で分けて記録します（＋10を2人なら5枚ずつ、＋100を3人なら33枚ずつ。割り切れない分は交代で1枚ずつ）。他のチームの人も選べます。選んだ人は今日だけ有効です。</p>
   <div class="list" id="withList"></div>
   <div class="row"><button class="btn primary" id="withOk">決める</button></div>
   <div class="row"><button id="withNone">ひとりで配る</button><button id="withClose">閉じる</button></div>
@@ -708,6 +737,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 
 <dialog class="dlg" id="menu">
   <h2>設定</h2>
+  <div class="row" style="margin-top:0"><button class="btn primary" id="openHelp">使い方を見る</button></div>
   <h3>担当エリア</h3>
   <div class="row"><button id="assignStart">担当エリアを塗り分ける</button></div>
   <h3>今月の目標（チーム全体のチラシ枚数）</h3>
@@ -729,6 +759,57 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <div class="row"><button id="syncNow">今すぐ同期</button><button id="logout">合言葉を入れ直す</button></div>
   <div class="row"><button id="close">閉じる</button></div>
   <small class="note">記録はチームのGoogleスプレッドシートに集まり、みんなの地図に約20秒ごとに反映されます。電波がないときは端末にためておき、つながったら送ります。マスとルートの色は、塗ってから2週間たつと薄くなります（もう一度塗るとまた濃くなります）。ルート記録は画面をつけている間だけ動きます。</small>
+</dialog>
+
+<dialog class="dlg" id="stopDlg">
+  <h2>ルート記録を止めますか？</h2>
+  <p class="dl-big" id="stopInfo"></p>
+  <p class="note" style="margin-top:0;text-align:center">止めると、ここまでの道が地図に保存されます。</p>
+  <div class="row"><button class="btn primary" id="stopYes">止めて保存する</button></div>
+  <div class="row"><button id="stopNo">記録を続ける</button></div>
+</dialog>
+
+<dialog class="dlg" id="undoDlg">
+  <h2>1つ戻す</h2>
+  <p id="undoInfo"></p>
+  <p class="note" style="margin-top:0">戻せるのは、自分が最後に記録した「塗ったマス」「ルート」「お断りピン」のどれか1つです。チラシの枚数は −1／−10 で直してください。</p>
+  <div class="row"><button class="btn primary" id="undoYes">取り消す</button></div>
+  <div class="row"><button id="undoNo">やめる</button></div>
+</dialog>
+
+<dialog class="dlg help" id="helpDlg">
+  <h2>使い方</h2>
+  <h3>基本の流れ</h3>
+  <ul>
+    <li>チラシを配ったら <b>＋1／＋10／＋100</b> を押す（まちがえたら −1／−10）</li>
+    <li>配った場所は<b>「ここを塗る」</b>で今いるマスを塗るか、<b>「ルート記録を始める」</b>で歩いた道を線で残す</li>
+    <li>枚数と場所は別々に記録されます。どちらを先に押してもOK</li>
+  </ul>
+  <h3>ルート記録</h3>
+  <p>押すと記録が始まり、ボタンが赤くなります。止めるときはもう一度押して「止めて保存する」。位置情報が許可されていないと始まりません。</p>
+  <h3>一緒に配る人</h3>
+  <p>選んだ人と枚数を人数で分けて記録します。＋10を2人なら5枚ずつ、＋100を3人なら33枚ずつで、割り切れない分（＋1など）は交代で1枚ずつ入ります。選んだ人は今日だけ有効です。</p>
+  <h3>右上のボタン</h3>
+  <ul>
+    <li><b>現在地</b>：今いる場所に地図を動かす</li>
+    <li><b>予約</b>：今日行くマスをタップして予約（仲間とかぶらないように）</li>
+    <li><b>未訪問</b>：2週間以上だれも回っていない所を表示</li>
+    <li><b>住所検索</b>：住所や町名で地図を動かす</li>
+  </ul>
+  <h3>下のボタン</h3>
+  <ul>
+    <li><b>1つ戻す</b>：自分が最後に記録したマス・ルート・ピンを1つ取り消す（確認が出ます）</li>
+    <li><b>集計</b>：期間ごとの枚数とランキング</li>
+    <li><b>報告</b>：Slack 報告の下書きを作る</li>
+    <li><b>全員表示／自分だけ</b>：地図にみんなの記録を出すか、自分の分だけにするかの切り替え</li>
+  </ul>
+  <h3>マスを長押し・タップ</h3>
+  <p>地図のマスをタップすると、色を選んで塗る・担当グループ・予約・お断りピンが使えます。</p>
+  <h3>順位と目標</h3>
+  <p>「今週の順位」は月曜から今日までの枚数で、「4人中 1位」のように何人（何組）の中の順位かを出します。今月の目標を超えたら、次の目標が自動で出ます。</p>
+  <h3>人の削除</h3>
+  <p>設定 → 人とグループ（左上の名前）から、使わなくなった名前を削除できます。配った枚数はグループの合計に残ります。</p>
+  <div class="row"><button id="helpClose">閉じる</button></div>
 </dialog>
 
 <dialog class="dlg" id="gachaDlg">
@@ -773,7 +854,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <div id="ach_ms" hidden><div class="bars" id="msList"></div></div>
   <div id="ach_rank" hidden><div class="bars" id="lvRank"></div>
     <h3>ポイントのため方</h3>
-    <ul class="howto"><li>チラシ1枚 → 1pt（一緒に配った分は協力ボーナスで1割増し）</li><li>はじめて塗るマス → 5pt（塗り直しは1pt）</li><li>ルート記録 100m → 1pt</li><li>お断りピン → 3pt</li><li>配った日ごとに → 10pt</li><li>バッジ → 50pt／ミッション → 30pt（全部で +50pt）</li></ul>
+    <ul class="howto"><li>チラシ1枚 → 2pt（一緒に配った分は協力ボーナスで1割増し）</li><li>はじめて塗るマス → 5pt（塗り直しは1pt）</li><li>ルート記録 100m → 1pt</li><li>お断りピン → 3pt</li><li>配った日ごとに → 10pt</li><li>バッジ → 50pt／ミッション → 30pt（全部で +50pt）</li></ul>
     <p class="note">ためたポイント（XP）でレベルが上がります。ガチャで使ってもレベルは下がりません。</p></div>
   <div class="row"><button id="achClose">閉じる</button></div>
 </dialog>
@@ -787,7 +868,10 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 <script>
 {
 const API='https://script.google.com/macros/s/AKfycbyNMJI79oMKAY3k-fkFO3gkGqFxPqbPb6xxdErLea09Kg1L-ye7RzVigMFNHsN8YI4/exec';
-const DAY=864e5,FADE=14*DAY;
+const DAY=864e5,FADE=14*DAY,JST=9*36e5;
+// どの端末の時計設定でも、日本時間で「今日」「今月」を数える
+const jstNow=(t=Date.now())=>new Date(t+JST); // UTC系のメソッドで読む
+const day0=(t=Date.now())=>{const d=t+JST;return d-((d%DAY)+DAY)%DAY-JST};
 const PAL=['#ff5a1f','#2b7bff','#9b5de5','#e5317a','#f2b705','#00a6a6','#3a3a3a'];
 const ANDROID=/Android/i.test(navigator.userAgent);
 const CAP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -818,7 +902,7 @@ function rebuild(){
   groups=new Map();people=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];
   for(const i of all){if(dead.has(i.id))continue;
     if(i.k==='group')groups.set(i.gid,{id:i.gid,name:i.name,color:okColor(i.x.color)});
-    else if(i.k==='person')people.set(i.pid,{id:i.pid,name:i.name,gid:i.gid});
+    else if(i.k==='person'){if(i.x.hidden)people.delete(i.pid);else people.set(i.pid,{id:i.pid,name:i.name,gid:i.gid})}
     else if(i.k==='ftype'){if(i.x.hidden)ftypes.delete(i.x.fid);else ftypes.set(String(i.x.fid),{id:String(i.x.fid),name:i.name})}
     else if(i.k==='assign'&&i.lat!=null){const az=+i.x.z||19,key=az+':'+tileAt(i.lat,i.lng,az).join('/');
       if(i.gid)assigns.set(key,{key,z:az,lat:i.lat,lng:i.lng,gid:i.gid});else assigns.delete(key)}
@@ -873,6 +957,7 @@ const darkUI=matchMedia('(prefers-color-scheme: dark)').matches;
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:darkUI?'tiles-dark':'tiles-soft',
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const gapLayer=L.layerGroup().addTo(map),planLayer=L.layerGroup().addTo(map);let showGap=false,planMode=false;
+map.createPane('cellPane').style.zIndex=390;if(!darkUI)map.getPane('cellPane').style.mixBlendMode='multiply';
 const areaLayer=L.layerGroup().addTo(map),cellLayer=L.layerGroup().addTo(map),trackLayer=L.layerGroup().addTo(map),pinLayer=L.layerGroup().addTo(map);
 let here=null,selBox=null,live=null;
 const fit=()=>{document.documentElement.style.setProperty('--ph',panel.offsetHeight-16+'px');map.invalidateSize()};
@@ -922,11 +1007,11 @@ function render(){
   const visited=visitedAreaKeys();
   for(const a of assigns.values()){
     const [x,y]=a.key.split(':')[1].split('/').map(Number),col=colorOf(a.gid),done=visited.has(a.key);
-    L.rectangle(boundsAt(x,y,a.z),{weight:done?1.5:3,color:col,dashArray:'6 5',opacity:.9,fill:!done,fillColor:col,fillOpacity:.08,interactive:false}).addTo(areaLayer);
+    L.rectangle(boundsAt(x,y,a.z),{pane:'cellPane',weight:done?1.5:3,color:col,dashArray:'6 5',opacity:.9,fill:!done,fillColor:col,fillOpacity:.08,interactive:false}).addTo(areaLayer);
   }
   for(const c of cells(mine?paints.filter(p=>p.pid===meId):paints).values()){
     const col=colorOf(c.last.gid);
-    L.rectangle(boundsOf(c.x,c.y),{weight:1,color:col,opacity:.6,fillColor:col,fillOpacity:.15+.5*fade(c.last.t),interactive:false,className:Date.now()-c.last.t<4000?'cellnew':''}).addTo(cellLayer);
+    L.rectangle(boundsOf(c.x,c.y),{pane:'cellPane',weight:1,color:col,opacity:.6,fillColor:col,fillOpacity:.12+.33*fade(c.last.t),interactive:false,className:Date.now()-c.last.t<4000?'cellnew':''}).addTo(cellLayer);
   }
   for(const t of mine?tracks.filter(t=>t.pid===meId):tracks)
     L.polyline(t.x.p,{color:colorOf(t.gid),weight:5,opacity:.3+.6*fade(t.t),lineCap:'round',lineJoin:'round',interactive:false}).addTo(trackLayer);
@@ -942,7 +1027,7 @@ function render(){
     document.documentElement.style.setProperty('--pc',colorOf(p.gid));
     $('whoDot').style.background=colorOf(p.gid);$('whoName').textContent=p.name;
   }
-  $('viewL').textContent=mine?'自分だけ':'全員';
+  $('viewL').textContent=mine?'自分だけ':'全員表示';$('viewBar').hidden=!mine;
   $('legend').innerHTML=[...groups.values()].map(g=>`<span><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</span>`).join('');
   renderFtSel();renderWith();
   if($('assignBar').hidden===false)renderAssignSel();
@@ -958,9 +1043,15 @@ function showHere(lat,lng,acc){
   here=L.layerGroup([L.circle([lat,lng],{radius:acc,weight:0,fillColor:'#2b7bff',fillOpacity:.12,interactive:false}),
     L.circleMarker([lat,lng],{radius:7,weight:3,color:'#fff',fillColor:'#2b7bff',fillOpacity:1,interactive:false})]).addTo(map);
 }
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const BROWSER=/CriOS/.test(UA)?'Chrome':/FxiOS/.test(UA)?'Firefox':/EdgiOS|EdgA|Edg\//.test(UA)?'Edge':/Line\//.test(UA)?'LINE':/SamsungBrowser/.test(UA)?'Samsung Internet':/Chrome\//.test(UA)?'Chrome':/Firefox\//.test(UA)?'Firefox':'Safari';
+const geoHelp=()=>CAP?'アプリの設定で位置情報を許可してください'
+  :IOS?(BROWSER==='Safari'?'iPhoneの 設定 › プライバシーとセキュリティ › 位置情報サービス › Safariのサイト で「使用中のみ」にし、アドレスバーの「ぁあ」→ Webサイトの設定 → 位置情報 を「許可」にしてください'
+      :`iPhoneの 設定 › プライバシーとセキュリティ › 位置情報サービス で ${BROWSER} を「使用中のみ」にしてください`)
+  :ANDROID?`スマホの位置情報をオンにし、${BROWSER} のアドレスバー左のマーク →「権限」→「位置情報」を許可してください`
+  :`${BROWSER} のアドレスバー左のマーク（鍵など）から、このサイトの位置情報を「許可」にしてください`;
 const geoErr=err=>say(err.code===1
-  ?(ANDROID?'位置情報が許可されていません。スマホの「設定」で位置情報をオンにし、アドレスバー左のマーク →「権限」→「位置情報」を許可してください'
-           :'位置情報が許可されていません。設定 › プライバシー › 位置情報サービス で Safari を許可してください')
+  ?'位置情報が許可されていません。'+geoHelp()
   :err.code===3?'位置の取得に時間がかかっています。もう一度どうぞ':'位置を取得できませんでした');
 function locate(onOk,onErr){
   if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
@@ -1050,31 +1141,33 @@ function startRec(){
   if(BG){ // Androidアプリ版：画面を消しても記録が続く
     const r=rec;
     BG.addWatcher({backgroundTitle:'あしあとマップ',backgroundMessage:'ルートを記録しています',requestPermissions:true,stale:false,distanceFilter:5},(loc,err)=>{
-      if(err){if(err.code==='NOT_AUTHORIZED'){say('位置情報が許可されていません。アプリの設定で位置情報を許可してください');try{BG.openSettings()}catch(_){}}stopRec();return}
+      if(err){if(err.code==='NOT_AUTHORIZED'){stopRec(true);say('位置情報が許可されていないので、記録を始められませんでした。アプリの設定で位置情報を許可してください');try{BG.openSettings()}catch(_){}return}stopRec();return}
       if(loc)onPos({latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy||0});
-    }).then(id=>{if(rec===r)r.bgId=id;else BG.removeWatcher({id})}).catch(()=>{say('位置情報を取得できませんでした');stopRec()});
+    }).then(id=>{if(rec===r)r.bgId=id;else BG.removeWatcher({id})}).catch(()=>{stopRec(true);say('位置情報を取得できなかったので、記録を始められませんでした')});
   }else{
-    rec.watch=navigator.geolocation.watchPosition(pos=>onPos(pos.coords),e=>{geoErr(e);if(e.code===1)stopRec()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+    rec.watch=navigator.geolocation.watchPosition(pos=>onPos(pos.coords),e=>{if(e.code===1){stopRec(true);geoErr(e)}else if(!rec?.pts.length)geoErr(e)},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
   }
   rec.timer=setInterval(updRec,30000);
-  $('rec').classList.add('on');$('rec').querySelector('span').textContent='記録を止める';$('recBar').hidden=false;updRec();
+  $('rec').classList.add('on');$('rec').querySelector('span').innerHTML='● 記録中<small class="st">押すと止める</small>';$('recBar').hidden=false;updRec();
   if(BG)say('記録中です。画面を消しても記録は続きます');else{lockScreen();say('歩いた道が線で残ります。画面はつけたままにしてね')}
 }
-function stopRec(){
-  if(!rec)return;
+function stopRec(quiet){
+  if(!rec)return;if($('stopDlg').open)$('stopDlg').close();
   if(BG){if(rec.bgId!=null)BG.removeWatcher({id:rec.bgId}).catch(()=>{})}else navigator.geolocation.clearWatch(rec.watch);
   clearInterval(rec.timer);flush(false);
   const d=rec.dist,sess={start:rec.start,end:Date.now(),pts:live?live.getLatLngs().map(l=>[l.lat,l.lng]):[]};rec=null;if(live){live.remove();live=null}
   try{wake?.release()}catch(e){}wake=null;$('dark').hidden=true;
-  $('rec').classList.remove('on');$('rec').querySelector('span').textContent='ルート記録';$('recBar').hidden=true;
-  const mm=Math.round((sess.end-sess.start)/60000);say(`記録しました（${fmtDist(d)}・${mm}分）。報告は下の「報告」から`);
+  $('rec').classList.remove('on');$('rec').querySelector('span').innerHTML='ルート記録<small class="st">押すと開始</small>';$('recBar').hidden=true;
+  if(quiet)return;
+  const mm=Math.round((sess.end-sess.start)/60000);
+  if(sess.pts.length<2){say('位置がまだ取れていなかったので、ルートは保存されませんでした');return}
+  say(`記録しました（${fmtDist(d)}・${mm}分）。報告は下の「報告」から`);
 }
-let stopArm=null;
 $('rec').onclick=()=>{
   if(!rec){startRec();return}
-  if(!stopArm){$('rec').querySelector('span').textContent='もう一度押すと止まります';
-    stopArm=setTimeout(()=>{stopArm=null;if(rec)$('rec').querySelector('span').textContent='記録を止める'},3000);return}
-  clearTimeout(stopArm);stopArm=null;stopRec()};
+  updRec();$('stopInfo').textContent=`${$('recDist').textContent}・${$('darkTime').textContent}`;$('stopDlg').showModal()};
+$('stopYes').onclick=()=>stopRec();
+$('stopNo').onclick=()=>$('stopDlg').close();
 // 画面の外側をタップするとダイアログを閉じる
 document.querySelectorAll('dialog.dlg').forEach(dl=>dl.addEventListener('click',e=>{
   if(e.target!==dl||dl.id==='setupDlg')return;const r=dl.getBoundingClientRect();
@@ -1086,13 +1179,23 @@ $('dark').addEventListener('dblclick',()=>{$('dark').hidden=true});
 let lastTap=0;$('dark').addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<350){$('dark').hidden=true;e.preventDefault()}lastTap=n});
 
 // ---- 取り消し・表示 ----
+let undoT=null;
+const undoLast=()=>{const all=[...paints,...tracks,...pins].filter(i=>i.pid===meId).sort((a,b)=>a.t-b.t);return all[all.length-1]};
+const kindName=i=>i.k==='track'?'ルート':i.k==='pin'?'お断りピン':'塗ったマス';
 $('undo').onclick=()=>{
-  const all=[...paints,...tracks,...pins].filter(i=>i.pid===meId).sort((a,b)=>a.t-b.t),last=all[all.length-1];
-  if(!last){say('取り消せる記録がありません');return}
-  emit({k:'del',x:{targets:[last.id]}});
-  say(last.k==='track'?'最後のルートを取り消しました':last.k==='pin'?'最後のお断りピンを取り消しました':'最後に塗ったマスを取り消しました');
+  const last=undoLast();
+  if(!last){say('戻せる記録がありません（マス・ルート・ピンだけ戻せます）');return}
+  undoT=last.id;const tm=new Date(last.t),hm=`${tm.getHours()}:${String(tm.getMinutes()).padStart(2,'0')}`;
+  $('undoInfo').innerHTML=`最後に記録した<b>${kindName(last)}</b>（${ago(last.t)} ${hm}${last.k==='track'?'・'+fmtDist(pathLen(last.x.p)):''}）を取り消しますか？`;
+  $('undoDlg').showModal();
+  if(last.lat!=null)map.panTo([last.lat,last.lng]);else if(last.x.p?.length)map.fitBounds(L.latLngBounds(last.x.p),{maxZoom:18});
 };
-$('viewBtn').onclick=()=>{view=view==='me'?'all':'me';ls.set('as.view',view);render()};
+const pathLen=p=>{let d=0;for(let i=1;i<p.length;i++){const s=dist(p[i-1],p[i]);if(s<300)d+=s}return d};
+$('undoYes').onclick=()=>{const last=undoLast();$('undoDlg').close();if(!last||last.id!==undoT)return;
+  emit({k:'del',x:{targets:[last.id]}});say(`最後の${kindName(last)}を取り消しました`)};
+$('undoNo').onclick=()=>$('undoDlg').close();
+$('viewBtn').onclick=()=>{view=view==='me'?'all':'me';ls.set('as.view',view);render();say(view==='me'?'自分の記録だけを表示しています':'全員の記録を表示しています')};
+$('viewAll').onclick=()=>{view='all';ls.set('as.view',view);render()};
 
 // ---- 担当エリア（まとめて塗り分け） ----
 let assignMode=false;
@@ -1191,12 +1294,16 @@ function rankHTML(rows,unit,key){rows.sort((a,b)=>b.n-a.n);const act=rows.filter
 document.addEventListener('click',e=>{const b=e.target.closest('.rk-more');if(!b)return;const k=b.dataset.k;rkOpen.has(k)?rkOpen.delete(k):rkOpen.add(k);
   if(k==='people')renderSum();else document.dispatchEvent(new CustomEvent('rkmore',{detail:k}))});
 function renderSum(){
-  const now=Date.now(),start=range==='today'?new Date().setHours(0,0,0,0):range==='week'?now-7*DAY:range==='month'?monthStart():0;
+  const start=range==='today'?day0():range==='week'?day0()-6*DAY:range==='month'?monthStart():0;
   const types=[...ftypes.values()];
   $('sumType').innerHTML=types.length>1?`<button data-t="all" class="${typeF==='all'?'on':''}">全種類</button>`+types.map(f=>`<button data-t="${esc(f.id)}" class="${typeF===f.id?'on':''}">${esc(f.name)}</button>`).join(''):'';
   const fAll=flyers.filter(i=>i.t>=start),f=typeF==='all'?fAll:fAll.filter(i=>(i.x.ft||'')===typeF);
   const gRows=[...groups.values()].map(g=>({name:g.name,color:g.color,n:sum(f.filter(i=>i.gid===g.id)),sub:[...people.values()].filter(p=>p.gid===g.id).length+'人'}));
-  const pRows=[...people.values()].map(p=>({id:p.id,me:p.id===meId,name:p.name,color:colorOf(p.gid),n:sum(f.filter(i=>i.pid===p.id)),sub:grp(p.gid)?.name||''}));
+  const pRows=[],byName=new Map();
+  for(const p of people.values()){const n=sum(f.filter(i=>i.pid===p.id)),k=p.name.trim(),r=byName.get(k);
+    if(r){r.n+=n;r.me=r.me||p.id===meId;if(p.id===meId){r.id=p.id;r.color=colorOf(p.gid)}const gn=grp(p.gid)?.name;if(gn&&!r.gs.includes(gn))r.gs.push(gn);continue}
+    const o={id:p.id,me:p.id===meId,name:p.name,color:colorOf(p.gid),n,gs:[grp(p.gid)?.name||'']};byName.set(k,o);pRows.push(o)}
+  for(const r of pRows)r.sub=r.gs.filter(Boolean).join('・');
   const tIds=new Set(fAll.map(i=>i.x.ft||''));types.forEach(t=>tIds.add(t.id));
   const tRows=[...tIds].map(id=>({name:ftName(id),color:'#7a6a60',n:sum(fAll.filter(i=>(i.x.ft||'')===id)),sub:''}));
   const vis=visitedAreaKeys(),aRows=[...groups.values()].map(g=>{const mine=[...assigns.values()].filter(a=>a.gid===g.id);
@@ -1217,22 +1324,27 @@ $('sumType').onclick=e=>{const b=e.target.closest('button');if(b){typeF=b.datase
 $('sumClose').onclick=()=>$('sumDlg').close();
 
 // ---- 目標と順位 ----
-const monthKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-const monthStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(1);return +d};
-const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d}; // 月曜はじまり
+const monthKey=(t=Date.now())=>{const d=jstNow(t);return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`};
+const monthStart=()=>{const d=jstNow();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-JST};
+const weekStart=()=>day0()-((jstNow().getUTCDay()+6)%7)*DAY; // 月曜はじまり
 function rankOf(list,keyFn,id){const m=new Map();for(const f of list){const k=keyFn(f);m.set(k,(m.get(k)||0)+f.n)}
   const mine=m.get(id)||0;if(mine<=0)return 0;return [...m.values()].filter(v=>v>mine).length+1}
 function renderGoal(){
   const goal=goals.get(monthKey())||0,m0=monthStart(),total=sum(flyers.filter(f=>f.t>=m0));
   $('goalBox').hidden=!goal;
-  if(goal){$('goalL').textContent=`${new Date().getMonth()+1}月の目標（チーム全体）`;
-    $('goalN').textContent=`${total.toLocaleString()} / ${goal.toLocaleString()}枚（${Math.floor(total/goal*100)}%）`;
-    $('goalBar').style.width=Math.min(100,total/goal*100)+'%'}
+  if(goal){const mo=jstNow().getUTCMonth()+1,done=total>=goal;$('goalBox').classList.toggle('done',done);
+    if(!done){$('goalL').textContent=`${mo}月の目標（チーム全体）`;
+      $('goalN').textContent=`${total.toLocaleString()} / ${goal.toLocaleString()}枚（${Math.floor(total/goal*100)}%）`;
+      $('goalBar').style.width=total/goal*100+'%'}
+    else{const lap=Math.floor(total/goal),next=(lap+1)*goal;
+      $('goalL').innerHTML=`🎉 ${mo}月の目標 ${goal.toLocaleString()}枚 達成！${lap>1?`（${lap}倍）`:''}<span class="nx">次の目標：${next.toLocaleString()}枚 まで あと${(next-total).toLocaleString()}枚</span>`;
+      $('goalN').textContent=`${total.toLocaleString()}枚`;
+      $('goalBar').style.width=(total-lap*goal)/goal*100+'%'}}
   const p=me();if(!p){$('rankLine').hidden=true;return}
   const w=flyers.filter(f=>f.t>=weekStart());
   const gr=rankOf(w,f=>f.gid,p.gid),pr=rankOf(w,f=>f.pid,meId),gn=new Set(w.map(f=>f.gid)).size,pn=new Set(w.map(f=>f.pid)).size;
   $('rankLine').hidden=!(gr||pr);
-  $('rankLine').innerHTML=`<span>今週の順位</span>`+(gr?`<span>${esc(grp(p.gid)?.name||'グループ')} <b>${gr}位</b>/${gn}</span>`:'')+(pr?`<span>自分 <b>${pr}位</b>/${pn}</span>`:'');
+  $('rankLine').innerHTML=`<span>今週（月曜〜）の順位</span>`+(gr?`<span>${esc(grp(p.gid)?.name||'グループ')}：${gn}組中 <b>${gr}位</b></span>`:'')+(pr?`<span>自分：${pn}人中 <b>${pr}位</b></span>`:'');
 }
 $('goalSave').onclick=()=>{const n=parseInt(String($('goalIn').value).replace(/[^0-9０-９]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),10);
   if(!me())return openSetup();if(!(n>0)){$('goalIn').focus();return}
@@ -1262,7 +1374,7 @@ $('revRep').onclick=()=>{$('revDlg').close();openRep()};
 $('revClose').onclick=()=>$('revDlg').close();
 
 // ---- 今日の行き先予約 ----
-const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const todayKey=()=>{const d=jstNow();return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`};
 const cellCenter=(x,y)=>{const b=boundsOf(x,y);return {lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6)}};
 function plansAt(x,y){const d=todayKey(),out=[];
   for(const p of plans.values())if(p.d===d){const [px,py]=tileAt(p.lat,p.lng,z);if(px===x&&py===y)out.push(p)}return out}
@@ -1322,8 +1434,8 @@ const actStart=i=>i.k==='track'&&i.x.s?+i.x.s:i.t;
 const hrs=t=>{const d=new Date(t);return String(d.getHours()+Math.round(d.getMinutes()/30)/2)};
 function repSession(){
   const p=me();if(!p)return null;
-  const d0=new Date();d0.setHours(0,0,0,0);
-  const acts=[...paints,...flyers,...tracks].filter(i=>i.t>=+d0);
+  const d0=day0();
+  const acts=[...paints,...flyers,...tracks].filter(i=>i.t>=d0);
   const mine=acts.filter(i=>i.pid===meId||i.x.by===meId).map(i=>({s:actStart(i),e:i.t})).sort((a,b)=>a.e-b.e);
   if(!mine.length&&!rec)return {none:true};
   // いちばん最近の回（2時間以上あいたら別の回とみなす）
@@ -1360,7 +1472,7 @@ async function openRep(){
   if(!me())return openSetup();
   const s=repSession(),now=new Date();
   $('rTeam').value=ls.get('as.rteam','')||grp(me().gid)?.name||'';
-  $('rDate').value=`${now.getMonth()+1}/${now.getDate()}`;
+  {const j=jstNow();$('rDate').value=`${j.getUTCMonth()+1}/${j.getUTCDate()}`}
   for(const id of ['rTime','rPpl','rNum','rPlace','rMiko','rNuri','rWord'])$(id).value='';
   if(s&&!s.none){
     $('rTime').value=`${hrs(s.st)}-${hrs(s.en)}`;
@@ -1389,13 +1501,18 @@ function renderTeam(){
     <button data-fh="${esc(f.id)}">一覧から外す</button></div>`).join('')||'<p class="note" style="margin:0">まだ登録がありません（すべて「チラシ」として数えます）</p>';
   $('memberList').innerHTML=[...people.values()].map(p=>`<div class="item"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>
     <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>${esc(grp(p.gid)?.name||'')}・チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚</small></div>
-    ${p.id===meId?`<button data-move="1">グループ変更</button>`:''}</div>`).join('');
+    ${p.id===meId?`<button data-move="1">グループ変更</button>`:`<button class="del" data-del="${esc(p.id)}">削除</button>`}</div>`).join('');
   if(!$('addGrpName').value)$('addGrpColor').value=PAL[groups.size%PAL.length];
 }
 $('who').onclick=()=>{if(!me())return openSetup();renderTeam();$('teamDlg').showModal()};
 $('teamClose').onclick=()=>$('teamDlg').close();
 $('groupList').addEventListener('change',e=>{const id=e.target.dataset.gc,g=grp(id);if(!g)return;
   emit({k:'group',gid:id,name:g.name,x:{color:e.target.value}})});
+let delArm=null;
+$('memberList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;e.stopPropagation();const p=people.get(b.dataset.del);if(!p)return;
+  if(delArm!==b){if(delArm){delArm.classList.remove('arm');delArm.textContent='削除'}delArm=b;b.classList.add('arm');b.textContent='本当に削除';
+    say(`${p.name}さんを一覧から消します。配った枚数はグループの合計に残ります。もう一度押すと削除`);return}
+  delArm=null;emit({k:'person',pid:p.id,gid:p.gid,name:p.name,x:{hidden:true}});say(`${p.name}さんを削除しました`)},true);
 $('memberList').onclick=e=>{if(!e.target.closest('[data-move]'))return;
   const gs=[...groups.keys()],i=gs.indexOf(me().gid),next=gs[(i+1)%gs.length];
   emit({k:'person',pid:meId,gid:next,name:me().name});say(`${grp(next).name}に移りました`)};
@@ -1449,6 +1566,7 @@ const menu=$('menu');
 $('openMenu').onclick=()=>{$('size').value=String(z);$('apkBox').hidden=!(ANDROID&&!CAP);menu.showModal()};
 if(CAP)$('darkBtn').hidden=true;
 $('close').onclick=()=>menu.close();
+$('openHelp').onclick=()=>{menu.close();$('helpDlg').showModal()};$('helpClose').onclick=()=>$('helpDlg').close();
 $('size').onchange=e=>{z=+e.target.value;ls.set('as.z',z);render()};
 $('syncNow').onclick=()=>{sync();menu.close()};
 $('logout').onclick=()=>{menu.close();openSetup(1)};
@@ -1796,7 +1914,7 @@ function statsOf(pid,ev){
   const actDays=new Set([...S.byDay.keys(),...S.paintByDay.keys(),...S.kmByDay.keys()]);
   S.msPt=0;for(const d of actDays){const ms=missionsOf(d);let c=0;for(const m of ms)if(m.get(S,d)>=m.n){c++;S.msPt+=MS_PT}if(c===3)S.msPt+=MS_ALL}
   S.badges=BADGES.filter(b=>b.ok(S)).map(b=>b.id);
-  S.xp=Math.floor((S.coop||0)*.1)+Math.max(0,S.fly)+5*S.cells+(S.paints-S.cells)+Math.floor(S.km*10)+3*S.pins+BADGE_PT*S.badges.length+S.msPt+10*actDays.size;
+  S.xp=Math.floor((S.coop||0)*.2)+2*Math.max(0,S.fly)+5*S.cells+(S.paints-S.cells)+Math.floor(S.km*10)+3*S.pins+BADGE_PT*S.badges.length+S.msPt+10*actDays.size;
   S.pt=S.xp+S.refund-S.spent;S.lv=lvOf(S.xp);
   S.titles=TITLES.filter(t=>t.ok(S)).map(t=>t.id);if(S.ti&&!S.titles.includes(S.ti))S.ti='';
   return S}
