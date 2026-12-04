@@ -1,6 +1,6 @@
 {
   "appId": "io.github.hira1112655.ashiato",
-  "appName": "あしあとマップ",
+  "appName": "あしあとクエスト",
   "webDir": "www",
   "android": { "useLegacyBridge": true },
   "plugins": { "CapacitorHttp": { "enabled": true } }
