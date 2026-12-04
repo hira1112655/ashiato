@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="あしあと">
+<meta name="theme-color" content="#ff5a1f">
+<title>あしあとマップ</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff8a3d%22/%3E%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f2470f%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%20%3Cg%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.18%22%20stroke-width%3D%226%22%3E%20%3Cpath%20d%3D%22M0%20170H512M0%20342H512M170%200V512M342%200V512%22/%3E%20%3C/g%3E%20%3Crect%20x%3D%22170%22%20y%3D%22170%22%20width%3D%22172%22%20height%3D%22172%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.16%22/%3E%20%3Cg%20fill%3D%22%23fff%22%3E%20%3Cg%20transform%3D%22rotate%28-14%20190%20330%29%22%3E%20%3Cellipse%20cx%3D%22190%22%20cy%3D%22340%22%20rx%3D%2242%22%20ry%3D%2262%22/%3E%20%3Ccircle%20cx%3D%22160%22%20cy%3D%22262%22%20r%3D%2213%22/%3E%3Ccircle%20cx%3D%22183%22%20cy%3D%22252%22%20r%3D%2212%22/%3E%3Ccircle%20cx%3D%22205%22%20cy%3D%22255%22%20r%3D%2211%22/%3E%3Ccircle%20cx%3D%22224%22%20cy%3D%22266%22%20r%3D%2210%22/%3E%20%3C/g%3E%20%3Cg%20transform%3D%22rotate%2814%20322%20190%29%22%3E%20%3Cellipse%20cx%3D%22322%22%20cy%3D%22200%22%20rx%3D%2242%22%20ry%3D%2262%22/%3E%20%3Ccircle%20cx%3D%22288%22%20cy%3D%22126%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%22307%22%20cy%3D%22115%22%20r%3D%2211%22/%3E%3Ccircle%20cx%3D%22329%22%20cy%3D%22112%22%20r%3D%2212%22/%3E%3Ccircle%20cx%3D%22352%22%20cy%3D%22122%22%20r%3D%2213%22/%3E%20%3C/g%3E%20%3C/g%3E%20%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16120f);--ink:light-dark(#1b1410,#f6efe9);--sub:light-dark(#7a6a60,#b5a69b);--line:light-dark(#e6dbd2,#3a2f25);--soft:light-dark(#f6f1ed,#241d17);--acc:#ff5a1f;--rec:#e0242b}
+*{box-sizing:border-box;min-width:0}
+html,body,button,select,input,label,.panel{touch-action:manipulation}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+#map{position:fixed;inset:0;bottom:var(--ph,340px);background:#e8e2dc}
+.top{position:fixed;z-index:500;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.top>*{pointer-events:auto}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--bg);box-shadow:0 2px 10px #0003;font-weight:700;white-space:nowrap}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0002}
+.legend{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.legend span{display:flex;align-items:center;gap:5px;font-size:12px;padding:4px 9px;border-radius:12px;background:var(--bg);box-shadow:0 1px 6px #0002}
+.fabs{display:flex;flex-direction:column;gap:8px}
+.fab{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;flex:none}
+.fab svg{width:22px;height:22px}
+.banner{position:fixed;z-index:550;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);border-radius:22px;padding:6px 6px 6px 14px;font-size:14px;font-weight:700;box-shadow:0 2px 10px #0003;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100vw - 24px)}
+.banner button{min-height:34px;border-radius:17px;border:0;padding:0 12px;font-size:13px;font-weight:700}
+.recbar{background:var(--rec);color:#fff}
+.recbar button{background:#fff;color:var(--rec)}
+.planbar{background:#1f7a4d;color:#fff}
+.planbar button{background:#fff;color:#1f7a4d}
+.planlab{font:700 12px/1.2 sans-serif;background:#fff;color:#1b1410;border-radius:10px;padding:3px 7px;box-shadow:0 1px 4px #0005;white-space:nowrap;border:2px solid var(--c,#1f7a4d)}
+.assignbar{background:var(--ink);color:var(--bg);top:calc(env(safe-area-inset-top) + 66px)}
+.assignbar select{min-height:34px;border-radius:17px;border:0;padding:0 8px;font-size:14px;max-width:40vw}
+.assignbar button{background:var(--bg);color:var(--ink)}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0002;padding:12px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom))}
+.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:end}
+.stat b{display:block;font-size:clamp(26px,8vw,38px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.stat:first-child b{color:var(--pc,var(--acc));font-size:clamp(34px,11vw,52px)}
+.stat span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin:4px 0 10px}
+.pd{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pd b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd span{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;font-weight:700}
+.pd-av{line-height:0;margin-bottom:2px}
+.pd-av .rk-dot{width:26px;height:26px}
+.pd-step{width:100%;margin-top:4px;border-radius:10px 10px 4px 4px;background:var(--c);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;box-shadow:inset 0 -4px 0 #0002}
+.pd1 .pd-step{height:64px;font-size:26px}.pd2 .pd-step{height:46px}.pd3 .pd-step{height:34px}
+.pd1 .pd-step::before{content:'';position:absolute}
+.pd.me b{color:var(--pc,var(--acc))}
+.rks{display:flex;flex-direction:column;gap:4px}
+.rk{position:relative;display:grid;grid-template-columns:26px auto 1fr auto;align-items:center;gap:8px;min-height:38px;padding:4px 10px 6px;border-radius:10px;background:var(--soft);overflow:hidden}
+.rk.me{outline:2px solid var(--pc,var(--acc));background:color-mix(in srgb,var(--pc,var(--acc)) 12%,var(--bg))}
+.rk-n{font-weight:800;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums}
+.rk-dot{display:inline-block;width:14px;height:14px;border-radius:50%}
+.rk-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700}
+.rk-name small{margin-left:6px;font-weight:400;color:var(--sub);font-size:11px}
+.rk-name em{font-style:normal;font-size:10px;margin-left:4px;padding:0 5px;border-radius:6px;background:var(--pc,var(--acc));color:#fff}
+.rk b{font-variant-numeric:tabular-nums;font-size:14px}
+.rk-bar{position:absolute;left:0;bottom:0;height:3px;border-radius:0 2px 2px 0;opacity:.8}
+.rk-gap{text-align:center;color:var(--sub);line-height:1}
+.rk-more{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--sub);font-size:13px}
+.rk-zero{font-size:12px;color:var(--sub);margin:8px 0 0}
+.withbar{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;min-height:36px;padding:0 12px;border-radius:12px;border:1px dashed var(--line);background:transparent;font-size:13px;color:var(--sub)}
+.withbar b{color:var(--ink);font-weight:700;white-space:nowrap}
+.withbar.on{border:2px solid var(--pc,var(--acc));color:var(--ink);background:var(--soft)}
+.withbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.witem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft);min-height:44px}
+.witem input{width:22px;height:22px;flex:none}
+.witem small{color:var(--sub);margin-left:auto}
+.tally{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:10px 0;padding:6px;border-radius:14px;background:var(--soft)}
+.tally .tbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;flex:1 1 100%}
+.tally .tbtns button{min-width:0;padding:0 2px}
+.tally select{flex:1 1 100%;min-height:36px;border:0;background:transparent;font-size:15px;padding:0 6px;color:var(--ink)}
+.tally button{min-width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:700;padding:0 8px}
+.tally button.plus{min-width:58px;background:var(--ink);color:var(--bg);border:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{height:58px;border:0;border-radius:16px;color:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 0 #0003}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.big:disabled{opacity:.7}
+#paint{background:var(--pc,var(--acc))}
+#rec{background:var(--ink);color:var(--bg)}
+#rec.on{background:var(--rec);color:#fff}
+.row{display:flex;gap:6px;margin-top:8px}
+.row button,.dlg .btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:14px;padding:0 6px}
+#msg{min-height:1.4em;margin:6px 0 0;font-size:14px;text-align:center;color:var(--sub)}
+#msg.new{color:var(--pc,var(--acc));font-weight:700}
+#sync{margin:0;font-size:11px;text-align:center;color:var(--sub)}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{40%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+dialog.dlg{border:0;border-radius:18px;padding:18px;width:min(94vw,460px);max-height:88vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0006}
+.dlg h2{margin:0 0 10px;font-size:19px}
+.dlg h3{margin:16px 0 6px;font-size:14px;color:var(--sub);font-weight:600}
+.dlg p{margin:0 0 8px}
+.dlg select,.dlg input[type=text],.dlg input[type=search],.dlg input[type=password]{width:100%;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.dlg input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;flex:none}
+.list{display:grid;gap:6px}
+.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft);border:0;text-align:left;width:100%;min-height:44px}
+.item .nm{flex:1;font-weight:700}
+.item small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.item button{min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:13px}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input[type=text],.add input[type=search]{flex:1}
+.add .btn{flex:none}
+.primary{background:var(--ink)!important;color:var(--bg)!important;border:0!important;font-weight:700}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px;border:2px solid transparent;background:var(--soft);font-size:14px}
+.swatches button.on{border-color:var(--ink)}
+.warn{background:#d92d20!important;color:#fff!important;border-color:#d92d20!important}
+.ngbtn{background:#d92d20!important;color:#fff!important;border:0!important;font-weight:700}
+.form2{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}
+.form2 label{font-size:13px;color:var(--sub);white-space:nowrap}
+.dlg textarea{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;font-family:inherit}
+.note{display:block;color:var(--sub);margin-top:12px;font-size:13px}
+.err{color:#d92d20;font-size:14px;min-height:1.3em;margin:6px 0 0}
+.bars{display:grid;gap:8px}
+.bar .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar .lab b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .lab small{color:var(--sub);font-weight:400}
+.bar .trk{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:3px}
+.bar .trk i{display:block;height:100%;border-radius:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14px;padding:0 8px;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ngpin{width:26px;height:26px;border-radius:50%;background:#d92d20;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0006;display:grid;place-items:center;font:700 15px/1 sans-serif}
+#dark{position:fixed;inset:0;z-index:3000;background:#000;color:#555;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;user-select:none}
+#dark b{font-size:44px;color:#777;font-variant-numeric:tabular-nums}
+#dark small{font-size:14px}
+.results{display:grid;gap:6px;margin-top:8px}
+.leaflet-control-attribution{font-size:10px}
+.tiles-soft{filter:saturate(.45) brightness(1.05) contrast(.9)}
+.tiles-dark{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.35) contrast(.9)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border:0;border-radius:12px;background:transparent;font-size:11px;color:var(--sub);padding:4px 0}
+.tabs button svg{width:22px;height:22px;stroke:var(--ink)}
+.tabs button:active{background:var(--soft)}
+.big{display:flex;align-items:center;justify-content:center;gap:8px}
+.big svg{width:24px;height:24px;flex:none}
+.goal{margin:8px 0 0;font-size:12px;color:var(--sub)}
+.goal .lab{display:flex;justify-content:space-between;gap:8px}
+.goal .lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+.goal .trk{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:3px}
+.goal .trk i{display:block;height:100%;border-radius:4px;background:var(--pc,var(--acc));transition:width .6s ease-out}
+.rankline{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rankline span{font-size:12px;padding:3px 9px;border-radius:10px;background:var(--soft);color:var(--sub)}
+.rankline b{color:var(--ink)}
+.floatup{position:fixed;z-index:900;pointer-events:none;font-weight:800;font-size:22px;color:var(--pc,var(--acc));animation:floatup .8s ease-out forwards}
+@keyframes floatup{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-46px)}}
+.cellnew{animation:cellin .9s ease-out}
+@keyframes cellin{0%{fill-opacity:0;stroke-width:6}60%{fill-opacity:.9}}
+.medal{display:inline-block;width:1.4em;text-align:center}
+.fab.on{background:var(--ink);color:var(--bg)}
+.review{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
+.review div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.review b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.review span{font-size:12px;color:var(--sub)}
+.gapkey{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sub);margin-top:4px}
+.gapkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+@media(prefers-reduced-motion:reduce){.floatup,.cellnew{animation:none}}
+
+/* v10: わかりやすさ */
+.fabs{gap:16px}
+.fab{position:relative}
+.fab[data-l]::after{content:attr(data-l);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap;padding:0 4px;border-radius:5px;background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002;pointer-events:none}
+.banner{font-size:15px;padding:8px 8px 8px 16px;animation:bpulse 1.6s ease-in-out infinite}
+@keyframes bpulse{50%{box-shadow:0 0 0 6px #ffffff55,0 2px 10px #0003}}
+@media(prefers-reduced-motion:reduce){.banner{animation:none}}
+body:has(#planBar:not([hidden]))::after,body:has(#assignBar:not([hidden]))::after,body:has(#recBar:not([hidden]))::after{content:'';position:fixed;left:0;right:0;top:0;bottom:var(--ph,340px);z-index:450;pointer-events:none;border:5px solid #1f7a4d;border-radius:0 0 8px 8px}
+body:has(#assignBar:not([hidden]))::after{border-color:var(--ink)}
+body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
+.viewbar{background:#2b7bff;color:#fff;top:auto;bottom:calc(var(--ph,340px) + 26px)}
+.viewbar button{background:#fff;color:#2b7bff}
+#rec .st{display:block;font-size:11px;font-weight:600;opacity:.85}
+#rec.on{animation:recblink 1.4s ease-in-out infinite}
+@keyframes recblink{50%{filter:brightness(1.15)}}
+.goal.done .trk i{background:linear-gradient(90deg,#f2b705,#ff5a1f)}
+.goal.done #goalL{color:#c27c00;font-weight:800}
+.goal .nx{display:block;font-size:11px;margin-top:2px}
+.item .del{color:#c0392b}
+.item .del.arm{background:#c0392b;color:#fff}
+.help h3{margin:14px 0 4px}
+.help p,.help li{font-size:14px;margin:2px 0}
+.help ul{padding-left:1.2em;margin:4px 0}
+.help .ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);vertical-align:-5px;margin-right:4px}
+.help .ic svg{width:15px;height:15px}
+.dl-big{font-size:28px;font-weight:800;text-align:center;margin:6px 0}
+@media(min-width:720px){.panel{left:50%;right:auto;width:560px;transform:translateX(-50%)}#map{bottom:0}}
+.stat small{display:block;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#paintUndo{position:fixed;z-index:700;left:50%;transform:translateX(-50%);bottom:calc(var(--ph,340px) + 30px);border:0;border-radius:22px;min-height:44px;padding:0 18px;font-size:15px;font-weight:800;background:var(--ink);color:var(--bg);box-shadow:0 4px 14px #0005;white-space:nowrap}
+#paintUndo.in{animation:puin .25s ease-out}
+@keyframes puin{from{opacity:0;transform:translate(-50%,10px)}}
+.btn.quest{display:grid;place-items:center;text-decoration:none;color:#fff;font-weight:800;background:linear-gradient(135deg,#9b5de5,#2b7bff);border:0}
+/* v13: 地図を広く */
+#paint,#goalBox,#rankLine{display:none!important}
+#sumDlg #goalBox,#sumDlg #rankLine{display:block!important;margin:0 0 10px}
+#sumDlg #rankLine{display:flex!important}
+.acts{grid-template-columns:1fr}
+.acts .big{height:50px;font-size:17px}
+.stats{grid-template-columns:1.2fr 1fr 1fr}
+.stat b{font-size:clamp(20px,6vw,26px)}
+.stat:first-child b{font-size:clamp(28px,8.5vw,38px)}
+.stat span{font-size:11px}
+.withbar{min-height:32px;margin-top:6px}
+.tally{margin:6px 0;padding:5px}
+.tally select{min-height:28px;font-size:14px}
+.tally button{height:46px}
+.tabs{margin-top:4px;gap:2px}
+.tabs button{min-height:40px;font-size:10px;gap:1px;padding:2px 0}
+.tabs button svg{width:20px;height:20px}
+.panel #msg{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);margin:0;min-height:0;max-width:92%;padding:6px 14px;border-radius:999px;background:var(--bg);color:var(--ink);box-shadow:0 3px 12px #0003;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s,transform .3s;pointer-events:none}
+.panel #msg:empty,.panel #msg.gone{opacity:0;transform:translate(-50%,6px)}
+.panel #sync{position:absolute;right:12px;bottom:calc(100% + 48px);margin:0;padding:3px 9px;border-radius:999px;background:#e0412b;color:#fff;font-size:11px;font-weight:700;box-shadow:0 2px 8px #0003}
+.panel #sync:not(.warn){display:none}
+#paintUndo{bottom:calc(var(--ph,340px) + 108px)}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <button class="chip" id="who"><span class="dot" id="whoDot"></span><span id="whoName">…</span><span aria-hidden="true">▾</span></button>
+  <div class="legend" id="legend"></div>
+  <div class="fabs">
+    <button class="fab" id="locate" aria-label="現在地を表示" data-l="現在地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <button class="fab" id="planBtn" aria-label="今日の行き先を予約" aria-pressed="false" data-l="予約"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
+    <button class="fab" id="gapBtn" aria-label="まだ回っていない所を表示" aria-pressed="false" data-l="未訪問"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
+    <button class="fab" id="openSearch" aria-label="住所で探す" data-l="住所検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+  </div>
+</div>
+<div class="banner recbar" id="recBar" hidden>● 記録中 <span id="recDist">0m</span><button id="darkBtn">画面を暗く</button></div>
+<div class="banner planbar" id="planBar" hidden>🚩 予約モード中：行くマスをタップ <button id="planDone">終わる</button></div>
+<div class="banner assignbar" id="assignBar" hidden>担当エリアモード中 <select id="assignG"></select><button id="assignDone">完了</button></div>
+<div class="banner viewbar" id="viewBar" hidden>👤 自分の記録だけ表示中 <button id="viewAll">全員を表示</button></div>
+<button id="paintUndo" hidden>↩ 今塗ったマスを取り消す</button>
+<div id="dark" hidden><small>ルート記録中</small><b id="darkDist">0m</b><small id="darkTime">0分</small><small>ダブルタップで戻る</small></div>
+
+<section class="panel" id="panel">
+  <div class="stats">
+    <div class="stat"><b id="myFly">0</b><span>今日の自分のチラシ</span><small id="myFlyAll">累計 0枚</small></div>
+    <div class="stat"><b id="grpFly">0</b><span id="grpFlyL">今日のグループ</span><small id="grpFlyAll">累計 0枚</small></div>
+    <div class="stat"><b id="cells">0</b><span>今日塗ったマス</span><small id="cellsAll">累計 0マス</small></div>
+  </div>
+  <div class="goal" id="goalBox" hidden><div class="lab"><span id="goalL">今月の目標</span><b id="goalN"></b></div><div class="trk"><i id="goalBar" style="width:0"></i></div></div>
+  <div class="rankline" id="rankLine" hidden></div>
+  <button class="withbar" id="withBtn"><span id="withL">ひとりで配る</span><b>一緒に配る人 ▸</b></button>
+  <div class="tally">
+    <select id="ftSel" aria-label="チラシの種類"></select>
+    <div class="tbtns">
+    <button id="fMinus10" aria-label="10枚減らす">−10</button>
+    <button id="fMinus" aria-label="1枚減らす">−1</button>
+    <button id="fPlus1" class="plus">+1</button>
+    <button id="fPlus10" class="plus">+10</button>
+    <button id="fPlus100" class="plus">+100</button>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="big" id="paint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 0 5-1.5 5-4a3 3 0 0 0-3-3c-2 0-3 1.5-3 3.5V20z"/><path d="m9 13 10-10 2 2-10 10"/></svg><span>ここを塗る</span></button>
+    <button class="big" id="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span>ルート記録<small class="st">押すと開始</small></span></button>
+  </div>
+  <div class="tabs">
+    <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>1つ戻す</button>
+    <button id="openSum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>集計</button>
+    <button id="openRep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>報告</button>
+    <button id="viewBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a4.5 4.5 0 0 1 4.5 4.5"/></svg><span id="viewL">全員表示</span></button>
+    <button id="openMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+  <p id="sync"></p>
+</section>
+
+<dialog class="dlg" id="setupDlg">
+  <div id="step1">
+    <h2>はじめに</h2>
+    <p>チームの合言葉を入れてください。</p>
+    <input type="password" id="passIn" autocomplete="off" placeholder="合言葉">
+    <p class="err" id="passErr"></p>
+    <div class="row"><button class="btn primary" id="passOk">次へ</button></div>
+  </div>
+  <div id="step2" hidden>
+    <h2>あなたは誰？</h2>
+    <div class="list" id="pickList"></div>
+    <h3>はじめての人は登録</h3>
+    <input type="text" id="newName" placeholder="名前" maxlength="20">
+    <div class="add"><select id="newNameG"></select></div>
+    <div class="add" id="newGroupRow"><input type="text" id="newGrpName" placeholder="新しいグループ名" maxlength="20"><input type="color" id="newGrpColor"></div>
+    <p class="err" id="nameErr"></p>
+    <div class="row"><button class="btn primary" id="nameOk">登録してはじめる</button></div>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="sumDlg">
+  <h2>チラシ配布数</h2>
+  <div id="sumTop"></div>
+  <div class="seg" id="sumRange"><button data-r="today" class="on">今日</button><button data-r="week">7日間</button><button data-r="month">今月</button><button data-r="all">ぜんぶ</button></div>
+  <div class="seg" id="sumType"></div>
+  <h3>グループ別</h3>
+  <div class="bars" id="sumGroups"></div>
+  <h3>個人別</h3>
+  <div class="bars" id="sumPeople"></div>
+  <h3>種類別</h3>
+  <div class="bars" id="sumTypes"></div>
+  <h3>担当エリアの進み具合（2週間以内に回ったマス）</h3>
+  <div class="bars" id="sumAreas"></div>
+  <div class="row"><button id="sumClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="revDlg">
+  <h2 id="revTitle">おつかれさま！</h2>
+  <p class="note" id="revSub" style="margin-top:0"></p>
+  <div class="review">
+    <div><b id="revDist">0m</b><span>歩いた距離</span></div>
+    <div><b id="revTime">0分</b><span>記録した時間</span></div>
+    <div><b id="revFly">0</b><span>配ったチラシ</span></div>
+    <div><b id="revCells">0</b><span>回ったマス・新しく <span id="revNew">0</span></span></div>
+  </div>
+  <p class="note" id="revRank"></p>
+  <div class="row"><button class="btn primary" id="revRep">Slack 報告を作る</button></div>
+  <div class="row"><button id="revClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="repDlg">
+  <h2>Slack ポスティング報告</h2>
+  <p class="note" style="margin-top:0">今日の記録から下書きを作りました。空いているところを入れて、コピーしてください。</p>
+  <div class="form2">
+    <label for="rTeam">チーム</label><input type="text" id="rTeam" placeholder="例：:鮫島:">
+    <label for="rDate">日付</label><input type="text" id="rDate">
+    <label for="rTime">時間</label><input type="text" id="rTime" placeholder="例：8-9.5">
+    <label for="rPpl">人員</label><input type="text" id="rPpl">
+    <label for="rNum">部数</label><input type="text" id="rNum">
+    <label for="rPlace">場所</label><input type="text" id="rPlace" placeholder="場所を調べています…">
+    <label for="rMiko">見込み</label><input type="text" id="rMiko" placeholder="例：ある">
+    <label for="rNuri">ヌリヌリ</label><input type="text" id="rNuri" placeholder="例：今日">
+    <label for="rWord">一言</label><input type="text" id="rWord" placeholder="ひとこと">
+  </div>
+  <h3>下書き（ここでも直せます）</h3>
+  <textarea id="rText" rows="10"></textarea>
+  <div class="row"><button class="btn primary" id="rSlack">コピーして Slack を開く</button></div>
+  <div class="row"><button id="rCopy">コピーだけ</button><button id="rClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="cellDlg">
+  <h2>このマス</h2>
+  <p class="note" id="cellInfo" style="margin-top:0"></p>
+  <h3>この色で塗る</h3>
+  <div class="swatches" id="cellSw"></div>
+  <h3>担当グループ</h3>
+  <div class="swatches" id="cellAs"></div>
+  <h3>今日の行き先</h3>
+  <p class="note" id="cellPlan" style="margin:0 0 6px"></p>
+  <div class="row" style="margin-top:0"><button id="planToggle">今日ここに行く（予約）</button></div>
+  <h3>チラシお断りの家</h3>
+  <div class="add"><input type="text" id="ngNote" placeholder="メモ（例：〇〇マンション 101）" maxlength="60"></div>
+  <div class="row"><button class="btn ngbtn" id="ngAdd">タップした場所にお断りピンを立てる</button></div>
+  <div class="row"><button id="cellClear">このマスを消す</button><button id="cellClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="withDlg">
+  <h2>一緒に配る人</h2>
+  <p class="note" style="margin-top:0">選んだ人と、＋1・＋10の枚数を人数で分けて記録します（＋10を2人なら5枚ずつ、＋100を3人なら33枚ずつ。割り切れない分は交代で1枚ずつ）。他のチームの人も選べます。選んだ人は今日だけ有効です。</p>
+  <div class="list" id="withList"></div>
+  <div class="row"><button class="btn primary" id="withOk">決める</button></div>
+  <div class="row"><button id="withNone">ひとりで配る</button><button id="withClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="pinDlg">
+  <h2>チラシお断り</h2>
+  <p id="pinInfo"></p>
+  <p class="note" id="pinMeta" style="margin-top:0"></p>
+  <div class="row"><button id="pinDel">このピンを消す</button><button id="pinClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="searchDlg">
+  <h2>住所で探す</h2>
+  <form id="searchForm" class="add"><input type="search" id="searchIn" placeholder="例：渋谷区神南1丁目" enterkeyhint="search"><button class="btn primary" type="submit">探す</button></form>
+  <div class="results" id="searchRes"></div>
+  <div class="row"><button id="searchClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="teamDlg">
+  <h2>人とグループ</h2>
+  <h3>グループ（色をタップで変更）</h3>
+  <div class="list" id="groupList"></div>
+  <div class="add"><input type="text" id="addGrpName" placeholder="グループ名" maxlength="20"><input type="color" id="addGrpColor"><button class="btn" id="addGrp">追加</button></div>
+  <h3>チラシの種類</h3>
+  <div class="list" id="ftList"></div>
+  <div class="add"><input type="text" id="addFtName" placeholder="例：12月号チラシ" maxlength="20"><button class="btn" id="addFt">追加</button></div>
+  <h3>メンバー</h3>
+  <div class="list" id="memberList"></div>
+  <div class="row"><button id="switchMe">この端末の人を変える</button><button id="teamClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="menu">
+  <h2>設定</h2>
+  <div class="row" style="margin-top:0"><button class="btn primary" id="openHelp">使い方を見る</button></div>
+  <div id="questBox" class="row"><a class="btn quest" href="../index.html">🎮 あしあとクエスト（ゲーム版）で開く</a></div>
+  <h3>担当エリア</h3>
+  <div class="row"><button id="assignStart">担当エリアを塗り分ける</button></div>
+  <h3>今月の目標（チーム全体のチラシ枚数）</h3>
+  <div class="add"><input type="text" inputmode="numeric" id="goalIn" placeholder="例：5000"><button class="btn" id="goalSave">決める</button></div>
+  <h3>マスの大きさ（この端末だけ）</h3>
+  <select id="size">
+    <option value="18">大きめ（一辺 約120m）</option>
+    <option value="19">ふつう（一辺 約60m）</option>
+    <option value="20">細かい（一辺 約30m）</option>
+  </select>
+  <div id="apkBox" hidden>
+    <h3>Androidアプリ版</h3>
+    <p class="note" style="margin-top:0">画面を消してもルート記録が続くアプリ版があります（無料）。</p>
+    <div class="row"><a class="btn primary" style="display:grid;place-items:center;text-decoration:none" href="https://github.com/hira1112655/ashiato/releases/latest/download/ashiato.apk">アプリをダウンロード</a></div>
+  </div>
+  <h3>同期</h3>
+  <div class="row"><button id="syncNow">今すぐ同期</button><button id="logout">合言葉を入れ直す</button></div>
+  <div class="row"><button id="close">閉じる</button></div>
+  <small class="note">記録はチームのGoogleスプレッドシートに集まり、みんなの地図に約20秒ごとに反映されます。電波がないときは端末にためておき、つながったら送ります。マスとルートの色は、塗ってから2週間たつと薄くなります（もう一度塗るとまた濃くなります）。ルート記録は画面をつけている間だけ動きます。</small>
+</dialog>
+
+<dialog class="dlg" id="stopDlg">
+  <h2>ルート記録を止めますか？</h2>
+  <p class="dl-big" id="stopInfo"></p>
+  <p class="note" style="margin-top:0;text-align:center">止めると、ここまでの道が地図に保存されます。</p>
+  <div class="row"><button class="btn primary" id="stopYes">止めて保存する</button></div>
+  <div class="row"><button id="stopNo">記録を続ける</button></div>
+</dialog>
+
+<dialog class="dlg" id="undoDlg">
+  <h2>1つ戻す</h2>
+  <p id="undoInfo"></p>
+  <p class="note" style="margin-top:0">戻せるのは、自分が最後に記録した「塗ったマス」「ルート」「お断りピン」のどれか1つです。チラシの枚数は −1／−10 で直してください。</p>
+  <div class="row"><button class="btn primary" id="undoYes">取り消す</button></div>
+  <div class="row"><button id="undoNo">やめる</button></div>
+</dialog>
+
+<dialog class="dlg help" id="helpDlg">
+  <h2>使い方</h2>
+  <h3>基本の流れ</h3>
+  <ul>
+    <li>チラシを配ったら <b>＋1／＋10／＋100</b> を押す（まちがえたら −1／−10）</li>
+    <li>配った場所は<b>地図のマスをタップ</b>して塗るか、<b>「ルート記録」</b>で歩いた道を線で残す</li>
+    <li>枚数と場所は別々に記録されます。どちらを先に押してもOK</li>
+  </ul>
+  <h3>ルート記録</h3>
+  <p>押すと記録が始まり、ボタンが赤くなります。止めるときはもう一度押して「止めて保存する」。位置情報が許可されていないと始まりません。</p>
+  <h3>一緒に配る人</h3>
+  <p>選んだ人と枚数を人数で分けて記録します。＋10を2人なら5枚ずつ、＋100を3人なら33枚ずつで、割り切れない分（＋1など）は交代で1枚ずつ入ります。選んだ人は今日だけ有効です。</p>
+  <h3>右上のボタン</h3>
+  <ul>
+    <li><b>現在地</b>：今いる場所に地図を動かす</li>
+    <li><b>予約</b>：今日行くマスをタップして予約（仲間とかぶらないように）</li>
+    <li><b>未訪問</b>：2週間以上だれも回っていない所を表示</li>
+    <li><b>住所検索</b>：住所や町名で地図を動かす</li>
+  </ul>
+  <h3>下のボタン</h3>
+  <ul>
+    <li><b>1つ戻す</b>：自分が最後に記録したマス・ルート・ピンを1つ取り消す（確認が出ます）</li>
+    <li><b>集計</b>：期間ごとの枚数とランキング</li>
+    <li><b>報告</b>：Slack 報告の下書きを作る</li>
+    <li><b>全員表示／自分だけ</b>：地図にみんなの記録を出すか、自分の分だけにするかの切り替え</li>
+  </ul>
+  <h3>マスをタップ・長押し</h3>
+  <p>地図のマスを<b>タップ</b>すると、そのマスを自分のグループの色で塗ります。まちがえたら、すぐ出てくる「↩ 今塗ったマスを取り消す」。マスを<b>長押し</b>すると、色を選んで塗る・担当グループ・予約・お断りピン・「このマスを消す」が使えます。</p>
+  <h3>上の数字</h3>
+  <p>大きい数字は<b>今日</b>の分（日本時間の0時で切り替わり）、その下の小さい「累計」がこれまでの合計です。</p>
+  <h3>順位と目標</h3>
+  <p>今月の目標と今週の順位は「集計」のいちばん上に出ます。「今週の順位」は月曜から今日までの枚数で、「4人中 1位」のように何人（何組）の中の順位かを出します。今月の目標を超えたら、次の目標が自動で出ます。</p>
+  <h3>ゲーム版</h3>
+  <p>設定 →「あしあとクエスト（ゲーム版）で開く」で、同じ記録のままゲーム版に切り替えられます。ゲーム版の設定から、ふつう版に戻れます。</p>
+  <h3>人の削除</h3>
+  <p>設定 → 人とグループ（左上の名前）から、使わなくなった名前を削除できます。配った枚数はグループの合計に残ります。</p>
+  <div class="row"><button id="helpClose">閉じる</button></div>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbyNMJI79oMKAY3k-fkFO3gkGqFxPqbPb6xxdErLea09Kg1L-ye7RzVigMFNHsN8YI4/exec';
+const DAY=864e5,FADE=14*DAY,JST=9*36e5;
+// どの端末の時計設定でも、日本時間で「今日」「今月」を数える
+const jstNow=(t=Date.now())=>new Date(t+JST); // UTC系のメソッドで読む
+const day0=(t=Date.now())=>{const d=t+JST;return d-((d%DAY)+DAY)%DAY-JST};
+const PAL=['#ff5a1f','#2b7bff','#9b5de5','#e5317a','#f2b705','#00a6a6','#3a3a3a'];
+const ANDROID=/Android/i.test(navigator.userAgent);
+const CAP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const BG=CAP&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('BackgroundGeolocation'):null;
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#999999';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---- 保存データ ----
+let pass=ls.get('as.pass',''),meId=ls.get('as.me',''),z=ls.get('as.z',19),view=ls.get('as.view','all'),ftCur=ls.get('as.ft','');
+let server=ls.get('as.server',{rows:[],next:0});
+let queue=ls.get('as.queue',[]);
+const saveQ=()=>ls.set('as.queue',queue),saveS=()=>ls.set('as.server',server);
+
+// ---- 集計用の状態 ----
+let groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
+const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
+const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
+  lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
+function rebuild(){
+  const all=[],ids=new Set();
+  for(const r of server.rows){const i=fromRow(r);if(!ids.has(i.id)){ids.add(i.id);all.push(i)}}
+  for(const q of queue)if(!ids.has(q.id))all.push({...q,x:parseX(q.x)});
+  const dead=new Set();for(const i of all)if(i.k==='del')for(const t of i.x.targets||[])dead.add(t);
+  groups=new Map();people=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];
+  for(const i of all){if(dead.has(i.id))continue;
+    if(i.k==='group')groups.set(i.gid,{id:i.gid,name:i.name,color:okColor(i.x.color)});
+    else if(i.k==='person'){if(i.x.hidden)people.delete(i.pid);else people.set(i.pid,{id:i.pid,name:i.name,gid:i.gid})}
+    else if(i.k==='ftype'){if(i.x.hidden)ftypes.delete(i.x.fid);else ftypes.set(String(i.x.fid),{id:String(i.x.fid),name:i.name})}
+    else if(i.k==='assign'&&i.lat!=null){const az=+i.x.z||19,key=az+':'+tileAt(i.lat,i.lng,az).join('/');
+      if(i.gid)assigns.set(key,{key,z:az,lat:i.lat,lng:i.lng,gid:i.gid});else assigns.delete(key)}
+    else if(i.k==='paint'&&i.lat!=null)paints.push(i);
+    else if(i.k==='flyer')flyers.push(i);
+    else if(i.k==='track'&&Array.isArray(i.x.p))tracks.push(i);
+    else if(i.k==='pin'&&i.lat!=null)pins.push(i);
+    else if(i.k==='goal'&&i.x.m)goals.set(String(i.x.m),i.n);
+    else if(i.k==='plan'&&i.lat!=null&&i.x.d){const pz=+i.x.z||19,key=i.x.d+'|'+i.pid+'|'+pz+':'+tileAt(i.lat,i.lng,pz).join('/');
+      if(i.x.on)plans.set(key,{key,d:i.x.d,pid:i.pid,gid:i.gid,z:pz,lat:i.lat,lng:i.lng,t:i.t});else plans.delete(key)}}
+  render();
+}
+const me=()=>people.get(meId);
+const grp=id=>groups.get(id);
+const colorOf=gid=>grp(gid)?.color||'#999999';
+const nameOf=pid=>people.get(pid)?.name||'?';
+const ftName=fid=>fid?(ftypes.get(fid)?.name||'（削除した種類）'):'チラシ';
+
+// ---- 同期 ----
+let syncing=false,lastSync=0,online=true;
+async function call(body){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({key:pass,...body})});
+  const j=await r.json();if(j.error==='key')throw new Error('key');if(j.error)throw new Error(j.error);return j;
+}
+async function sync(){
+  if(syncing||!pass)return;syncing=true;
+  try{
+    while(queue.length){const items=queue.slice(0,100).map(i=>({...i,x:JSON.stringify(i.x||{})}));
+      await call({action:'push',items});queue.splice(0,items.length);saveQ();}
+    const j=await call({action:'pull',since:server.next});
+    if(j.next<server.next){server={rows:[],next:0};const k=await call({action:'pull',since:0});server.rows=k.rows;server.next=k.next}
+    else{server.rows.push(...j.rows);server.next=j.next}
+    saveS();online=true;lastSync=Date.now();rebuild();
+  }catch(e){online=false;if(e.message==='key'){pass='';ls.set('as.pass','');openSetup()}}
+  finally{syncing=false;showSync()}
+}
+function showSync(){
+  const t=lastSync?new Date(lastSync).toTimeString().slice(0,5):'—';
+  $('sync').textContent=queue.length?`未送信 ${queue.length}件（つながったら送ります）`:online?`同期済み ${t}`:`オフライン（最終同期 ${t}）`;
+}
+function emit(o){const p=me();const it={t:Date.now(),id:uid(),pid:meId,gid:p?.gid||'',name:p?.name||'',n:0,lat:null,lng:null,x:{},...o};
+  it.gname=grp(it.gid)?.name||'';
+  queue.push(it);saveQ();rebuild();showSync();sync();return it}
+setInterval(()=>{if(!document.hidden)sync()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(rec)lockScreen()}});
+addEventListener('online',sync);
+
+// ---- 地図 ----
+const panel=$('panel');
+const map=L.map('map',{zoomControl:false,doubleClickZoom:false}).setView(ls.get('as.view1',[35.7214,140.0425]),17);
+const darkUI=matchMedia('(prefers-color-scheme: dark)').matches;
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:darkUI?'tiles-dark':'tiles-soft',
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+const gapLayer=L.layerGroup().addTo(map),planLayer=L.layerGroup().addTo(map);let showGap=false,planMode=false;
+map.createPane('cellPane').style.zIndex=390;if(!darkUI)map.getPane('cellPane').style.mixBlendMode='multiply';
+const areaLayer=L.layerGroup().addTo(map),cellLayer=L.layerGroup().addTo(map),trackLayer=L.layerGroup().addTo(map),pinLayer=L.layerGroup().addTo(map);
+let here=null,selBox=null,live=null;
+const fit=()=>{document.documentElement.style.setProperty('--ph',panel.offsetHeight-16+'px');map.invalidateSize()};
+const ro=new ResizeObserver(fit);ro.observe(panel);
+map.on('moveend',()=>{const c=map.getCenter();ls.set('as.view1',[+c.lat.toFixed(5),+c.lng.toFixed(5)])});
+
+function tileAt(lat,lng,zz){const n=2**zz,r=lat*Math.PI/180;
+  return [Math.floor((lng+180)/360*n),Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)]}
+const tileOf=(lat,lng)=>tileAt(lat,lng,z);
+const boundsAt=(x,y,zz)=>{const n=2**zz,lng=v=>v/n*360-180,lat=v=>180/Math.PI*Math.atan(Math.sinh(Math.PI-2*Math.PI*v/n));
+  return [[lat(y+1),lng(x)],[lat(y),lng(x+1)]]};
+const boundsOf=(x,y)=>boundsAt(x,y,z);
+const keyOf=p=>tileOf(p.lat,p.lng).join('/');
+function cells(list){const m=new Map();
+  for(const p of list){const k=keyOf(p);let c=m.get(k);
+    if(!c){const [x,y]=k.split('/').map(Number);c={k,x,y,n:0,first:p.t,last:p,ids:[]};m.set(k,c)}
+    c.n++;c.ids.push(p.id);if(p.t<c.first)c.first=p.t;if(p.t>=c.last.t)c.last=p}
+  return m}
+const fade=t=>Date.now()-t<FADE?1:0; // 2週間たったら薄くする
+const dist=(a,b)=>{const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;
+  const h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fmtDist=d=>d<1000?Math.round(d)+'m':(d/1000).toFixed(2)+'km';
+
+// 担当マスのうち、2週間以内に誰かが塗った／歩いたマス
+function visitedAreaKeys(){
+  const since=Date.now()-FADE,zs=new Set([...assigns.values()].map(a=>a.z)),keys=new Set();
+  const add=(lat,lng)=>{for(const zz of zs)keys.add(zz+':'+tileAt(lat,lng,zz).join('/'))};
+  for(const p of paints)if(p.t>=since)add(p.lat,p.lng);
+  for(const t of tracks)if(t.t>=since)for(const q of t.x.p)add(q[0],q[1]);
+  return keys;
+}
+
+const shown={};
+function countTo(id,to){
+  const el=$(id),from=shown[id]??to;shown[id]=to;
+  if(to>from){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+  if(reduce||from===to){el.textContent=to.toLocaleString();return}
+  const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/450);el.textContent=Math.round(from+(to-from)*(1-(1-k)**3)).toLocaleString();if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+const sum=list=>list.reduce((a,i)=>a+i.n,0);
+const ngIcon=L.divIcon({className:'',html:'<div class="ngpin">✕</div>',iconSize:[26,26],iconAnchor:[13,13]});
+function render(){
+  const mine=view==='me';
+  areaLayer.clearLayers();cellLayer.clearLayers();trackLayer.clearLayers();pinLayer.clearLayers();
+  const visited=visitedAreaKeys();
+  for(const a of assigns.values()){
+    const [x,y]=a.key.split(':')[1].split('/').map(Number),col=colorOf(a.gid),done=visited.has(a.key);
+    L.rectangle(boundsAt(x,y,a.z),{pane:'cellPane',weight:done?1.5:3,color:col,dashArray:'6 5',opacity:.9,fill:!done,fillColor:col,fillOpacity:.08,interactive:false}).addTo(areaLayer);
+  }
+  for(const c of cells(mine?paints.filter(p=>p.pid===meId):paints).values()){
+    const col=colorOf(c.last.gid);
+    L.rectangle(boundsOf(c.x,c.y),{pane:'cellPane',weight:1,color:col,opacity:.6,fillColor:col,fillOpacity:.12+.33*fade(c.last.t),interactive:false,className:Date.now()-c.last.t<4000?'cellnew':''}).addTo(cellLayer);
+  }
+  for(const t of mine?tracks.filter(t=>t.pid===meId):tracks)
+    L.polyline(t.x.p,{color:colorOf(t.gid),weight:5,opacity:.3+.6*fade(t.t),lineCap:'round',lineJoin:'round',interactive:false}).addTo(trackLayer);
+  for(const p of pins)L.marker([p.lat,p.lng],{icon:ngIcon,keyboard:false}).on('click',e=>{L.DomEvent.stop(e);openPin(p)}).addTo(pinLayer);
+  renderGap();renderGoal();renderPlans();
+  const p=me();
+  if(p){
+    const g=grp(p.gid);
+    const d0=day0(),myF=flyers.filter(f=>f.pid===meId),gF=flyers.filter(f=>f.gid===p.gid),myP=paints.filter(q=>q.pid===meId);
+    countTo('myFly',sum(myF.filter(f=>f.t>=d0)));
+    countTo('grpFly',sum(gF.filter(f=>f.t>=d0)));
+    countTo('cells',cells(myP.filter(q=>q.t>=d0)).size);
+    $('myFlyAll').textContent=`累計 ${sum(myF).toLocaleString()}枚`;
+    $('grpFlyAll').textContent=`累計 ${sum(gF).toLocaleString()}枚`;
+    $('cellsAll').textContent=`累計 ${cells(myP).size.toLocaleString()}マス`;
+    $('grpFlyL').textContent='今日の'+(g?g.name:'グループ');
+    document.documentElement.style.setProperty('--pc',colorOf(p.gid));
+    $('whoDot').style.background=colorOf(p.gid);$('whoName').textContent=p.name;
+  }
+  $('viewL').textContent=mine?'自分だけ':'全員表示';$('viewBar').hidden=!mine;
+  $('legend').innerHTML=[...groups.values()].map(g=>`<span><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</span>`).join('');
+  renderFtSel();renderWith();
+  if($('assignBar').hidden===false)renderAssignSel();
+  if($('sumDlg').open)renderSum();
+  if($('teamDlg').open)renderTeam();
+  if($('setupDlg').open&&!$('step2').hidden)renderPick();
+}
+const say=(t,cls='')=>{const m=$('msg');m.textContent=t;m.className=cls};
+
+// ---- 位置 ----
+function showHere(lat,lng,acc){
+  if(here)here.remove();
+  here=L.layerGroup([L.circle([lat,lng],{radius:acc,weight:0,fillColor:'#2b7bff',fillOpacity:.12,interactive:false}),
+    L.circleMarker([lat,lng],{radius:7,weight:3,color:'#fff',fillColor:'#2b7bff',fillOpacity:1,interactive:false})]).addTo(map);
+}
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const BROWSER=/CriOS/.test(UA)?'Chrome':/FxiOS/.test(UA)?'Firefox':/EdgiOS|EdgA|Edg\//.test(UA)?'Edge':/Line\//.test(UA)?'LINE':/SamsungBrowser/.test(UA)?'Samsung Internet':/Chrome\//.test(UA)?'Chrome':/Firefox\//.test(UA)?'Firefox':'Safari';
+const geoHelp=()=>CAP?'アプリの設定で位置情報を許可してください'
+  :IOS?(BROWSER==='Safari'?'iPhoneの 設定 › プライバシーとセキュリティ › 位置情報サービス › Safariのサイト で「使用中のみ」にし、アドレスバーの「ぁあ」→ Webサイトの設定 → 位置情報 を「許可」にしてください'
+      :`iPhoneの 設定 › プライバシーとセキュリティ › 位置情報サービス で ${BROWSER} を「使用中のみ」にしてください`)
+  :ANDROID?`スマホの位置情報をオンにし、${BROWSER} のアドレスバー左のマーク →「権限」→「位置情報」を許可してください`
+  :`${BROWSER} のアドレスバー左のマーク（鍵など）から、このサイトの位置情報を「許可」にしてください`;
+const geoErr=err=>say(err.code===1
+  ?'位置情報が許可されていません。'+geoHelp()
+  :err.code===3?'位置の取得に時間がかかっています。もう一度どうぞ':'位置を取得できませんでした');
+function locate(onOk,onErr){
+  if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
+  navigator.geolocation.getCurrentPosition(onOk,e=>{geoErr(e);onErr&&onErr()},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+const paintBtn=$('paint');
+paintBtn.onclick=()=>{
+  if(!me())return openSetup();
+  const lab=paintBtn.querySelector('span');paintBtn.disabled=true;lab.textContent='取得中…';say('');
+  const done=()=>{paintBtn.disabled=false;lab.textContent='ここを塗る'};
+  locate(pos=>{
+    const {latitude:lat,longitude:lng,accuracy}=pos.coords,pt={lat:+lat.toFixed(6),lng:+lng.toFixed(6)};
+    const again=paints.some(q=>q.pid===meId&&keyOf(q)===keyOf(pt));
+    const it=emit({k:'paint',...pt});showHere(lat,lng,accuracy);map.setView([lat,lng],Math.max(map.getZoom(),17));
+    const note=accuracy>60?`（精度 ±${Math.round(accuracy)}m）`:'';
+    again?say(`塗り直しました${note}`):say(`新しいマス！ これで${cells(paints.filter(q=>q.pid===meId)).size}マス${note}`,'new');
+    {const [px,py]=tileOf(pt.lat,pt.lng),o=othersPlan(px,py);if(o.length)say(`このマスは今日 ${o.map(nameOf).join('、')} さんが予約しています`)}
+    paintUndo(it);if(!again&&navigator.vibrate)navigator.vibrate(30);done();
+  },done);
+};
+$('locate').onclick=()=>locate(pos=>{const c=pos.coords;showHere(c.latitude,c.longitude,c.accuracy);map.setView([c.latitude,c.longitude],18)});
+
+// ---- チラシ（種類つき） ----
+function renderFtSel(){
+  const s=$('ftSel'),list=[...ftypes.values()];
+  if(ftCur&&!ftypes.has(ftCur))ftCur='';
+  const opts=(list.length?list.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join(''):'<option value="">チラシ</option>')+'<option value="__add">＋ 種類を追加</option>';
+  if(s.innerHTML!==opts)s.innerHTML=opts;
+  if(!ftCur&&list.length)ftCur=list[0].id;
+  s.value=ftCur;
+}
+$('ftSel').onchange=e=>{if(e.target.value==='__add'){e.target.value=ftCur;renderTeam();$('teamDlg').showModal();$('addFtName').focus();return}
+  ftCur=e.target.value;ls.set('as.ft',ftCur)};
+// ---- 一緒に配る（枚数を人数で分ける） ----
+const withIds=()=>{const w=ls.get('as.with',null);if(!w||w.d!==todayKey())return [];return (w.ids||[]).filter(id=>id!==meId&&people.has(id))};
+function renderWith(){const ids=withIds(),b=$('withBtn');b.classList.toggle('on',ids.length>0);
+  $('withL').textContent=ids.length?`${[meId,...ids].map(nameOf).join('・')}（${ids.length+1}人で分ける）`:'ひとりで配る'}
+function openWith(){if(!me())return openSetup();const sel=new Set(withIds());
+  $('withList').innerHTML=[...people.values()].filter(p=>p.id!==meId).sort((a,b)=>(a.gid===me().gid?0:1)-(b.gid===me().gid?0:1)||a.name.localeCompare(b.name,'ja'))
+    .map(p=>`<label class="witem"><input type="checkbox" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><i class="dot" style="background:${esc(colorOf(p.gid))}"></i><b>${esc(p.name)}</b><small>${esc(grp(p.gid)?.name||'')}</small></label>`).join('')||'<p class="note">ほかのメンバーがまだいません</p>';
+  $('withDlg').showModal()}
+$('withBtn').onclick=openWith;
+$('withOk').onclick=()=>{const ids=[...$('withList').querySelectorAll('input:checked')].map(i=>i.value);ls.set('as.with',{d:todayKey(),ids});$('withDlg').close();renderWith();
+  say(ids.length?`${ids.length+1}人で分けて記録します`:'ひとりで配ります')};
+$('withNone').onclick=()=>{ls.set('as.with',{d:todayKey(),ids:[]});$('withDlg').close();renderWith();say('ひとりで配ります')};
+$('withClose').onclick=()=>$('withDlg').close();
+const fly=n=>{if(!me())return openSetup();const nm=ftName(ftCur),ids=withIds();
+  if(n>0&&ids.length){const mem=[meId,...ids],k=mem.length,share=new Map(mem.map(id=>[id,Math.floor(n/k)]));
+    let rr=ls.get('as.withRR',0);for(let i=0;i<n%k;i++){const id=mem[rr%k];share.set(id,share.get(id)+1);rr++}ls.set('as.withRR',rr%k);
+    const tag='w'+todayKey()+meId;
+    for(const [id,c] of share){if(!c)continue;const p=people.get(id);
+      emit({k:'flyer',n:c,pid:id,gid:p?.gid||'',name:p?.name||'',x:{ft:ftCur,w:tag,by:meId},ftname:nm})}
+    say(`${nm} +${n}（${mem.filter(id=>share.get(id)).map(id=>nameOf(id)+' '+share.get(id)).join('・')}）`);
+  }else{emit({k:'flyer',n,x:{ft:ftCur},ftname:nm});say(n>0?`${nm} +${n}`:`${nm} −${-n}`)}
+  if(n>0&&navigator.vibrate)navigator.vibrate(n>=10?[18,40,18]:15)};
+function floatUp(btn,text){if(reduce)return;const r=btn.getBoundingClientRect(),el=document.createElement('div');
+  el.className='floatup';el.textContent=text;el.style.left=r.left+r.width/2+'px';el.style.top=r.top-8+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),850)}
+$('fPlus1').onclick=e=>{fly(1);floatUp(e.currentTarget,'+1')};$('fPlus10').onclick=e=>{fly(10);floatUp(e.currentTarget,'+10')};$('fPlus100').onclick=e=>{fly(100);floatUp(e.currentTarget,'+100')};
+document.addEventListener('dblclick',e=>{if(!e.target.closest('#map'))e.preventDefault()},{passive:false});
+$('fMinus').onclick=()=>{if(sum(flyers.filter(f=>f.pid===meId&&(f.x.ft||'')===ftCur))<=0){say('この種類の配布数がまだありません');return}fly(-1)};
+$('fMinus10').onclick=()=>{if(sum(flyers.filter(f=>f.pid===meId&&(f.x.ft||'')===ftCur))<10){say('この種類の配布数が10枚に足りません');return}fly(-10)};
+
+// ---- ルート記録 ----
+let rec=null,wake=null;
+async function lockScreen(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+function flush(keepLast){
+  if(!rec||rec.pts.length<2){if(rec&&!keepLast)rec.pts=[];return}
+  emit({k:'track',x:{p:rec.pts,s:rec.chunkStart||rec.lastFlush}});
+  rec.pts=keepLast?[rec.pts[rec.pts.length-1]]:[];rec.lastFlush=Date.now();rec.chunkStart=Date.now();
+}
+function updRec(){if(!rec)return;const d=fmtDist(rec.dist),m=Math.floor((Date.now()-rec.start)/60000);
+  $('recDist').textContent=d;$('darkDist').textContent=d;$('darkTime').textContent=m<60?m+'分':Math.floor(m/60)+'時間'+(m%60)+'分'}
+function startRec(){
+  if(!me())return openSetup();
+  if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
+  rec={pts:[],dist:0,lastFlush:Date.now(),start:Date.now(),chunkStart:Date.now()};
+  live=L.polyline([],{color:colorOf(me().gid),weight:6,opacity:.9,dashArray:'1 9',lineCap:'round'}).addTo(map);
+  const onPos=c=>{
+    if(!rec)return;showHere(c.latitude,c.longitude,c.accuracy);
+    if(c.accuracy>40)return;
+    const p=[+c.latitude.toFixed(5),+c.longitude.toFixed(5)],prev=rec.pts[rec.pts.length-1];
+    if(prev){const d=dist(prev,p);if(d<8)return;if(d<300)rec.dist+=d}else map.setView(p,Math.max(map.getZoom(),17));
+    rec.pts.push(p);live.addLatLng(p);updRec();
+    if(rec.pts.length>=80||Date.now()-rec.lastFlush>60000)flush(true);
+  };
+  if(BG){ // Androidアプリ版：画面を消しても記録が続く
+    const r=rec;
+    BG.addWatcher({backgroundTitle:'あしあとマップ',backgroundMessage:'ルートを記録しています',requestPermissions:true,stale:false,distanceFilter:5},(loc,err)=>{
+      if(err){if(err.code==='NOT_AUTHORIZED'){stopRec(true);say('位置情報が許可されていないので、記録を始められませんでした。アプリの設定で位置情報を許可してください');try{BG.openSettings()}catch(_){}return}stopRec();return}
+      if(loc)onPos({latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy||0});
+    }).then(id=>{if(rec===r)r.bgId=id;else BG.removeWatcher({id})}).catch(()=>{stopRec(true);say('位置情報を取得できなかったので、記録を始められませんでした')});
+  }else{
+    rec.watch=navigator.geolocation.watchPosition(pos=>onPos(pos.coords),e=>{if(e.code===1){stopRec(true);geoErr(e)}else if(!rec?.pts.length)geoErr(e)},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  }
+  rec.timer=setInterval(updRec,30000);
+  $('rec').classList.add('on');$('rec').querySelector('span').innerHTML='● 記録中<small class="st">押すと止める</small>';$('recBar').hidden=false;updRec();
+  if(BG)say('記録中です。画面を消しても記録は続きます');else{lockScreen();say('歩いた道が線で残ります。画面はつけたままにしてね')}
+}
+function stopRec(quiet){
+  if(!rec)return;if($('stopDlg').open)$('stopDlg').close();
+  if(BG){if(rec.bgId!=null)BG.removeWatcher({id:rec.bgId}).catch(()=>{})}else navigator.geolocation.clearWatch(rec.watch);
+  clearInterval(rec.timer);flush(false);
+  const d=rec.dist,sess={start:rec.start,end:Date.now(),pts:live?live.getLatLngs().map(l=>[l.lat,l.lng]):[]};rec=null;if(live){live.remove();live=null}
+  try{wake?.release()}catch(e){}wake=null;$('dark').hidden=true;
+  $('rec').classList.remove('on');$('rec').querySelector('span').innerHTML='ルート記録<small class="st">押すと開始</small>';$('recBar').hidden=true;
+  if(quiet)return;
+  const mm=Math.round((sess.end-sess.start)/60000);
+  if(sess.pts.length<2){say('位置がまだ取れていなかったので、ルートは保存されませんでした');return}
+  say(`記録しました（${fmtDist(d)}・${mm}分）。報告は下の「報告」から`);
+}
+$('rec').onclick=()=>{
+  if(!rec){startRec();return}
+  updRec();$('stopInfo').textContent=`${$('recDist').textContent}・${$('darkTime').textContent}`;$('stopDlg').showModal()};
+$('stopYes').onclick=()=>stopRec();
+$('stopNo').onclick=()=>$('stopDlg').close();
+// 画面の外側をタップするとダイアログを閉じる
+document.querySelectorAll('dialog.dlg').forEach(dl=>dl.addEventListener('click',e=>{
+  if(e.target!==dl||dl.id==='setupDlg')return;const r=dl.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dl.close()}));
+addEventListener('pagehide',()=>{if(rec)flush(true)});
+// 電池節約：真っ黒な画面（記録は続く）
+$('darkBtn').onclick=()=>{$('dark').hidden=false;updRec()};
+$('dark').addEventListener('dblclick',()=>{$('dark').hidden=true});
+let lastTap=0;$('dark').addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<350){$('dark').hidden=true;e.preventDefault()}lastTap=n});
+
+// ---- 取り消し・表示 ----
+let undoT=null;
+const undoLast=()=>{const all=[...paints,...tracks,...pins].filter(i=>i.pid===meId).sort((a,b)=>a.t-b.t);return all[all.length-1]};
+const kindName=i=>i.k==='track'?'ルート':i.k==='pin'?'お断りピン':'塗ったマス';
+$('undo').onclick=()=>{
+  const last=undoLast();
+  if(!last){say('戻せる記録がありません（マス・ルート・ピンだけ戻せます）');return}
+  undoT=last.id;const tm=new Date(last.t),hm=`${tm.getHours()}:${String(tm.getMinutes()).padStart(2,'0')}`;
+  $('undoInfo').innerHTML=`最後に記録した<b>${kindName(last)}</b>（${ago(last.t)} ${hm}${last.k==='track'?'・'+fmtDist(pathLen(last.x.p)):''}）を取り消しますか？`;
+  $('undoDlg').showModal();
+  if(last.lat!=null)map.panTo([last.lat,last.lng]);else if(last.x.p?.length)map.fitBounds(L.latLngBounds(last.x.p),{maxZoom:18});
+};
+const pathLen=p=>{let d=0;for(let i=1;i<p.length;i++){const s=dist(p[i-1],p[i]);if(s<300)d+=s}return d};
+$('undoYes').onclick=()=>{const last=undoLast();$('undoDlg').close();if(!last||last.id!==undoT)return;
+  emit({k:'del',x:{targets:[last.id]}});say(`最後の${kindName(last)}を取り消しました`)};
+$('undoNo').onclick=()=>$('undoDlg').close();
+$('viewBtn').onclick=()=>{view=view==='me'?'all':'me';ls.set('as.view',view);render();say(view==='me'?'自分の記録だけを表示しています':'全員の記録を表示しています')};
+$('viewAll').onclick=()=>{view='all';ls.set('as.view',view);render()};
+
+// ---- 担当エリア（まとめて塗り分け） ----
+let assignMode=false;
+function renderAssignSel(){
+  const s=$('assignG'),keep=s.value;
+  s.innerHTML=[...groups.values()].map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')+'<option value="">担当なし</option>';
+  s.value=[...s.options].some(o=>o.value===keep)?keep:(me()?.gid||'');
+}
+$('assignStart').onclick=()=>{menu.close();assignMode=true;$('assignBar').hidden=false;renderAssignSel();
+  say('マスをタップすると担当グループを付け外しできます')};
+$('assignDone').onclick=()=>{assignMode=false;$('assignBar').hidden=true;say('担当エリアの編集を終えました')};
+function setAssign(x,y,gid){const b=boundsOf(x,y);
+  emit({k:'assign',lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6),gid,x:{z}})}
+
+// ---- マスをタップ ----
+let sel=null;
+const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'今日':d+'日前'};
+// 長押しでマスの詳しい画面
+let cellDetail=false;
+map.on('contextmenu',e=>{cellDetail=true;map.fire('click',{latlng:e.latlng});cellDetail=false});
+// メッセージは数秒で消える
+{const m=$('msg');new MutationObserver(()=>{m.classList.remove('gone');clearTimeout(m._t);if(m.textContent)m._t=setTimeout(()=>m.classList.add('gone'),2600)}).observe(m,{childList:true,characterData:true,subtree:true})}
+// 同期の表示は、未送信やエラーのときだけ
+{const s=$('sync'),f=()=>s.classList.toggle('warn',/未送信|エラー|失敗|オフライン|ちがい/.test(s.textContent));new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f()}
+map.on('click',e=>{
+  if(!me())return;
+  const [x,y]=tileOf(e.latlng.lat,e.latlng.lng),b=boundsOf(x,y),akey=z+':'+x+'/'+y;
+  if(planMode){togglePlan(x,y);return}
+  if(assignMode){const g=$('assignG').value,cur=assigns.get(akey);
+    setAssign(x,y,cur&&cur.gid===g?'':g);return}
+  if(!cellDetail){paintUndo(emit({k:'paint',lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6)}));say('塗りました（長押しでくわしく・消す）');if(navigator.vibrate)navigator.vibrate(12);return}
+  sel={k:x+'/'+y,x,y,akey,lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6),tap:e.latlng};
+  if(selBox)selBox.remove();
+  selBox=L.rectangle(b,{weight:3,color:'#111',dashArray:'5 4',fill:false,interactive:false}).addTo(map);
+  const c=cells(paints.filter(p=>keyOf(p)===sel.k)).get(sel.k);sel.ids=c?c.ids:[];
+  const a=assigns.get(akey);
+  $('cellInfo').textContent=(c?`最後に塗った人：${nameOf(c.last.pid)}（${grp(c.last.gid)?.name||'?'}）・${ago(c.last.t)}・全部で${c.n}回`:'まだ誰も塗っていないマスです')
+    +(a?`　担当：${grp(a.gid)?.name||'?'}`:'');
+  $('cellSw').innerHTML=[...groups.values()].map(g=>`<button data-g="${esc(g.id)}"><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('');
+  $('cellAs').innerHTML=[...groups.values()].map(g=>`<button data-a="${esc(g.id)}" class="${a&&a.gid===g.id?'on':''}"><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('')
+    +`<button data-a="" class="${a?'':'on'}">担当なし</button>`;
+  updCellPlan();
+  $('ngNote').value='';clearArm(false);$('cellClear').hidden=!c;$('cellDlg').showModal();
+});
+$('cellSw').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;
+  emit({k:'paint',lat:sel.lat,lng:sel.lng,gid:b.dataset.g});$('cellDlg').close();say(`${grp(b.dataset.g)?.name}の色で塗りました`)};
+$('cellAs').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;
+  setAssign(sel.x,sel.y,b.dataset.a);$('cellDlg').close();say(b.dataset.a?`${grp(b.dataset.a)?.name}の担当にしました`:'担当を外しました')};
+$('ngAdd').onclick=()=>{if(!sel)return;
+  emit({k:'pin',lat:+sel.tap.lat.toFixed(6),lng:+sel.tap.lng.toFixed(6),x:{note:$('ngNote').value.trim()}});
+  $('cellDlg').close();say('お断りピンを立てました。全員の地図に出ます')};
+let clearArmed=false;
+function clearArm(on){clearArmed=on;$('cellClear').classList.toggle('warn',on);$('cellClear').textContent=on?'本当に消す？もう一度':'このマスを消す'}
+$('cellClear').onclick=()=>{if(!clearArmed){clearArm(true);return}
+  emit({k:'del',x:{targets:sel.ids}});$('cellDlg').close();say('このマスを消しました')};
+$('cellClose').onclick=()=>$('cellDlg').close();
+$('cellDlg').addEventListener('close',()=>{if(selBox){selBox.remove();selBox=null}});
+
+// ---- 今塗ったマスをすぐ取り消す ----
+let puT=null,puId=null;
+function paintUndo(it){if(!it)return;puId=it.id;const b=$('paintUndo');b.hidden=false;b.classList.remove('in');void b.offsetWidth;b.classList.add('in');
+  clearTimeout(puT);puT=setTimeout(()=>{b.hidden=true;puId=null},7000)}
+$('paintUndo').onclick=()=>{clearTimeout(puT);$('paintUndo').hidden=true;if(!puId)return;
+  if(!paints.some(p=>p.id===puId)){puId=null;return}
+  emit({k:'del',x:{targets:[puId]}});puId=null;say('今塗ったマスを取り消しました')};
+
+// ---- お断りピン ----
+let pinSel=null,pinArmed=false;
+function openPin(p){pinSel=p;pinArmed=false;$('pinDel').classList.remove('warn');$('pinDel').textContent='このピンを消す';
+  $('pinInfo').textContent=p.x.note||'（メモなし）';
+  $('pinMeta').textContent=`登録：${nameOf(p.pid)}・${new Date(p.t).toLocaleDateString('ja-JP')}`;
+  $('pinDlg').showModal()}
+$('pinDel').onclick=()=>{if(!pinArmed){pinArmed=true;$('pinDel').classList.add('warn');$('pinDel').textContent='本当に消す？もう一度';return}
+  emit({k:'del',x:{targets:[pinSel.id]}});$('pinDlg').close();say('お断りピンを消しました')};
+$('pinClose').onclick=()=>$('pinDlg').close();
+
+// ---- 住所で探す（国土地理院 → だめならOpenStreetMap） ----
+$('openSearch').onclick=()=>{$('searchRes').innerHTML='';$('searchDlg').showModal();$('searchIn').focus()};
+$('searchClose').onclick=()=>$('searchDlg').close();
+$('searchForm').onsubmit=async e=>{
+  e.preventDefault();const q=$('searchIn').value.trim();if(!q)return;
+  const box=$('searchRes');box.innerHTML='<p class="note">探しています…</p>';
+  let res=[];
+  try{const r=await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q));
+    const j=await r.json();res=(Array.isArray(j)?j:[]).slice(0,8).map(f=>({name:f.properties?.title||q,lat:+f.geometry.coordinates[1],lng:+f.geometry.coordinates[0]}))}catch(_){}
+  if(!res.length){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=8&countrycodes=jp&accept-language=ja&q='+encodeURIComponent(q));
+    const j=await r.json();res=(Array.isArray(j)?j:[]).map(f=>({name:f.display_name,lat:+f.lat,lng:+f.lon}))}catch(_){}}
+  res=res.filter(r=>isFinite(r.lat)&&isFinite(r.lng));
+  if(!res.length){box.innerHTML='<p class="note">見つかりませんでした。町名や番地を変えて試してください</p>';return}
+  box.innerHTML=res.map((r,i)=>`<button class="item" data-i="${i}"><span class="nm">${esc(r.name)}</span></button>`).join('');
+  box.onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const r=res[+b.dataset.i];
+    map.setView([r.lat,r.lng],18);$('searchDlg').close();say(`${r.name} へ移動しました`)};
+};
+
+// ---- 集計 ----
+let range='today',typeF='all';
+// ---- 人数が多くても見やすい順位表 ----
+let avatarHTML=id=>'';const rkOpen=new Set();
+function rankHTML(rows,unit,key){rows.sort((a,b)=>b.n-a.n);const act=rows.filter(r=>r.n>0),zero=rows.filter(r=>r.n<=0);
+  const max=Math.max(1,...act.map(r=>r.n)),val=r=>r.v??(r.n.toLocaleString()+unit),av=r=>avatarHTML(r.id)||`<i class="rk-dot" style="background:${esc(r.color)}"></i>`;
+  let h='';const top=act.length>=3?3:0;
+  if(top)h+='<div class="podium">'+[1,0,2].map(i=>{const r=act[i];return `<div class="pd pd${i+1}${r.me?' me':''}"><div class="pd-av">${av(r)}</div><b>${esc(r.name)}</b><span>${val(r)}</span><div class="pd-step" style="--c:${esc(r.color)}">${i+1}</div></div>`}).join('')+'</div>';
+  const list=act.slice(top),lim=7,open=rkOpen.has(key),meIdx=list.findIndex(r=>r.me);
+  const row=(r,n)=>`<div class="rk${r.me?' me':''}"><span class="rk-n">${n}</span>${av(r)}<span class="rk-name">${esc(r.name)}${r.me?'<em>自分</em>':''}<small>${esc(r.sub||'')}</small></span><b>${val(r)}</b><i class="rk-bar" style="width:${r.n/max*100}%;background:${esc(r.color)}"></i></div>`;
+  h+='<div class="rks">'+(open?list:list.slice(0,lim)).map((r,i)=>row(r,top+i+1)).join('');
+  if(!open&&meIdx>=lim)h+='<div class="rk-gap">⋮</div>'+row(list[meIdx],top+meIdx+1);
+  h+='</div>';
+  if(list.length>lim)h+=`<button class="rk-more" data-k="${key}">${open?'たたむ':`ほか ${list.length-lim}人も見る`}</button>`;
+  if(zero.length)h+=`<p class="rk-zero">まだ0${unit}：${zero.map(r=>esc(r.name)).join('、')}</p>`;
+  return h||'<p class="note" style="margin:0">まだありません</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.rk-more');if(!b)return;const k=b.dataset.k;rkOpen.has(k)?rkOpen.delete(k):rkOpen.add(k);
+  if(k==='people')renderSum();else document.dispatchEvent(new CustomEvent('rkmore',{detail:k}))});
+function renderSum(){
+  const start=range==='today'?day0():range==='week'?day0()-6*DAY:range==='month'?monthStart():0;
+  const types=[...ftypes.values()];
+  $('sumType').innerHTML=types.length>1?`<button data-t="all" class="${typeF==='all'?'on':''}">全種類</button>`+types.map(f=>`<button data-t="${esc(f.id)}" class="${typeF===f.id?'on':''}">${esc(f.name)}</button>`).join(''):'';
+  const fAll=flyers.filter(i=>i.t>=start),f=typeF==='all'?fAll:fAll.filter(i=>(i.x.ft||'')===typeF);
+  const gRows=[...groups.values()].map(g=>({name:g.name,color:g.color,n:sum(f.filter(i=>i.gid===g.id)),sub:[...people.values()].filter(p=>p.gid===g.id).length+'人'}));
+  const pRows=[],byName=new Map();
+  for(const p of people.values()){const n=sum(f.filter(i=>i.pid===p.id)),k=p.name.trim(),r=byName.get(k);
+    if(r){r.n+=n;r.me=r.me||p.id===meId;if(p.id===meId){r.id=p.id;r.color=colorOf(p.gid)}const gn=grp(p.gid)?.name;if(gn&&!r.gs.includes(gn))r.gs.push(gn);continue}
+    const o={id:p.id,me:p.id===meId,name:p.name,color:colorOf(p.gid),n,gs:[grp(p.gid)?.name||'']};byName.set(k,o);pRows.push(o)}
+  for(const r of pRows)r.sub=r.gs.filter(Boolean).join('・');
+  const tIds=new Set(fAll.map(i=>i.x.ft||''));types.forEach(t=>tIds.add(t.id));
+  const tRows=[...tIds].map(id=>({name:ftName(id),color:'#7a6a60',n:sum(fAll.filter(i=>(i.x.ft||'')===id)),sub:''}));
+  const vis=visitedAreaKeys(),aRows=[...groups.values()].map(g=>{const mine=[...assigns.values()].filter(a=>a.gid===g.id);
+    return {name:g.name,color:g.color,n:mine.filter(a=>vis.has(a.key)).length,total:mine.length}}).filter(r=>r.total);
+  const bars=(rows,unit,medal)=>{rows.sort((a,b)=>b.n-a.n);const max=Math.max(1,...rows.map(r=>r.n));
+    return rows.map((r,i)=>`<div class="bar"><div class="lab"><span>${medal?`<span class="medal">${r.n>0&&i<3?['🥇','🥈','🥉'][i]:i+1}</span>`:''}<i class="dot" style="background:${esc(r.color)}"></i> ${esc(r.name)} <small>${esc(r.sub)}</small></span><b>${r.n.toLocaleString()}${unit}</b></div>
+      <div class="trk"><i style="width:${Math.max(0,r.n)/max*100}%;background:${esc(r.color)}"></i></div></div>`).join('')||'<p class="note" style="margin:0">まだありません</p>'};
+  $('sumGroups').innerHTML=bars(gRows,'枚',1);
+  $('sumPeople').innerHTML=rankHTML(pRows,'枚','people');
+  $('sumTypes').innerHTML=bars(tRows,'枚');
+  $('sumAreas').innerHTML=aRows.map(r=>`<div class="bar"><div class="lab"><span><i class="dot" style="background:${esc(r.color)}"></i> ${esc(r.name)}</span><b>${r.n} / ${r.total}マス</b></div>
+    <div class="trk"><i style="width:${r.n/r.total*100}%;background:${esc(r.color)}"></i></div></div>`).join('')||'<p class="note" style="margin:0">担当エリアはまだありません（設定 → 担当エリアを塗り分ける）</p>';
+  for(const b of $('sumRange').querySelectorAll('button'))b.classList.toggle('on',b.dataset.r===range);
+}
+$('sumTop').append($('goalBox'),$('rankLine'));
+$('openSum').onclick=()=>{renderSum();$('sumDlg').showModal();sync()};
+$('sumRange').onclick=e=>{const b=e.target.closest('button');if(b){range=b.dataset.r;renderSum()}};
+$('sumType').onclick=e=>{const b=e.target.closest('button');if(b){typeF=b.dataset.t;renderSum()}};
+$('sumClose').onclick=()=>$('sumDlg').close();
+
+// ---- 目標と順位 ----
+const monthKey=(t=Date.now())=>{const d=jstNow(t);return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`};
+const monthStart=()=>{const d=jstNow();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-JST};
+const weekStart=()=>day0()-((jstNow().getUTCDay()+6)%7)*DAY; // 月曜はじまり
+function rankOf(list,keyFn,id){const m=new Map();for(const f of list){const k=keyFn(f);m.set(k,(m.get(k)||0)+f.n)}
+  const mine=m.get(id)||0;if(mine<=0)return 0;return [...m.values()].filter(v=>v>mine).length+1}
+function renderGoal(){
+  const goal=goals.get(monthKey())||0,m0=monthStart(),total=sum(flyers.filter(f=>f.t>=m0));
+  $('goalBox').hidden=!goal;
+  if(goal){const mo=jstNow().getUTCMonth()+1,done=total>=goal;$('goalBox').classList.toggle('done',done);
+    if(!done){$('goalL').textContent=`${mo}月の目標（チーム全体）`;
+      $('goalN').textContent=`${total.toLocaleString()} / ${goal.toLocaleString()}枚（${Math.floor(total/goal*100)}%）`;
+      $('goalBar').style.width=total/goal*100+'%'}
+    else{const lap=Math.floor(total/goal),next=(lap+1)*goal;
+      $('goalL').innerHTML=`🎉 ${mo}月の目標 ${goal.toLocaleString()}枚 達成！${lap>1?`（${lap}倍）`:''}<span class="nx">次の目標：${next.toLocaleString()}枚 まで あと${(next-total).toLocaleString()}枚</span>`;
+      $('goalN').textContent=`${total.toLocaleString()}枚`;
+      $('goalBar').style.width=(total-lap*goal)/goal*100+'%'}}
+  const p=me();if(!p){$('rankLine').hidden=true;return}
+  const w=flyers.filter(f=>f.t>=weekStart());
+  const gr=rankOf(w,f=>f.gid,p.gid),pr=rankOf(w,f=>f.pid,meId),gn=new Set(w.map(f=>f.gid)).size,pn=new Set(w.map(f=>f.pid)).size;
+  $('rankLine').hidden=!(gr||pr);
+  $('rankLine').innerHTML=`<span>今週（月曜〜）の順位</span>`+(gr?`<span>${esc(grp(p.gid)?.name||'グループ')}：${gn}組中 <b>${gr}位</b></span>`:'')+(pr?`<span>自分：${pn}人中 <b>${pr}位</b></span>`:'');
+}
+$('goalSave').onclick=()=>{const n=parseInt(String($('goalIn').value).replace(/[^0-9０-９]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),10);
+  if(!me())return openSetup();if(!(n>0)){$('goalIn').focus();return}
+  emit({k:'goal',n,x:{m:monthKey()}});$('goalIn').value='';menu.close();say(`今月の目標を ${n.toLocaleString()}枚 にしました`)};
+
+// ---- 今日のふりかえり（記録を止めたとき） ----
+function showReview(sess,d){
+  if(!sess||sess.end-sess.start<60e3)return;
+  const mins=Math.round((sess.end-sess.start)/60000);
+  const fl=sum(flyers.filter(f=>f.pid===meId&&f.t>=sess.start&&f.t<=sess.end+60e3));
+  const keys=new Set(),before=new Set();
+  for(const q of sess.pts)keys.add(tileOf(q[0],q[1]).join('/'));
+  for(const p of paints)if(p.pid===meId&&p.t>=sess.start&&p.t<=sess.end+60e3)keys.add(keyOf(p));
+  for(const p of paints)if(p.t<sess.start)before.add(keyOf(p));
+  for(const t of tracks)if(actStart(t)<sess.start)for(const q of t.x.p)before.add(tileOf(q[0],q[1]).join('/'));
+  const fresh=[...keys].filter(k=>!before.has(k)).length;
+  $('revDist').textContent=fmtDist(d);$('revTime').textContent=mins<60?mins+'分':Math.floor(mins/60)+'時間'+(mins%60)+'分';
+  $('revFly').textContent=fl.toLocaleString()+'枚';$('revCells').textContent=keys.size;$('revNew').textContent=fresh;
+  const t=v=>new Date(v).toTimeString().slice(0,5);
+  $('revSub').textContent=`${t(sess.start)}〜${t(sess.end)} の記録`;
+  const pr=rankOf(flyers.filter(f=>f.t>=weekStart()),f=>f.pid,meId);
+  $('revRank').textContent=pr?`今週の配布数は ${pr}位 です。`:'';
+  $('revTitle').textContent=fresh>=5?'新しいエリアを開拓！おつかれさま':'おつかれさま！';
+  $('revDlg').showModal();
+}
+$('revRep').onclick=()=>{$('revDlg').close();openRep()};
+$('revClose').onclick=()=>$('revDlg').close();
+
+// ---- 今日の行き先予約 ----
+const todayKey=()=>{const d=jstNow();return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`};
+const cellCenter=(x,y)=>{const b=boundsOf(x,y);return {lat:+((b[0][0]+b[1][0])/2).toFixed(6),lng:+((b[0][1]+b[1][1])/2).toFixed(6)}};
+function plansAt(x,y){const d=todayKey(),out=[];
+  for(const p of plans.values())if(p.d===d){const [px,py]=tileAt(p.lat,p.lng,z);if(px===x&&py===y)out.push(p)}return out}
+const othersPlan=(x,y)=>[...new Set(plansAt(x,y).filter(p=>p.pid!==meId).map(p=>p.pid))];
+const myPlanAt=(x,y)=>plansAt(x,y).find(p=>p.pid===meId);
+function togglePlan(x,y){
+  if(!me())return openSetup();
+  const c=cellCenter(x,y),mine=myPlanAt(x,y),o=othersPlan(x,y);
+  emit({k:'plan',...c,x:{d:todayKey(),z,on:!mine}});
+  if(mine)say('予約を取り消しました');
+  else say(o.length?`予約しました（${o.map(nameOf).join('、')} さんも予約しています。分担を相談してね）`:'今日の行き先に予約しました');
+}
+function renderPlans(){
+  planLayer.clearLayers();
+  const d=todayKey(),byPerson=new Map();
+  for(const p of plans.values()){if(p.d!==d)continue;
+    const [x,y]=tileAt(p.lat,p.lng,p.z),col=colorOf(p.gid);
+    L.rectangle(boundsAt(x,y,p.z),{weight:2.5,color:col,dashArray:'2 6',lineCap:'round',fillColor:col,fillOpacity:.1,interactive:false}).addTo(planLayer);
+    if(!byPerson.has(p.pid))byPerson.set(p.pid,[]);byPerson.get(p.pid).push(p)}
+  for(const [pid,list] of byPerson){
+    const lat=list.reduce((a,p)=>a+p.lat,0)/list.length,lng=list.reduce((a,p)=>a+p.lng,0)/list.length,col=colorOf(list[0].gid);
+    L.marker([lat,lng],{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:null,
+      html:`<div class="planlab" style="--c:${esc(col)};transform:translate(-50%,-50%)">🚩${esc(nameOf(pid))}</div>`})}).addTo(planLayer)}
+}
+function updCellPlan(){
+  if(!sel)return;const mine=myPlanAt(sel.x,sel.y),o=othersPlan(sel.x,sel.y);
+  $('cellPlan').textContent=o.length?`今日の予約：${o.map(nameOf).join('、')}`:(mine?'自分が予約しています':'まだ誰も予約していません');
+  $('planToggle').textContent=mine?'予約を取り消す':'今日ここに行く（予約）';
+}
+$('planToggle').onclick=()=>{if(!sel)return;togglePlan(sel.x,sel.y);$('cellDlg').close()};
+function setPlanMode(on){planMode=on;$('planBar').hidden=!on;$('planBtn').classList.toggle('on',on);$('planBtn').setAttribute('aria-pressed',on);
+  if(on){assignMode=false;$('assignBar').hidden=true;say('今日行くマスをタップして予約。もう一度タップで取り消し')}else say('行き先の予約を終えました')}
+$('planBtn').onclick=()=>{if(!me())return openSetup();setPlanMode(!planMode)};
+$('planDone').onclick=()=>setPlanMode(false);
+
+// ---- まだ回っていない所 ----
+function renderGap(){
+  gapLayer.clearLayers();if(!showGap)return;
+  const since=Date.now()-FADE,recent=new Set();
+  for(const p of paints)if(p.t>=since)recent.add(keyOf(p));
+  for(const t of tracks)if(t.t>=since)for(const q of t.x.p)recent.add(tileOf(q[0],q[1]).join('/'));
+  const vis=visitedAreaKeys();let a=0,s=0;
+  for(const as of assigns.values())if(!vis.has(as.key)){a++;const [x,y]=as.key.split(':')[1].split('/').map(Number);
+    L.rectangle(boundsAt(x,y,as.z),{weight:2,color:'#e0242b',fillColor:'#e0242b',fillOpacity:.28,interactive:false}).addTo(gapLayer)}
+  const old=new Set();for(const p of paints)if(p.t<since)old.add(keyOf(p));
+  for(const k of old)if(!recent.has(k)){s++;const [x,y]=k.split('/').map(Number);
+    L.rectangle(boundsOf(x,y),{weight:2,color:'#e0242b',dashArray:'4 4',fill:false,interactive:false}).addTo(gapLayer)}
+  return {a,s};
+}
+$('gapBtn').onclick=()=>{showGap=!showGap;$('gapBtn').classList.toggle('on',showGap);$('gapBtn').setAttribute('aria-pressed',showGap);
+  const r=renderGap();
+  say(showGap?(r.a||r.s?`赤い所がまだの場所です（担当で未訪問 ${r.a}マス・2週間以上あいた所 ${r.s}マス）`:'2週間以内に全部回れています！'):'表示をもとに戻しました')};
+
+// ---- Slack ポスティング報告の下書き ----
+const SLACK_URL='https://toshin-kitanara.slack.com/archives/C0ATSA1MUA1'; // #03_共有_ポスティング
+const actStart=i=>i.k==='track'&&i.x.s?+i.x.s:i.t;
+const hrs=t=>{const d=new Date(t);return String(d.getHours()+Math.round(d.getMinutes()/30)/2)};
+function repSession(){
+  const p=me();if(!p)return null;
+  const d0=day0();
+  const acts=[...paints,...flyers,...tracks].filter(i=>i.t>=d0);
+  const mine=acts.filter(i=>i.pid===meId||i.x.by===meId).map(i=>({s:actStart(i),e:i.t})).sort((a,b)=>a.e-b.e);
+  if(!mine.length&&!rec)return {none:true};
+  // いちばん最近の回（2時間以上あいたら別の回とみなす）
+  let st=rec?rec.start:mine[mine.length-1].s,en=rec?Date.now():mine[mine.length-1].e;
+  for(let k=mine.length-1;k>=0;k--){if(st-mine[k].e>2*3600e3)break;st=Math.min(st,mine[k].s);en=Math.max(en,mine[k].e)}
+  const w0=st-30*60e3,w1=en+30*60e3;
+  const team=acts.filter(i=>(i.gid===p.gid||i.x.by===meId)&&i.t>=w0&&actStart(i)<=w1);
+  const cnt=new Map([[meId,0]]);
+  for(const i of team){if(!cnt.has(i.pid))cnt.set(i.pid,0);if(i.k==='flyer')cnt.set(i.pid,cnt.get(i.pid)+i.n)}
+  const pts=[];for(const i of team){if(i.k==='paint')pts.push([i.lat,i.lng]);else if(i.k==='track')pts.push(...i.x.p)}
+  if(rec)pts.push(...rec.pts);
+  return {st,en,cnt,pts};
+}
+const placeCache=new Map(ls.get('as.places',[]));
+async function placeName(lat,lng){
+  const k=(+lat).toFixed(3)+','+(+lng).toFixed(3);if(placeCache.has(k))return placeCache.get(k);
+  try{
+    const j=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lng}`).then(r=>r.json());
+    const n=String(j?.results?.lv01Nm||'').replace(/[　\s]/g,'').replace(/[0-9０-９一二三四五六七八九十]+丁目$/,'').replace(/^[－-]$/,'');
+    placeCache.set(k,n);ls.set('as.places',[...placeCache].slice(-400));return n;
+  }catch(e){return ''}
+}
+async function placesOf(pts){
+  if(!pts.length)return '';
+  const step=Math.max(1,Math.floor(pts.length/12)),s=[];for(let i=0;i<pts.length;i+=step)s.push(pts[i]);s.push(pts[pts.length-1]);
+  const names=await Promise.all(s.map(([a,b])=>placeName(a,b)));
+  return [...new Set(names.filter(Boolean))].slice(0,5).join('、');
+}
+const rIds=['rTeam','rDate','rTime','rPpl','rNum','rPlace','rMiko','rNuri','rWord'];
+function repText(){const v=id=>$(id).value.trim();
+  return `【ポスティング報告】\nチーム：${v('rTeam')}\n日付：${v('rDate')}\n時間：${v('rTime')}\n人員：${v('rPpl')}\n部数：${v('rNum')}\n場所：${v('rPlace')}\n見込み：${v('rMiko')}\nヌリヌリ：${v('rNuri')}\n一言：${v('rWord')}`}
+for(const id of rIds)$(id).addEventListener('input',()=>{$('rText').value=repText();if(id==='rTeam')ls.set('as.rteam',$('rTeam').value)});
+async function openRep(){
+  if(!me())return openSetup();
+  const s=repSession(),now=new Date();
+  $('rTeam').value=ls.get('as.rteam','')||grp(me().gid)?.name||'';
+  {const j=jstNow();$('rDate').value=`${j.getUTCMonth()+1}/${j.getUTCDate()}`}
+  for(const id of ['rTime','rPpl','rNum','rPlace','rMiko','rNuri','rWord'])$(id).value='';
+  if(s&&!s.none){
+    $('rTime').value=`${hrs(s.st)}-${hrs(s.en)}`;
+    const ids=[...s.cnt.keys()];
+    $('rPpl').value=ids.map(nameOf).join('、');
+    $('rNum').value=ids.length>1?ids.map(i=>nameOf(i)+s.cnt.get(i)).join('、'):String(s.cnt.get(meId));
+  }else{$('rPpl').value=me().name;say('今日の記録がまだないので、空欄を入れてください')}
+  $('rText').value=repText();$('repDlg').showModal();
+  if(s&&s.pts?.length){$('rPlace').placeholder='場所を調べています…';const pl=await placesOf(s.pts);
+    if(!$('rPlace').value){$('rPlace').value=pl;$('rText').value=repText()}$('rPlace').placeholder=pl?'':'例：習志野台'}
+  else $('rPlace').placeholder='例：習志野台';
+}
+async function copyRep(){const t=$('rText').value;
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const a=$('rText');a.focus();a.select();try{return document.execCommand('copy')}catch(_){return false}}}
+$('openRep').onclick=openRep;
+$('rCopy').onclick=async()=>{say(await copyRep()?'コピーしました。Slack に貼り付けてください':'コピーできませんでした。下書きを長押ししてコピーしてください')};
+$('rSlack').onclick=async()=>{const ok=await copyRep();say(ok?'コピーしました。Slack で貼り付けてください':'コピーできませんでした');$('repDlg').close();if(ok){const w=window.open(SLACK_URL,'_blank');if(!w)location.href=SLACK_URL}};
+$('rClose').onclick=()=>$('repDlg').close();
+
+// ---- 人とグループ・チラシの種類 ----
+function renderTeam(){
+  $('groupList').innerHTML=[...groups.values()].map(g=>`<div class="item"><input type="color" value="${esc(g.color)}" data-gc="${esc(g.id)}" aria-label="${esc(g.name)}の色">
+    <div class="nm">${esc(g.name)}<small>${[...people.values()].filter(p=>p.gid===g.id).map(p=>esc(p.name)).join('、')||'メンバーなし'}</small></div></div>`).join('');
+  $('ftList').innerHTML=[...ftypes.values()].map(f=>`<div class="item"><div class="nm">${esc(f.name)}<small>合計 ${sum(flyers.filter(i=>(i.x.ft||'')===f.id)).toLocaleString()}枚</small></div>
+    <button data-fh="${esc(f.id)}">一覧から外す</button></div>`).join('')||'<p class="note" style="margin:0">まだ登録がありません（すべて「チラシ」として数えます）</p>';
+  $('memberList').innerHTML=[...people.values()].map(p=>`<div class="item"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>
+    <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>${esc(grp(p.gid)?.name||'')}・チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚</small></div>
+    ${p.id===meId?`<button data-move="1">グループ変更</button>`:`<button class="del" data-del="${esc(p.id)}">削除</button>`}</div>`).join('');
+  if(!$('addGrpName').value)$('addGrpColor').value=PAL[groups.size%PAL.length];
+}
+$('who').onclick=()=>{if(!me())return openSetup();renderTeam();$('teamDlg').showModal()};
+$('teamClose').onclick=()=>$('teamDlg').close();
+$('groupList').addEventListener('change',e=>{const id=e.target.dataset.gc,g=grp(id);if(!g)return;
+  emit({k:'group',gid:id,name:g.name,x:{color:e.target.value}})});
+let delArm=null;
+$('memberList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;e.stopPropagation();const p=people.get(b.dataset.del);if(!p)return;
+  if(delArm!==b){if(delArm){delArm.classList.remove('arm');delArm.textContent='削除'}delArm=b;b.classList.add('arm');b.textContent='本当に削除';
+    say(`${p.name}さんを一覧から消します。配った枚数はグループの合計に残ります。もう一度押すと削除`);return}
+  delArm=null;emit({k:'person',pid:p.id,gid:p.gid,name:p.name,x:{hidden:true}});say(`${p.name}さんを削除しました`)},true);
+$('memberList').onclick=e=>{if(!e.target.closest('[data-move]'))return;
+  const gs=[...groups.keys()],i=gs.indexOf(me().gid),next=gs[(i+1)%gs.length];
+  emit({k:'person',pid:meId,gid:next,name:me().name});say(`${grp(next).name}に移りました`)};
+$('addGrp').onclick=()=>{const name=$('addGrpName').value.trim();if(!name){$('addGrpName').focus();return}
+  emit({k:'group',gid:uid(),name,x:{color:$('addGrpColor').value}});$('addGrpName').value=''};
+$('addFt').onclick=()=>{const name=$('addFtName').value.trim();if(!name){$('addFtName').focus();return}
+  const fid=uid();emit({k:'ftype',name,x:{fid}});ftCur=fid;ls.set('as.ft',fid);$('addFtName').value='';say(`「${name}」を追加しました`)};
+$('ftList').onclick=e=>{const b=e.target.closest('[data-fh]');if(!b)return;const f=ftypes.get(b.dataset.fh);
+  emit({k:'ftype',name:f?.name||'',x:{fid:b.dataset.fh,hidden:true}})};
+$('switchMe').onclick=()=>{$('teamDlg').close();openSetup(2)};
+
+// ---- はじめに ----
+function openSetup(step){
+  const s2=step===2||(!!pass&&step!==1);
+  $('step1').hidden=s2;$('step2').hidden=!s2;
+  if(s2)renderPick();
+  if(!$('setupDlg').open)$('setupDlg').showModal();
+}
+$('setupDlg').addEventListener('cancel',e=>{if(!pass||!me())e.preventDefault()});
+function renderPick(){
+  $('pickList').innerHTML=[...people.values()].map(p=>`<button class="item" data-pick="${esc(p.id)}"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i><span class="nm">${esc(p.name)}<small>${esc(grp(p.gid)?.name||'')}</small></span></button>`).join('')||'<p class="note" style="margin:0">まだ誰も登録していません</p>';
+  const s=$('newNameG'),keep=s.value,had=s.options.length;
+  s.innerHTML=[...groups.values()].map(g=>`<option value="${esc(g.id)}">${esc(g.name)}に入る</option>`).join('')+'<option value="">新しいグループを作る</option>';
+  if(had&&[...s.options].some(o=>o.value===keep))s.value=keep;
+  if(!had)$('newGrpColor').value=PAL[groups.size%PAL.length];
+  $('newGroupRow').hidden=!!s.value;
+}
+$('newNameG').onchange=()=>{$('newGroupRow').hidden=!!$('newNameG').value};
+$('passOk').onclick=async()=>{
+  const v=$('passIn').value.trim();if(!v)return;
+  $('passOk').disabled=true;$('passErr').textContent='確認中…';
+  const old=pass;pass=v;syncing=true;
+  try{const j=await call({action:'pull',since:0});server={rows:j.rows,next:j.next};saveS();
+    ls.set('as.pass',v);$('passErr').textContent='';syncing=false;rebuild();openSetup(2);sync()}
+  catch(e){pass=old;$('passErr').textContent=e.message==='key'?'合言葉がちがいます':'つながりませんでした。電波を確認してください'}
+  syncing=false;$('passOk').disabled=false;
+};
+$('pickList').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;
+  meId=b.dataset.pick;ls.set('as.me',meId);$('setupDlg').close();render();say(`${me().name}としてはじめます`)};
+$('nameOk').onclick=()=>{
+  const name=$('newName').value.trim();if(!name){$('nameErr').textContent='名前を入れてください';return}
+  let gid=$('newNameG').value;
+  if(!gid){const gn=$('newGrpName').value.trim();if(!gn){$('nameErr').textContent='グループ名を入れてください';return}
+    gid=uid();emit({k:'group',gid,name:gn,x:{color:$('newGrpColor').value}})}
+  meId=uid();ls.set('as.me',meId);emit({k:'person',pid:meId,gid,name});
+  $('newName').value='';$('nameErr').textContent='';$('setupDlg').close();say(`${name}さん、よろしく！`);
+};
+
+// ---- 設定 ----
+const menu=$('menu');
+$('openMenu').onclick=()=>{$('size').value=String(z);$('apkBox').hidden=!(ANDROID&&!CAP);menu.showModal()};
+if(CAP)$('darkBtn').hidden=true;
+$('close').onclick=()=>menu.close();
+$('openHelp').onclick=()=>{menu.close();$('helpDlg').showModal()};$('helpClose').onclick=()=>$('helpDlg').close();
+$('size').onchange=e=>{z=+e.target.value;ls.set('as.z',z);render()};
+$('syncNow').onclick=()=>{sync();menu.close()};
+$('logout').onclick=()=>{menu.close();openSetup(1)};
+
+rebuild();fit();showSync();
+if(!pass)openSetup(1);else{if(!me())openSetup(2);sync()}
+}
+</script>
+</body>
+</html>
