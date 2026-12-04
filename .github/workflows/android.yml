@@ -2,7 +2,7 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'android-app/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'fun/index.html', 'android-app/**', '.github/workflows/android.yml']
   workflow_dispatch:
 concurrency:
   group: android-apk
@@ -25,6 +25,8 @@ jobs:
         run: |
           mkdir -p android-app/www
           cp index.html android-app/www/index.html
+          mkdir -p android-app/www/fun
+          cp fun/index.html android-app/www/fun/index.html
       - name: Install
         working-directory: android-app
         run: npm install
