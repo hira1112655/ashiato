@@ -44,8 +44,17 @@ button,input,select{font:inherit;color:inherit}
 .stat b{display:block;font-size:clamp(26px,8vw,38px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
 .stat:first-child b{color:var(--pc,var(--acc));font-size:clamp(34px,11vw,52px)}
 .stat span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tally{display:flex;align-items:center;gap:6px;margin:10px 0;padding:6px;border-radius:14px;background:var(--soft)}
-.tally select{flex:1;min-height:44px;border:0;background:transparent;font-size:15px;padding:0 6px;color:var(--ink)}
+.withbar{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;min-height:36px;padding:0 12px;border-radius:12px;border:1px dashed var(--line);background:transparent;font-size:13px;color:var(--sub)}
+.withbar b{color:var(--ink);font-weight:700;white-space:nowrap}
+.withbar.on{border:2px solid var(--pc,var(--acc));color:var(--ink);background:var(--soft)}
+.withbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.witem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft);min-height:44px}
+.witem input{width:22px;height:22px;flex:none}
+.witem small{color:var(--sub);margin-left:auto}
+.tally{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:10px 0;padding:6px;border-radius:14px;background:var(--soft)}
+.tally .tbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;flex:1 1 100%}
+.tally .tbtns button{min-width:0;padding:0 2px}
+.tally select{flex:1 1 100%;min-height:36px;border:0;background:transparent;font-size:15px;padding:0 6px;color:var(--ink)}
 .tally button{min-width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:700;padding:0 8px}
 .tally button.plus{min-width:58px;background:var(--ink);color:var(--bg);border:0}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -160,11 +169,16 @@ dialog::backdrop{background:#0006}
   </div>
   <div class="goal" id="goalBox" hidden><div class="lab"><span id="goalL">今月の目標</span><b id="goalN"></b></div><div class="trk"><i id="goalBar" style="width:0"></i></div></div>
   <div class="rankline" id="rankLine" hidden></div>
+  <button class="withbar" id="withBtn"><span id="withL">ひとりで配る</span><b>一緒に配る人 ▸</b></button>
   <div class="tally">
     <select id="ftSel" aria-label="チラシの種類"></select>
+    <div class="tbtns">
+    <button id="fMinus10" aria-label="10枚減らす">−10</button>
     <button id="fMinus" aria-label="1枚減らす">−1</button>
     <button id="fPlus1" class="plus">+1</button>
     <button id="fPlus10" class="plus">+10</button>
+    <button id="fPlus100" class="plus">+100</button>
+    </div>
   </div>
   <div class="acts">
     <button class="big" id="paint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 0 5-1.5 5-4a3 3 0 0 0-3-3c-2 0-3 1.5-3 3.5V20z"/><path d="m9 13 10-10 2 2-10 10"/></svg><span>ここを塗る</span></button>
@@ -264,6 +278,14 @@ dialog::backdrop{background:#0006}
   <div class="add"><input type="text" id="ngNote" placeholder="メモ（例：〇〇マンション 101）" maxlength="60"></div>
   <div class="row"><button class="btn ngbtn" id="ngAdd">タップした場所にお断りピンを立てる</button></div>
   <div class="row"><button id="cellClear">このマスを消す</button><button id="cellClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="withDlg">
+  <h2>一緒に配る人</h2>
+  <p class="note" style="margin-top:0">選んだ人と、＋1・＋10の枚数を人数で分けて記録します（＋10を2人なら5枚ずつ、＋1は交代で1枚ずつ）。他のチームの人も選べます。選んだ人は今日だけ有効です。</p>
+  <div class="list" id="withList"></div>
+  <div class="row"><button class="btn primary" id="withOk">決める</button></div>
+  <div class="row"><button id="withNone">ひとりで配る</button><button id="withClose">閉じる</button></div>
 </dialog>
 
 <dialog class="dlg" id="pinDlg">
@@ -477,7 +499,7 @@ function render(){
   }
   $('viewL').textContent=mine?'自分だけ':'全員';
   $('legend').innerHTML=[...groups.values()].map(g=>`<span><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</span>`).join('');
-  renderFtSel();
+  renderFtSel();renderWith();
   if($('assignBar').hidden===false)renderAssignSel();
   if($('sumDlg').open)renderSum();
   if($('teamDlg').open)renderTeam();
@@ -527,14 +549,35 @@ function renderFtSel(){
 }
 $('ftSel').onchange=e=>{if(e.target.value==='__add'){e.target.value=ftCur;renderTeam();$('teamDlg').showModal();$('addFtName').focus();return}
   ftCur=e.target.value;ls.set('as.ft',ftCur)};
-const fly=n=>{if(!me())return openSetup();const nm=ftName(ftCur);emit({k:'flyer',n,x:{ft:ftCur},ftname:nm});say(n>0?`${nm} +${n}`:`${nm} −1`);
+// ---- 一緒に配る（枚数を人数で分ける） ----
+const withIds=()=>{const w=ls.get('as.with',null);if(!w||w.d!==todayKey())return [];return (w.ids||[]).filter(id=>id!==meId&&people.has(id))};
+function renderWith(){const ids=withIds(),b=$('withBtn');b.classList.toggle('on',ids.length>0);
+  $('withL').textContent=ids.length?`${[meId,...ids].map(nameOf).join('・')}（${ids.length+1}人で分ける）`:'ひとりで配る'}
+function openWith(){if(!me())return openSetup();const sel=new Set(withIds());
+  $('withList').innerHTML=[...people.values()].filter(p=>p.id!==meId).sort((a,b)=>(a.gid===me().gid?0:1)-(b.gid===me().gid?0:1)||a.name.localeCompare(b.name,'ja'))
+    .map(p=>`<label class="witem"><input type="checkbox" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><i class="dot" style="background:${esc(colorOf(p.gid))}"></i><b>${esc(p.name)}</b><small>${esc(grp(p.gid)?.name||'')}</small></label>`).join('')||'<p class="note">ほかのメンバーがまだいません</p>';
+  $('withDlg').showModal()}
+$('withBtn').onclick=openWith;
+$('withOk').onclick=()=>{const ids=[...$('withList').querySelectorAll('input:checked')].map(i=>i.value);ls.set('as.with',{d:todayKey(),ids});$('withDlg').close();renderWith();
+  say(ids.length?`${ids.length+1}人で分けて記録します`:'ひとりで配ります')};
+$('withNone').onclick=()=>{ls.set('as.with',{d:todayKey(),ids:[]});$('withDlg').close();renderWith();say('ひとりで配ります')};
+$('withClose').onclick=()=>$('withDlg').close();
+const fly=n=>{if(!me())return openSetup();const nm=ftName(ftCur),ids=withIds();
+  if(n>0&&ids.length){const mem=[meId,...ids],k=mem.length,share=new Map(mem.map(id=>[id,Math.floor(n/k)]));
+    let rr=ls.get('as.withRR',0);for(let i=0;i<n%k;i++){const id=mem[rr%k];share.set(id,share.get(id)+1);rr++}ls.set('as.withRR',rr%k);
+    const tag='w'+todayKey()+meId;
+    for(const [id,c] of share){if(!c)continue;const p=people.get(id);
+      emit({k:'flyer',n:c,pid:id,gid:p?.gid||'',name:p?.name||'',x:{ft:ftCur,w:tag,by:meId},ftname:nm})}
+    say(`${nm} +${n}（${mem.filter(id=>share.get(id)).map(id=>nameOf(id)+' '+share.get(id)).join('・')}）`);
+  }else{emit({k:'flyer',n,x:{ft:ftCur},ftname:nm});say(n>0?`${nm} +${n}`:`${nm} −${-n}`)}
   if(n>0&&navigator.vibrate)navigator.vibrate(n>=10?[18,40,18]:15)};
 function floatUp(btn,text){if(reduce)return;const r=btn.getBoundingClientRect(),el=document.createElement('div');
   el.className='floatup';el.textContent=text;el.style.left=r.left+r.width/2+'px';el.style.top=r.top-8+'px';
   document.body.appendChild(el);setTimeout(()=>el.remove(),850)}
-$('fPlus1').onclick=e=>{fly(1);floatUp(e.currentTarget,'+1')};$('fPlus10').onclick=e=>{fly(10);floatUp(e.currentTarget,'+10')};
+$('fPlus1').onclick=e=>{fly(1);floatUp(e.currentTarget,'+1')};$('fPlus10').onclick=e=>{fly(10);floatUp(e.currentTarget,'+10')};$('fPlus100').onclick=e=>{fly(100);floatUp(e.currentTarget,'+100')};
 document.addEventListener('dblclick',e=>{if(!e.target.closest('#map'))e.preventDefault()},{passive:false});
 $('fMinus').onclick=()=>{if(sum(flyers.filter(f=>f.pid===meId&&(f.x.ft||'')===ftCur))<=0){say('この種類の配布数がまだありません');return}fly(-1)};
+$('fMinus10').onclick=()=>{if(sum(flyers.filter(f=>f.pid===meId&&(f.x.ft||'')===ftCur))<10){say('この種類の配布数が10枚に足りません');return}fly(-10)};
 
 // ---- ルート記録 ----
 let rec=null,wake=null;
@@ -819,13 +862,13 @@ function repSession(){
   const p=me();if(!p)return null;
   const d0=new Date();d0.setHours(0,0,0,0);
   const acts=[...paints,...flyers,...tracks].filter(i=>i.t>=+d0);
-  const mine=acts.filter(i=>i.pid===meId).map(i=>({s:actStart(i),e:i.t})).sort((a,b)=>a.e-b.e);
+  const mine=acts.filter(i=>i.pid===meId||i.x.by===meId).map(i=>({s:actStart(i),e:i.t})).sort((a,b)=>a.e-b.e);
   if(!mine.length&&!rec)return {none:true};
   // いちばん最近の回（2時間以上あいたら別の回とみなす）
   let st=rec?rec.start:mine[mine.length-1].s,en=rec?Date.now():mine[mine.length-1].e;
   for(let k=mine.length-1;k>=0;k--){if(st-mine[k].e>2*3600e3)break;st=Math.min(st,mine[k].s);en=Math.max(en,mine[k].e)}
   const w0=st-30*60e3,w1=en+30*60e3;
-  const team=acts.filter(i=>i.gid===p.gid&&i.t>=w0&&actStart(i)<=w1);
+  const team=acts.filter(i=>(i.gid===p.gid||i.x.by===meId)&&i.t>=w0&&actStart(i)<=w1);
   const cnt=new Map([[meId,0]]);
   for(const i of team){if(!cnt.has(i.pid))cnt.set(i.pid,0);if(i.k==='flyer')cnt.set(i.pid,cnt.get(i.pid)+i.n)}
   const pts=[];for(const i of team){if(i.k==='paint')pts.push([i.lat,i.lng]);else if(i.k==='track')pts.push(...i.x.p)}
