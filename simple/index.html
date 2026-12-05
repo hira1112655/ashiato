@@ -59,6 +59,7 @@ button,input,select{font:inherit;color:inherit}
 .rk.me{outline:2px solid var(--pc,var(--acc));background:color-mix(in srgb,var(--pc,var(--acc)) 12%,var(--bg))}
 .rk-n{font-weight:800;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums}
 .rk-dot{display:inline-block;width:14px;height:14px;border-radius:50%}
+.rk-who{display:inline-flex;align-items:center;gap:4px}
 .rk-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700}
 .rk-name small{margin-left:6px;font-weight:400;color:var(--sub);font-size:11px}
 .rk-name em{font-style:normal;font-size:10px;margin-left:4px;padding:0 5px;border-radius:6px;background:var(--pc,var(--acc));color:#fff}
@@ -185,6 +186,7 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 .goal.done #goalL{color:#c27c00;font-weight:800}
 .goal .nx{display:block;font-size:11px;margin-top:2px}
 .item .del{color:#c0392b}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .item .del.arm{background:#c0392b;color:#fff}
 .help h3{margin:14px 0 4px}
 .help p,.help li{font-size:14px;margin:2px 0}
@@ -1030,13 +1032,13 @@ $('searchForm').onsubmit=async e=>{
 // ---- 集計 ----
 let range='today',typeF='all';
 // ---- 人数が多くても見やすい順位表 ----
-let avatarHTML=id=>'';const rkOpen=new Set();
+let avatarHTML=id=>'',avatarSub=id=>'';const rkOpen=new Set();
 function rankHTML(rows,unit,key){rows.sort((a,b)=>b.n-a.n);const act=rows.filter(r=>r.n>0),zero=rows.filter(r=>r.n<=0);
-  const max=Math.max(1,...act.map(r=>r.n)),val=r=>r.v??(r.n.toLocaleString()+unit),av=r=>avatarHTML(r.id)||`<i class="rk-dot" style="background:${esc(r.color)}"></i>`;
+  const max=Math.max(1,...act.map(r=>r.n)),val=r=>r.v??(r.n.toLocaleString()+unit),dot=r=>`<i class="rk-dot" style="background:${esc(r.color)}"></i>`,av=r=>avatarHTML(r.id)||dot(r),who=r=>{const a=avatarHTML(r.id);return a?`<span class="rk-who">${dot(r)}${a}</span>`:dot(r)};
   let h='';const top=act.length>=3?3:0;
-  if(top)h+='<div class="podium">'+[1,0,2].map(i=>{const r=act[i];return `<div class="pd pd${i+1}${r.me?' me':''}"><div class="pd-av">${av(r)}</div><b>${esc(r.name)}</b><span>${val(r)}</span><div class="pd-step" style="--c:${esc(r.color)}">${i+1}</div></div>`}).join('')+'</div>';
+  if(top)h+='<div class="podium">'+[1,0,2].map(i=>{const r=act[i];return `<div class="pd pd${i+1}${r.me?' me':''}" data-pid="${esc(r.id||'')}"><div class="pd-av">${av(r)}</div><b>${esc(r.name)}</b><span>${val(r)}</span><div class="pd-step" style="--c:${esc(r.color)}">${i+1}</div></div>`}).join('')+'</div>';
   const list=act.slice(top),lim=7,open=rkOpen.has(key),meIdx=list.findIndex(r=>r.me);
-  const row=(r,n)=>`<div class="rk${r.me?' me':''}"><span class="rk-n">${n}</span>${av(r)}<span class="rk-name">${esc(r.name)}${r.me?'<em>自分</em>':''}<small>${esc(r.sub||'')}</small></span><b>${val(r)}</b><i class="rk-bar" style="width:${r.n/max*100}%;background:${esc(r.color)}"></i></div>`;
+  const row=(r,n)=>`<div class="rk${r.me?' me':''}" data-pid="${esc(r.id||'')}"><span class="rk-n">${n}</span>${who(r)}<span class="rk-name">${esc(r.name)}${r.me?'<em>自分</em>':''}<small>${esc(r.sub||'')}</small></span><b>${val(r)}</b><i class="rk-bar" style="width:${r.n/max*100}%;background:${esc(r.color)}"></i></div>`;
   h+='<div class="rks">'+(open?list:list.slice(0,lim)).map((r,i)=>row(r,top+i+1)).join('');
   if(!open&&meIdx>=lim)h+='<div class="rk-gap">⋮</div>'+row(list[meIdx],top+meIdx+1);
   h+='</div>';
@@ -1258,9 +1260,9 @@ function renderTeam(){
     <div class="nm">${esc(g.name)}<small>${[...people.values()].filter(p=>p.gid===g.id).map(p=>esc(p.name)).join('、')||'メンバーなし'}</small></div></div>`).join('');
   $('ftList').innerHTML=[...ftypes.values()].map(f=>`<div class="item"><div class="nm">${esc(f.name)}<small>合計 ${sum(flyers.filter(i=>(i.x.ft||'')===f.id)).toLocaleString()}枚</small></div>
     <button data-fh="${esc(f.id)}">一覧から外す</button></div>`).join('')||'<p class="note" style="margin:0">まだ登録がありません（すべて「チラシ」として数えます）</p>';
-  $('memberList').innerHTML=[...people.values()].map(p=>`<div class="item"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>
-    <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>${esc(grp(p.gid)?.name||'')}・チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚</small></div>
-    <button data-rec="${esc(p.id)}">記録</button>${p.id===meId?`<button data-move="1">グループ変更</button>`:`<button class="del" data-del="${esc(p.id)}">削除</button>`}</div>`).join('');
+  $('memberList').innerHTML=[...people.values()].map(p=>`<div class="item" data-pid="${esc(p.id)}"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>${avatarHTML(p.id)}
+    <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>${esc(grp(p.gid)?.name||'')}・チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚${avatarSub(p.id)}</small></div>
+    <span class="acts"><button data-rec="${esc(p.id)}">記録</button>${p.id===meId?`<button data-move="1">グループ変更</button>`:`<button class="del" data-del="${esc(p.id)}">削除</button>`}</span></div>`).join('');
   {const left=new Map();for(const i of allRec){if(people.has(i.pid)||i.t<seasonStart)continue;let r=left.get(i.pid);if(!r)left.set(i.pid,r={pid:i.pid,name:ghosts.get(i.pid)?.name||i.name||'?',gid:i.gid,fly:0,n:0});r.n++;if(i.k==='flyer')r.fly+=i.n}
    $('ghostBox').hidden=!left.size;
    $('ghostList').innerHTML=[...left.values()].map(r=>`<div class="item"><i class="dot" style="background:${esc(colorOf(r.gid))}"></i>
