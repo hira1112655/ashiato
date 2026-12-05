@@ -1929,6 +1929,38 @@ function avSVG(id,size=40){const d=AV[id];if(!d)return '';const g=gid(),ink='#2b
   if(d.ssr||d.sr)s+=`<path d="M88 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${d.ssr?'#ffd34d':'#c9a7ff'}" stroke="${ink}" stroke-width="1.5"/>`;
   return s+'</svg>'}
 
+// まーらーハウス（麻辣湯のおうちキャラ）
+function malaSVG(g,size,ink){
+  let s=`<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><defs>
+<linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#f1e2cf"/></linearGradient>
+<radialGradient id="${g}s" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ff6a2b"/><stop offset="1" stop-color="#c81e1e"/></radialGradient></defs>`;
+  // 湯気
+  s+=`<g fill="none" stroke="#ff9f87" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M80 14q-4-4 0-8t0-8"/><path d="M88 22q-3-3 0-6t0-6"/></g>`;
+  // 中華風のやね
+  s+=`<path d="M12 30q8-2 14-12h48q6 10 14 12q-6 2-10 0H22q-4 2-10 0z" fill="#e0242b" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s+=`<path d="M30 18 38 8h24l8 10z" fill="#ffb703" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 22h34M36 26h28" stroke="#9e1414" stroke-width="1.6"/>`;
+  s+=`<rect x="73" y="2" width="7" height="12" rx="1.5" fill="#8a5a3c" stroke="${ink}" stroke-width="2"/>`;
+  s+=`<rect x="43" y="10" width="14" height="10" rx="2" fill="#fff3b0" stroke="${ink}" stroke-width="1.8"/><text x="50" y="18.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#c81e1e" font-family="sans-serif">王</text>`;
+  // どんぶり
+  s+=`<path d="M10 42h80c0 27-18 50-40 50S10 69 10 42z" fill="url(#${g}b)" stroke="${ink}" stroke-width="2.5"/>`;
+  s+=`<path d="M14 52h72" stroke="#e0242b" stroke-width="3"/><path d="M18 56h64" stroke="#e0242b" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+  s+=`<path d="M38 92h24l-3 5H41z" fill="#e8d6c0" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  // スープと具
+  s+=`<ellipse cx="50" cy="42" rx="40" ry="8" fill="url(#${g}s)" stroke="${ink}" stroke-width="2.5"/>`;
+  s+=`<path d="M22 41q6-3 10 0t10 0M54 44q6-3 10 0t10 0" fill="none" stroke="#fff3c4" stroke-width="1.6"/>`;
+  s+=`<rect x="24" y="34" width="10" height="8" rx="1.5" fill="#fff8e6" stroke="${ink}" stroke-width="1.8" transform="rotate(-10 29 38)"/>`;
+  s+=`<ellipse cx="66" cy="38" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="67" cy="38.5" r="2.2" fill="#ffc83d"/>`;
+  s+=`<path d="M40 40c2-9 10-11 14-8-3 1-8 4-10 9z" fill="#5cbf3a" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  s+=`<path d="M76 40c3-5 7-6 8-4-2 1-4 3-6 5z" fill="#e0242b" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  s+=[[34,44],[58,45],[47,43]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#5a1a0a"/>`).join('');
+  // かお
+  s+=[39,61].map(x=>`<ellipse cx="${x}" cy="67" rx="5.5" ry="6.5" fill="${ink}"/><circle cx="${x+2}" cy="64" r="2.2" fill="#fff"/><circle cx="${x-2}" cy="70" r="1.1" fill="#fff"/>`).join('');
+  s+=`<path d="M44 58l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#ffd34d"/>`;
+  s+=`<ellipse cx="29" cy="77" rx="6" ry="3.5" fill="#ff5a7a" opacity=".4"/><ellipse cx="71" cy="77" rx="6" ry="3.5" fill="#ff5a7a" opacity=".4"/>`;
+  s+=`<path d="M45 77q2.5 3 5 0q2.5 3 5 0" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+  s+=`<path d="M92 50l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd34d" stroke="${ink}" stroke-width="1.5"/>`;
+  return s+'</svg>'}
+
 // 称号プレート
 function tiSVG(r,size=40){const c={N:'#8a8f98',R:'#2b7bff',SR:'#9b5de5',SSR:'#e0a100'}[r],st={N:1,R:2,SR:3,SSR:4}[r];
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="M8 34h84l-8 16 8 16H8l8-16z" fill="${c}" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="38" width="60" height="24" rx="4" fill="#fff" opacity=".9"/>`+
@@ -2012,6 +2044,7 @@ Object.assign(AV,{
   hR1:{n:'マフラーハウス',c:['#fff4e2','#f3dcbc'],roof:'#e0242b',e:'dot',a:'scarf'},
   hS0:{n:'さくらハウス',c:['#fff0f4','#ffd1dc'],roof:'#ff6f91',e:'spark',a:'petal',sr:1},
   hX0:{n:'黄金のお城',c:['#fff3b0','#e0a100'],roof:'#b8860b',e:'spark',a:'crown',ssr:'gold'},
+  hX1:{n:'まーらーハウス',c:['#ff7a4d','#c81e1e'],roof:'#e0242b',e:'spark',a:'mala',ssr:'mala'},
 });
 const SHAPE={ // 体の形・顔の高さ・頭のてっぺん
   p:{ey:64,top:16,body:f=>`<path d="M26 40a24 24 0 0 1 48 0v48a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6z" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><rect x="36" y="38" width="28" height="5" rx="2.5" fill="#2b1d14"/><path d="M30 94h40" stroke="#2b1d14" stroke-width="2.5"/>`},
@@ -2030,7 +2063,7 @@ function faceSVG(E,ey,dark){const ink='#2b1d14',eL=39,eR=61;let s='';
   s+=`<path d="M45 ${ey+11}q2.5 3 5 0q2.5 3 5 0" fill="none" stroke="${dark}" stroke-width="2.2" stroke-linecap="round"/>`;
   return s}
 const _avFoot=avSVG;
-avSVG=function(id,size=40){const sr=id[0];if(sr==='a')return _avFoot(id,size);
+avSVG=function(id,size=40){const sr=id[0];if(sr==='a')return _avFoot(id,size);if(AV[id]&&AV[id].a==='mala')return malaSVG(gid(),size,'#2b1d14');
   const d=AV[id],S=SHAPE[sr];if(!d||!S)return '';const g=gid(),ink='#2b1d14',dh=S.top-17,df=S.ey-60;
   let defs=`<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.c[0]}"/><stop offset="1" stop-color="${d.c[1]}"/></linearGradient>`;
   if(d.ssr==='rainbow')defs=`<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fab"/><stop offset=".3" stop-color="#ffd166"/><stop offset=".55" stop-color="#8be38a"/><stop offset=".8" stop-color="#7fd6e6"/><stop offset="1" stop-color="#b79cff"/></linearGradient>`;
@@ -2454,6 +2487,7 @@ const DESC={
   hN2:'庭の家庭菜園が自慢。トマトが赤くなってきた。',hR0:'煙突からいいにおい。今日の夕飯はシチュー。',
   hR1:'寒がりのおうち。冬は窓に毛布をかける。',hS0:'庭に大きな桜の木がある家。春はお花見会場になる。',
   hX0:'町でいちばん大きなお屋敷。チラシお断り…ではないらしい。',
+  hX1:'王家が営む、まーらーたんのおうち。屋根の下はいつもピリ辛スープでぐつぐつ。具はえらび放題。',
 };
 
 // ---- キャラ詳細 ----
