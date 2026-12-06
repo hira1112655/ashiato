@@ -2354,9 +2354,9 @@ const MS=[
 const MS_PT=30,MS_ALL=50;
 // ---- 見込みミッション（スカウターの見込みエリア。この校舎の町だけ数える） ----
 const MKMS=[
-  {id:'mk',lab:n=>`見込みエリア（赤・オレンジの町）で${n}マス塗る`,vals:[2,3,5],get:(S,d)=>S.mkByDay.get(d)||0},
-  {id:'mkr',lab:n=>`赤い町（AIおすすめ1〜10位）で${n}マス塗る`,vals:[1,2,3],get:(S,d)=>S.mkRedByDay.get(d)||0},
-  {id:'mkt',lab:n=>`見込みエリアの町を${n}つ回って塗る`,vals:[2,3],get:(S,d)=>(S.mkTownByDay.get(d)||new Set()).size},
+  {id:'mk',lab:n=>`見込みエリアで${n}マス塗る`,vals:[2,3,5],get:(S,d)=>S.mkByDay.get(d)||0},
+  {id:'mkr',lab:n=>`赤い町で${n}マス塗る`,vals:[1,2,3],get:(S,d)=>S.mkRedByDay.get(d)||0},
+  {id:'mkt',lab:n=>`見込みの町を${n}つ回る`,vals:[2,3],get:(S,d)=>(S.mkTownByDay.get(d)||new Set()).size},
 ];
 const MK_PT=60,MK_CELL_RED=5,MK_CELL=3;
 const mkOn=()=>typeof mkInit==='function'&&MIKOMI&&MIKOMI.rows.length>0;
