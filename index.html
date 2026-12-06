@@ -2134,7 +2134,7 @@ function lvSVG(l){return `<svg viewBox="0 0 100 100" width="72" height="72" aria
 function msSVG(){return `<svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#2b1d14" stroke-width="3"/><circle cx="50" cy="50" r="28" fill="#ff5a1f"/><circle cx="50" cy="50" r="16" fill="#fff"/><circle cx="50" cy="50" r="6" fill="#ff5a1f"/><path d="M50 50 86 14" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"/><path d="m80 8 10-2-2 10z" fill="#1f9d55" stroke="#2b1d14" stroke-width="2"/></svg>`}
 
 // ---- 4つの新シリーズ（ポスト・チラシ・ピン・おうち） ----
-const SERIES={a:'あしあと',p:'ポスト',c:'チラシ',m:'マップピン',h:'おうち'};
+const SERIES={a:'あしあと',p:'ポスト',c:'チラシ',m:'マップピン',h:'おうち',k:'くつ',g:'がっこう'};
 Object.assign(AV,{
   pN0:{n:'ポストくん',c:['#ff8a80','#e0242b'],e:'dot'},
   pN1:{n:'そくたつポスト',c:['#9cc8ff','#2b6fdc'],e:'happy'},
@@ -2176,9 +2176,33 @@ Object.assign(AV,{
   hR1:{n:'マフラーハウス',c:['#fff4e2','#f3dcbc'],roof:'#e0242b',e:'dot',a:'scarf'},
   hS0:{n:'さくらハウス',c:['#fff0f4','#ffd1dc'],roof:'#ff6f91',e:'spark',a:'petal',sr:1},
   hX0:{n:'黄金のお城',c:['#fff3b0','#e0a100'],roof:'#b8860b',e:'spark',a:'crown',ssr:'gold'},
+  kN0:{n:'スニーカーくん',c:['#ff8a80','#e0242b'],sh:'sneaker',e:'dot'},
+  kN1:{n:'ながぐつちゃん',c:['#fff0a0','#f2c200'],sh:'boot',e:'happy'},
+  kN2:{n:'うわばきくん',c:['#ffffff','#e8e2dc'],toe:'#2b7bff',sh:'uwa',e:'dot'},
+  kR0:{n:'リボンスニーカー',c:['#ffd1dc','#ff6f91'],sh:'sneaker',e:'happy',a:'ribbon'},
+  kR1:{n:'マフラーながぐつ',c:['#a6e3a1','#2e9e48'],sh:'boot',e:'wink',a:'scarf'},
+  kS0:{n:'ロケットスニーカー',c:['#9cc8ff','#2b6fdc'],sh:'sneaker',e:'big',a:'jet',sr:1},
+  kX0:{n:'金のランニングシューズ',c:['#fff3b0','#e0a100'],sh:'sneaker',e:'spark',a:'wing',ssr:'gold'},
+  gN0:{n:'えんぴつくん',c:['#ffe27a','#f2b705'],sh:'pencil',e:'dot'},
+  gN1:{n:'けしゴムくん',c:['#ffffff','#eeeae6'],sh:'eraser',e:'happy'},
+  gN2:{n:'ノートくん',c:['#9cc8ff','#3f7fe0'],sh:'note',e:'sleepy'},
+  gR0:{n:'メガネノート',c:['#a6e3a1','#2e9e48'],sh:'note',e:'dot',a:'glasses'},
+  gR1:{n:'ランドセルくん',c:['#ff8a80','#c81e1e'],sh:'bag',e:'happy'},
+  gS0:{n:'さくらランドセル',c:['#ffe3ea','#ff8fab'],sh:'bag',e:'spark',a:'petal',sr:1},
+  gX0:{n:'合格だるま',c:['#ff6a5c','#c81e1e'],sh:'daruma',e:'wink',ssr:'gold'},
   hX1:{n:'まーらーハウス',c:['#ff7a4d','#c81e1e'],roof:'#e0242b',e:'spark',a:'mala',ssr:'mala'},
 });
 const SHAPE={ // 体の形・顔の高さ・頭のてっぺん
+  k:{v:{
+    sneaker:{ey:60,top:36,body:(f,d)=>`<path d="M18 82V44q0-8 8-8h20q6 0 8 6l6 10q14 4 24 12q6 6 4 18z" fill="${f}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M56 44l4-2M59 49l4-2M62 54l4-2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M72 62q10 4 13 14" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><rect x="12" y="80" width="80" height="10" rx="5" fill="#fff" stroke="#2b1d14" stroke-width="2.5"/>`},
+    boot:{ey:46,top:10,body:(f,d)=>`<path d="M28 12h38v54q0 6 8 7q14 2 14 13v4H26q-2 0-2-2V14q0-2 4-2z" fill="${f}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 18h38" stroke="#2b1d14" stroke-opacity=".25" stroke-width="4"/><rect x="22" y="88" width="68" height="6" rx="3" fill="#2b1d14" fill-opacity=".75"/>`},
+    uwa:{ey:68,top:56,body:(f,d)=>`<path d="M12 86q-2-26 16-28h40q24 2 22 28z" fill="${f}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 58q22 2 20 28h-12q2-18-8-28z" fill="${d.toe}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 86h76" stroke="${d.toe}" stroke-width="5" stroke-linecap="round"/><rect x="24" y="62" width="18" height="6" rx="2" fill="${d.toe}" opacity=".5"/>`}}},
+  g:{v:{
+    pencil:{ey:50,top:14,body:(f,d)=>`<rect x="30" y="6" width="40" height="10" rx="3" fill="#ff8fab" stroke="#2b1d14" stroke-width="2.5"/><rect x="29" y="14" width="42" height="7" fill="#cfd6de" stroke="#2b1d14" stroke-width="2.5"/><rect x="30" y="21" width="40" height="55" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><path d="M43 21v55M57 21v55" stroke="#2b1d14" stroke-opacity=".18" stroke-width="2"/><path d="M30 76l20 22 20-22z" fill="#f6d7ae" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M45 92.5l5 5.5 5-5.5z" fill="#2b1d14"/>`},
+    eraser:{ey:48,top:30,body:(f,d)=>`<rect x="16" y="30" width="68" height="60" rx="8" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><path d="M16 64h68v18q0 8-8 8H24q-8 0-8-8z" fill="#2b7bff" stroke="#2b1d14" stroke-width="2.5"/><path d="M16 64h68" stroke="#fff" stroke-width="2"/><rect x="38" y="72" width="24" height="8" rx="2" fill="#fff" opacity=".85"/>`},
+    note:{ey:52,top:12,body:(f,d)=>`<rect x="20" y="10" width="62" height="84" rx="5" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><path d="M20 15q0-5 5-5h6v84h-6q-5 0-5-5z" fill="#2b1d14" fill-opacity=".55"/><rect x="40" y="18" width="34" height="14" rx="3" fill="#fff" stroke="#2b1d14" stroke-width="2"/><path d="M44 25h22" stroke="#2b1d14" stroke-opacity=".35" stroke-width="2"/><path d="M82 30h6M82 46h6M82 62h6M82 78h6" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>`},
+    bag:{ey:72,top:22,body:(f,d)=>`<path d="M34 22q0-10 16-10t16 10" fill="none" stroke="#2b1d14" stroke-width="4"/><rect x="18" y="22" width="64" height="72" rx="12" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><path d="M18 34q0-12 12-12h40q12 0 12 12v24q-32 8-64 0z" fill="#2b1d14" fill-opacity=".22" stroke="#2b1d14" stroke-width="2.5"/><rect x="45" y="50" width="10" height="12" rx="2" fill="#ffd34d" stroke="#2b1d14" stroke-width="2"/>`},
+    daruma:{ey:48,top:10,body:(f,d)=>`<path d="M50 10c26 0 38 20 38 44 0 24-14 40-38 40S12 78 12 54c0-24 12-44 38-44z" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><ellipse cx="50" cy="50" rx="25" ry="20" fill="#fff4e2" stroke="#2b1d14" stroke-width="2.5"/><path d="M33 37q6-6 12 0M55 37q6-6 12 0" fill="none" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/><rect x="36" y="72" width="28" height="15" rx="4" fill="#ffd34d" stroke="#2b1d14" stroke-width="2"/><text x="50" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#c81e1e" font-family="sans-serif">合格</text>`}}},
   p:{ey:64,top:16,body:f=>`<path d="M26 40a24 24 0 0 1 48 0v48a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6z" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><rect x="36" y="38" width="28" height="5" rx="2.5" fill="#2b1d14"/><path d="M30 94h40" stroke="#2b1d14" stroke-width="2.5"/>`},
   c:{ey:58,top:18,body:f=>`<path d="M20 18h46l14 14v62H20z" fill="${f}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 18v14h14" fill="#00000018" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 84h40M30 89h26" stroke="#2b1d1433" stroke-width="2.5" stroke-linecap="round"/>`},
   m:{ey:46,top:12,body:f=>`<path d="M50 98C40 82 18 66 18 44a32 32 0 0 1 64 0c0 22-22 38-32 54z" fill="${f}" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>`},
@@ -2196,18 +2220,20 @@ function faceSVG(E,ey,dark){const ink='#2b1d14',eL=39,eR=61;let s='';
   return s}
 const _avFoot=avSVG;
 avSVG=function(id,size=40){const sr=id[0];if(sr==='a')return _avFoot(id,size);if(AV[id]&&AV[id].a==='mala')return malaSVG(gid(),size,'#2b1d14');
-  const d=AV[id],S=SHAPE[sr];if(!d||!S)return '';const g=gid(),ink='#2b1d14',dh=S.top-17,df=S.ey-60;
+  const d=AV[id],S0=SHAPE[sr],S=S0&&S0.v?(d&&S0.v[d.sh]):S0;if(!d||!S)return '';const g=gid(),ink='#2b1d14',dh=S.top-17,df=S.ey-60;
   let defs=`<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.c[0]}"/><stop offset="1" stop-color="${d.c[1]}"/></linearGradient>`;
   if(d.ssr==='rainbow')defs=`<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fab"/><stop offset=".3" stop-color="#ffd166"/><stop offset=".55" stop-color="#8be38a"/><stop offset=".8" stop-color="#7fd6e6"/><stop offset="1" stop-color="#b79cff"/></linearGradient>`;
   const f=`url(#${g})`,A=d.a,H=x=>`<g transform="translate(0 ${dh})">${x}</g>`,F=x=>`<g transform="translate(0 ${df})">${x}</g>`;
   let s=`<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" style="overflow:visible"><defs>${defs}</defs>`;
   if(A==='halo')s+=H(`<ellipse cx="50" cy="8" rx="20" ry="5" fill="none" stroke="#ffd34d" stroke-width="4"/>`);
   if(A==='antenna'||A==='moon')s+=H(`<path d="M50 16V3" stroke="${ink}" stroke-width="2.5"/>`+(A==='moon'?`<path d="M54 1a6 6 0 1 1-7 8 5 5 0 0 0 7-8z" fill="#ffe680"/>`:`<circle cx="50" cy="3" r="4" fill="#ff5a1f" stroke="${ink}" stroke-width="2"/>`));
+  if(A==='jet')s+=`<path d="M12 84q-12-2-10-10q4 4 10 2q-6-6 0-12q2 8 10 8z" fill="#ff8a3d" stroke="#2b1d14" stroke-width="2" stroke-linejoin="round"/><path d="M10 80q-4-2-3-5q3 2 6 1z" fill="#ffd34d"/>`;
+  if(A==='wing')s+=`<path d="M22 46q-18-6-20-22q8 6 14 4q-6-6-4-14q8 10 18 12q-4 10-8 20z" fill="#fff" stroke="#2b1d14" stroke-width="2.2" stroke-linejoin="round"/>`;
   if(A==='smoke')s+=`<path d="M70 12c-4-3 0-6 4-5 1-4 7-4 8 0 4 0 5 5 1 6" fill="#fff" stroke="${ink}" stroke-width="2"/>`;
   let body=S.body(f,d);if(A==='neon')body=body.replace(/stroke="#2b1d14" stroke-width="2.5"/g,'stroke="#39f0ff" stroke-width="3"');
   s+=body;
   if(d.ssr==='night')s+=[[34,30],[64,26],[70,58],[30,56],[50,74]].map(([x,y])=>`<path d="M${x} ${y-3}l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#fff"/>`).join('');
-  if(sr!=='h')s+=`<ellipse cx="38" cy="${S.top+20}" rx="8" ry="4.5" fill="#fff" opacity=".35"/>`;
+  if(sr!=='h'&&d.sh!=='daruma')s+=`<ellipse cx="38" cy="${S.top+20}" rx="8" ry="4.5" fill="#fff" opacity=".35"/>`;
   if(A==='petal')s+=`<path d="M74 52c4-4 9-1 7 4-1 3-5 3-7-4zM28 84c-3-4 0-8 4-6 3 1 2 5-4 6z" fill="#fff" stroke="#ff8fab" stroke-width="1.5"/>`;
   if(A==='bubble')s+=`<circle cx="84" cy="30" r="4" fill="none" stroke="#bfe6ff" stroke-width="2"/><circle cx="90" cy="20" r="2.5" fill="none" stroke="#bfe6ff" stroke-width="2"/>`;
   s+=faceSVG(d.e,S.ey,A==='neon'?'#39f0ff':ink);
@@ -2648,6 +2674,10 @@ const DESC={
   cN3:'春の新学期チラシ。読むとちょっと元気が出る。',cN4:'新しい教室のお知らせが得意。いつもフレッシュ。',cN5:'手書き風のあたたかいチラシ。ねむくなるとくるっと丸まる。',
   mN3:'集合場所に立つピン。遠くからでもよく見える。',mN4:'おいしいお店の場所をよく知っている。',mN5:'まだ誰も行っていない場所を探すのが好き。',
   hN3:'屋根がひまわり色のおうち。玄関にいつも花がかざってある。',hN4:'夕焼けの時間がいちばん好きなおうち。',hN5:'れんが造りのしっかり者。台風が来てもびくともしない。',
+  kN0:'走るのが大好き。配達ルートは全部かけ足。',kN1:'雨の日の配達担当。水たまりを見ると飛びこみたくなる。',kN2:'教室の入り口で待っている。名前はちゃんと書いてある。',
+  kR0:'おしゃれなスニーカー。ひもはいつもちょうちょ結び。',kR1:'冬の配達の相棒。マフラーで足元までぽかぽか。',kS0:'かかとからジェット噴射。坂道もひとっとび。',kX0:'伝説のランナーがはいていた靴。はくと一日中つかれない。',
+  gN0:'いつもとがっている。答えを書くのが得意。',gN1:'まちがいを消してくれるやさしい子。小さくなるのが悩み。',gN2:'ねむそうだけど、中身はびっしり。',
+  gR0:'まとめノートの達人。テスト前に人気者になる。',gR1:'毎日いっしょに学校へ。中には夢がつまっている。',gS0:'春に入学するランドセル。さくらの花びらがついてくる。',gX0:'受験生を見守るだるま。合格したらもう片方の目が開く。',
   hX1:'王家が営む、まーらーたんのおうち。屋根の下はいつもピリ辛スープでぐつぐつ。蟹団子が自慢の具。',
 };
 
