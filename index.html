@@ -672,6 +672,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 .pf-stats span{font-size:11px;color:var(--sub)}
 #memberList .item .nm{min-width:0}
 #memberList .acts{flex-direction:column;align-items:stretch}
+.mk-badge{font-style:normal;display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#d62828;border-radius:6px;padding:0 5px;margin-right:4px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -2086,6 +2087,7 @@ function tiSVG(r,size=40){const c={N:'#8a8f98',R:'#2b7bff',SR:'#9b5de5',SSR:'#e0
 
 // バッジのメダル
 const GLY={
+  target:'<circle cx="50" cy="48" r="18" fill="none" stroke="#fff" stroke-width="4"/><circle cx="50" cy="48" r="9" fill="none" stroke="#fff" stroke-width="4"/><circle cx="50" cy="48" r="3" fill="#fff"/><path d="M50 48 66 32" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="m62 28 8-2-2 8z" fill="#fff"/>',
   sheet:'<path d="M38 30h18l8 8v32H38z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M44 46h14M44 54h14M44 62h9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>',
   flame:'<path d="M50 28c10 10 16 18 16 28a16 16 0 0 1-32 0c0-7 4-12 8-15 0 6 3 9 6 9-2-8 0-15 2-22z" fill="#fff"/>',
   grid:'<g fill="#fff"><rect x="34" y="34" width="9" height="9" rx="2"/><rect x="46" y="34" width="9" height="9" rx="2" opacity=".6"/><rect x="58" y="34" width="9" height="9" rx="2"/><rect x="34" y="46" width="9" height="9" rx="2" opacity=".6"/><rect x="46" y="46" width="9" height="9" rx="2"/><rect x="58" y="46" width="9" height="9" rx="2" opacity=".6"/><rect x="34" y="58" width="9" height="9" rx="2"/><rect x="46" y="58" width="9" height="9" rx="2" opacity=".6"/><rect x="58" y="58" width="9" height="9" rx="2"/></g>',
@@ -2102,7 +2104,7 @@ const GLY={
   star:'<path d="m50 28 6.5 13.2 14.5 2.1-10.5 10.2 2.5 14.5-13-6.8-13 6.8 2.5-14.5L29 43.3l14.5-2.1z" fill="#fff"/>',
 };
 const TIER={g:['#7be08a','#2e9e48'],b:['#e8b088','#a5622f'],s:['#e6ecf2','#8a98a8'],au:['#ffe27a','#d29a00'],pt:['#bff3ff','#3aa8c4'],red:['#ffb08a','#e0412b'],tea:['#8ff0d8','#13917a'],blu:['#a8d4ff','#2b6fdc'],pur:['#d9c2ff','#7c3aed'],ink:['#5b6b8c','#1f2a44'],pk:['#ffc2d6','#e5317a']};
-const BART={f1:['sheet','g','1'],f100:['sheet','b','100'],f500:['sheet','s','500'],f1000:['sheet','au','1000'],f3000:['sheet','pt','3000'],f10000:['sheet','pur','1万'],
+const BART={mk1:['target','red',''],mk30:['target','au','30'],mkRed:['target','pk','赤'],f1:['sheet','g','1'],f100:['sheet','b','100'],f500:['sheet','s','500'],f1000:['sheet','au','1000'],f3000:['sheet','pt','3000'],f10000:['sheet','pur','1万'],
   d100:['flame','red','100'],d300:['flame','pk','300'],c10:['grid','tea','10'],c50:['grid','blu','50'],c200:['grid','pur','200'],
   k5:['feet','b','5km'],k20:['feet','s','20km'],k100:['feet','au','100km'],s3:['cal','tea','3日'],s7:['cal','pur','7日'],
   early:['sun','red',''],night:['moon','ink',''],combo:['bolt','au',''],pin:['ng','red',''],plan:['flag','tea',''],
@@ -2256,6 +2258,9 @@ const TITLES=[
   {id:'tS0',r:'SR',n:'伝説の配達人',d:'合計3000枚配る',ok:S=>S.fly>=3000},
   {id:'tS1',r:'SR',n:'地図を塗る者',d:'200マス塗る',ok:S=>S.cells>=200},
   {id:'tS3',r:'SR',n:'ガチャの申し子',d:'SSRを引き当てる',ok:S=>S.ssr>=1},
+  {id:'tM0',r:'R',n:'見込みハンター',d:'見込みエリア（赤・オレンジ）の町を5つ塗る',ok:S=>S.mkTowns.size>=5},
+  {id:'tM1',r:'SR',n:'赤い町の開拓者',d:'赤い町（AIおすすめ1〜10位）を全部1マス以上塗る',ok:S=>mkAllDone(S,10)},
+  {id:'tM2',r:'SSR',n:'見込みマスター',d:'AIおすすめ30位までの町を全部1マス以上塗る',ok:S=>mkAllDone(S,30)},
   {id:'tX0',r:'SSR',n:'ポスティング神',d:'合計1万枚配る',ok:S=>S.fly>=10000},
   {id:'tX1',r:'SSR',n:'町のすべてを知る者',d:'レベル20になる',ok:S=>S.lv>=20},
 ];
@@ -2290,6 +2295,9 @@ const BADGES=[
   {id:'combo',e:'⚡',n:'連打の達人',d:'＋10を続けて10回押した',ok:S=>S.combo>=10},
   {id:'pin',e:'🚫',n:'お断りメモ',d:'お断りピンを立てた',ok:S=>S.pins>=1},
   {id:'plan',e:'🚩',n:'有言実行',d:'予約したマスをその日に塗った',ok:S=>S.plan},
+  {id:'mk1',e:'🎯',n:'見込みエリアへ',d:'見込みエリア（赤・オレンジの町）ではじめてマスを塗った',ok:S=>S.mkCells>=1},
+  {id:'mk30',e:'🎯',n:'見込み30マス',d:'見込みエリアでちがうマスを30個塗った',ok:S=>S.mkCells>=30},
+  {id:'mkRed',e:'🎯',n:'赤い町デビュー',d:'赤い町（AIおすすめ1〜10位）でマスを塗った',ok:S=>S.mkRedCells>=1},
   {id:'g1',e:'🎰',n:'はじめてのガチャ',d:'ガチャを回した',ok:S=>S.pulls>=1},
   {id:'ssr',e:'💎',n:'SSRゲット',d:'SSRを引き当てた',ok:S=>S.ssr>=1},
   {id:'dex10',e:'📚',n:'コレクター',d:'キャラを10種類あつめた',ok:S=>S.own>=10},
@@ -2306,6 +2314,20 @@ const MS=[
   {id:'paint',lab:n=>`マスを${n}回塗る`,vals:[3,5,8],get:(S,d)=>S.paintByDay.get(d)||0},
 ];
 const MS_PT=30,MS_ALL=50;
+// ---- 見込みミッション（スカウターの見込みエリア。この校舎の町だけ数える） ----
+const MKMS=[
+  {id:'mk',lab:n=>`見込みエリア（赤・オレンジの町）で${n}マス塗る`,vals:[2,3,5],get:(S,d)=>S.mkByDay.get(d)||0},
+  {id:'mkr',lab:n=>`赤い町（AIおすすめ1〜10位）で${n}マス塗る`,vals:[1,2,3],get:(S,d)=>S.mkRedByDay.get(d)||0},
+  {id:'mkt',lab:n=>`見込みエリアの町を${n}つ回って塗る`,vals:[2,3],get:(S,d)=>(S.mkTownByDay.get(d)||new Set()).size},
+];
+const MK_PT=60,MK_CELL_RED=5,MK_CELL=3;
+const mkOn=()=>typeof mkInit==='function'&&MIKOMI&&MIKOMI.rows.length>0;
+function mkMissionOf(d){if(!mkOn())return null;let h=hash('mk'+d);const m=MKMS[h%MKMS.length];h=hash(String(h));return {...m,n:m.vals[h%m.vals.length],mk:true}}
+const mkCache=new Map();
+function mkOfPaint(p){if(!mkOn())return null;let v=mkCache.get(p.id);if(v===undefined){const a=mkAt(p.lat,p.lng);v=a&&a.rank<=30&&!mkOther(a)?a:null;mkCache.set(p.id,v)}return v}
+let mkTargets={};
+function mkAllDone(S,n){if(!mkOn())return false;const t=mkTargets[n]||(mkTargets[n]=mkInit().filter(a=>a.rank<=n&&!mkOther(a)&&a.rings.length).map(a=>a.rank));
+  return t.length>0&&t.every(r=>S.mkTowns.has(r))}
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function missionsOf(d){
   let h=hash('ms'+d);const pool=[...MS],out=[];
@@ -2322,7 +2344,7 @@ function funEvents(){
 
 function statsOf(pid,ev){
   const S={fly:0,byDay:new Map(),maxDay:0,cells:0,paints:0,newByDay:new Map(),paintByDay:new Map(),km:0,kmByDay:new Map(),pins:0,
-    early:false,night:false,plan:false,combo:0,p10ByDay:new Map(),days:new Set(),streak:0,pulls:0,ssr:0,own:0,owned:new Map(),spent:0,refund:0,av:'',ti:''};
+    early:false,night:false,mkByDay:new Map(),mkRedByDay:new Map(),mkTownByDay:new Map(),mkTowns:new Set(),mkCells:0,mkRedCells:0,mkBonus:0,plan:false,combo:0,p10ByDay:new Map(),days:new Set(),streak:0,pulls:0,ssr:0,own:0,owned:new Map(),spent:0,refund:0,av:'',ti:''};
   let run=0,last=0;
   for(const f of flyers){if(f.pid!==pid)continue;const d=dk(f.t);S.fly+=f.n;if(f.x.w&&f.n>0)S.coop=(S.coop||0)+f.n;S.byDay.set(d,(S.byDay.get(d)||0)+f.n);
     if(f.n>0){S.days.add(d);const h=new Date(f.t).getHours();if(h<8)S.early=true;if(h>=19)S.night=true}
@@ -2331,7 +2353,10 @@ function statsOf(pid,ev){
   const seen=new Set();
   for(const p of paints.filter(p=>p.pid===pid).sort((a,b)=>a.t-b.t)){
     const k=tileAt(p.lat,p.lng,19).join('/'),d=dk(p.t);S.paints++;S.paintByDay.set(d,(S.paintByDay.get(d)||0)+1);
-    if(!seen.has(k)){seen.add(k);S.newByDay.set(d,(S.newByDay.get(d)||0)+1)}
+    const isNew=!seen.has(k);if(isNew){seen.add(k);S.newByDay.set(d,(S.newByDay.get(d)||0)+1)}
+    const ma=mkOfPaint(p);if(ma){S.mkByDay.set(d,(S.mkByDay.get(d)||0)+1);if(ma.rank<=10)S.mkRedByDay.set(d,(S.mkRedByDay.get(d)||0)+1);
+      if(!S.mkTownByDay.has(d))S.mkTownByDay.set(d,new Set());S.mkTownByDay.get(d).add(ma.rank);S.mkTowns.add(ma.rank);
+      if(isNew){S.mkCells++;if(ma.rank<=10)S.mkRedCells++;S.mkBonus+=ma.rank<=10?MK_CELL_RED:MK_CELL}}
     if(!S.plan)for(const pz of [18,19,20])if(plans.has(d+'|'+pid+'|'+pz+':'+tileAt(p.lat,p.lng,pz).join('/'))){S.plan=true;break}}
   S.cells=seen.size;
   for(const t of tracks){if(t.pid!==pid)continue;let m=0;const P=t.x.p;for(let i=1;i<P.length;i++)m+=dist(P[i-1],P[i]);
@@ -2347,9 +2372,9 @@ function statsOf(pid,ev){
   if(S.av&&!S.owned.has(S.av))S.av='';
   // ミッション
   const actDays=new Set([...S.byDay.keys(),...S.paintByDay.keys(),...S.kmByDay.keys()]);
-  S.msPt=0;for(const d of actDays){const ms=missionsOf(d);let c=0;for(const m of ms)if(m.get(S,d)>=m.n){c++;S.msPt+=MS_PT}if(c===3)S.msPt+=MS_ALL}
+  S.msPt=0;for(const d of actDays){const ms=missionsOf(d);let c=0;for(const m of ms)if(m.get(S,d)>=m.n){c++;S.msPt+=MS_PT}if(c===3)S.msPt+=MS_ALL;const mm=mkMissionOf(d);if(mm&&mm.get(S,d)>=mm.n)S.msPt+=MK_PT}
   S.badges=BADGES.filter(b=>b.ok(S)).map(b=>b.id);
-  S.xp=Math.floor((S.coop||0)*.2)+2*Math.max(0,S.fly)+5*S.cells+(S.paints-S.cells)+Math.floor(S.km*10)+3*S.pins+BADGE_PT*S.badges.length+S.msPt+10*actDays.size;
+  S.xp=Math.floor((S.coop||0)*.2)+2*Math.max(0,S.fly)+5*S.cells+(S.paints-S.cells)+Math.floor(S.km*10)+3*S.pins+BADGE_PT*S.badges.length+S.msPt+S.mkBonus+10*actDays.size;
   S.pt=S.xp+S.refund-S.spent;S.lv=lvOf(S.xp);
   S.titles=TITLES.filter(t=>t.ok(S)).map(t=>t.id);if(S.ti&&!S.titles.includes(S.ti))S.ti='';
   return S}
@@ -2548,7 +2573,9 @@ function renderAch(){if(!FS)return;
     $('tiN').textContent=`${has.size} / ${TITLES.length}`}
   if(achTab==='ms'){const d=dk(Date.now()),ms=missionsOf(d);
     $('msList').innerHTML=ms.map(m=>{const v=m.get(FS,d),ok=v>=m.n;return `<div class="bar ms${ok?' ok':''}"><div class="lab"><span>${ckSVG(ok)} ${esc(m.lab(m.n))}</span><b>${Math.min(v,m.n)}${m.unit||''} / ${m.n}${m.unit||''}　+${MS_PT}pt</b></div><div class="trk"><i style="width:${Math.min(100,v/m.n*100)}%;background:${ok?'#1f9d55':'var(--pc,var(--acc))'}"></i></div></div>`}).join('')+
-      `<p class="note">3つ全部クリアでさらに +${MS_ALL}pt。ミッションは毎日0時に変わります。</p>`}
+      mkMsHTML(d)+`<p class="note">3つ全部クリアでさらに +${MS_ALL}pt。ミッションは毎日0時に変わります。見込みエリアで新しいマスを塗ると、赤い町は+${MK_CELL_RED}pt・オレンジの町は+${MK_CELL}pt（ほかの校舎の町＝点線は数えません）。</p>`}
+function mkMsHTML(d){const m=mkMissionOf(d);if(!m)return '';const v=m.get(FS,d),ok=v>=m.n;
+  return `<div class="bar ms mkms${ok?' ok':''}"><div class="lab"><span>${ckSVG(ok)} <em class="mk-badge">見込み</em>${esc(m.lab(m.n))}</span><b>${Math.min(v,m.n)} / ${m.n}　+${MK_PT}pt</b></div><div class="trk"><i style="width:${Math.min(100,v/m.n*100)}%;background:${ok?'#1f9d55':'#d62828'}"></i></div></div>`}
   if(achTab==='rank'){const rows=[...people.values()].map(p=>({p,S:statsOf(p.id,FEV)})).sort((a,b)=>b.S.xp-a.S.xp);
     const max=rows[0]?.S.xp||1,md=['#f2b705','#aeb8c2','#c98a52'];
     $('lvRank').innerHTML=rankHTML(rows.map(r=>({id:r.p.id,me:r.p.id===meId,name:r.p.name,color:colorOf(r.p.gid),n:r.S.xp,v:'Lv.'+r.S.lv,sub:r.S.ti?'〈'+TITLE.get(r.S.ti).n+'〉':grp(r.p.gid)?.name||''})),'','lv')}
@@ -2657,7 +2684,7 @@ function homeRender(){if(!FS)return;const p=me();if(!p)return;
   const goal=goals.get(monthKey())||0,total=sum(flyers.filter(f=>f.t>=monthStart()));
   $('hmGoal').textContent=goal?Math.floor(total/goal*100)+'%':'—';$('hmGoalL').textContent=goal?`${new Date().getMonth()+1}月の目標`:'目標 未設定';
   const d=dk(Date.now());
-  $('hmMs').innerHTML=missionsOf(d).map(m=>{const v=m.get(FS,d),ok=v>=m.n;return `<div class="mi${ok?' ok':''}"><span>${ckSVG(ok)} ${esc(m.lab(m.n))}</span><b>${Math.min(v,m.n)}${m.unit||''}/${m.n}${m.unit||''}</b></div>`}).join('');
+  $('hmMs').innerHTML=[...missionsOf(d),mkMissionOf(d)].filter(Boolean).map(m=>{const v=m.get(FS,d),ok=v>=m.n;return `<div class="mi${ok?' ok':''}${m.mk?' mk':''}"><span>${ckSVG(ok)} ${m.mk?'<em class="mk-badge">見込み</em>':''}${esc(m.lab(m.n))}</span><b>${Math.min(v,m.n)}${m.unit||''}/${m.n}${m.unit||''}</b></div>`}).join('');
   $('goPost').classList.toggle('rec',!!rec);$('goPostL').textContent=rec?'ルート記録中 — もどる':'ポスティングに行く'}
 const _funRender=funRender;funRender=function(){_funRender();if(document.body.classList.contains('posting'))return;homeRender()};
 function setMode(m){const post=m==='post';document.body.classList.toggle('posting',post);ls.set('fun.mode',m);
