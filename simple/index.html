@@ -229,6 +229,7 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 .mk-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px}
 @media(max-width:480px){.mk-lg{display:none}}
 .mk-rank{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 12px/1 sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.mk-rank.w3{font-size:9px;letter-spacing:-.5px}
 .mk-sub{margin:0!important;font-size:12px;color:var(--sub)}
 .mk-big{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px;font-size:14px;color:var(--sub)}
 .mk-big b{font-size:34px;line-height:1;color:var(--ink)}
@@ -395,7 +396,7 @@ body:has(#eraseBar:not([hidden]))::after{content:'';position:fixed;left:0;right:
 <dialog class="dlg" id="mkListDlg">
   <h2>見込みエリア一覧</h2>
   <p class="note" id="mkListInfo" style="margin-top:0"></p>
-  <div class="seg" id="mkSort"><button data-s="rank" class="on">AIおすすめ順</button><button data-s="grow">伸び余地順</button><button data-s="cov">塗った少ない順</button></div>
+  <div class="seg" id="mkSort"><button data-s="rank" class="on">おすすめ順</button><button data-s="grow">伸び余地順</button><button data-s="cov">未塗り順</button></div>
   <label class="witem" style="margin-bottom:8px"><input type="checkbox" id="mkOther">ほかの校舎のエリアも出す</label>
   <div class="list" id="mkList"></div>
   <div class="row"><button id="mkListClose">閉じる</button></div>
@@ -978,7 +979,7 @@ map.on('click',e=>{
   const a=assigns.get(akey);
   $('cellInfo').textContent=(c?`最後に塗った人：${nameOf(c.last.pid)}（${grp(c.last.gid)?.name||'?'}）・${ago(c.last.t)}・全部で${c.n}回`:'まだ誰も塗っていないマスです')
     +(a?`　担当：${grp(a.gid)?.name||'?'}`:'');
-  {const m=mkAt(sel.lat,sel.lng);$('cellMk').hidden=!m;if(m)$('cellMk').innerHTML=`<span class="mk-rank" style="background:${mkCol(m.rank)}">${m.rank}</span><span><b>${esc(m.name)}</b>　伸び余地 +${f1(m.grow||0)}人・${f1(m.hh)}世帯</span><span>›</span>`;sel.mk=m}
+  {const m=mkAt(sel.lat,sel.lng);$('cellMk').hidden=!m;if(m)$('cellMk').innerHTML=`<span class="mk-rank${m.rank>99?' w3':''}" style="background:${mkCol(m.rank)}">${m.rank}</span><span><b>${esc(m.name)}</b>　伸び余地 +${f1(m.grow||0)}人・${f1(m.hh)}世帯</span><span>›</span>`;sel.mk=m}
   $('cellSw').innerHTML=[...groups.values()].map(g=>`<button data-g="${esc(g.id)}"><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('');
   $('cellAs').innerHTML=[...groups.values()].map(g=>`<button data-a="${esc(g.id)}" class="${a&&a.gid===g.id?'on':''}"><i class="dot" style="background:${esc(g.color)}"></i>${esc(g.name)}</button>`).join('')
     +`<button data-a="" class="${a?'':'on'}">担当なし</button>`;
@@ -1269,7 +1270,7 @@ function renderMk(){mkLayer.clearLayers();if(!showMk)return;
   for(const a of mkInit()){if(!a.rings.length)continue;const col=mkCol(a.rank),oth=mkOther(a),top=a.rank<=60;
     L.polygon(a.rings,{pane:'mkPane',color:oth?'#6b7280':col,weight:top?2:1,opacity:top?.9:.5,dashArray:oth?'5 4':null,fillColor:col,fillOpacity:top?(a.rank<=10?.28:.2):.05,interactive:false}).addTo(mkLayer);
     if(a.rank<=30){const c=L.polygon(a.rings).getBounds().getCenter(),ctr=a.rings[0]&&!a.rings.some(g=>inRing(c.lat,c.lng,g))?a.rings[0][Math.floor(a.rings[0].length/2)]:[c.lat,c.lng];
-      L.marker(ctr,{icon:L.divIcon({className:'',html:`<div class="mk-rank" style="background:${col}">${a.rank}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),keyboard:false})
+      L.marker(ctr,{icon:L.divIcon({className:'',html:`<div class="mk-rank${a.rank>99?' w3':''}" style="background:${col}">${a.rank}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),keyboard:false})
         .on('click',()=>openMk(a)).addTo(mkLayer)}}}
 function setMk(on){showMk=on;$('mkBar').hidden=!on;$('mkBtn').classList.toggle('on',on);$('mkBtn').setAttribute('aria-pressed',on);renderMk();
   if(on){const rows=mkInit().filter(a=>!a.rings.length).length;say(`${MIKOMI.school}の見込みを表示中（数字はAIおすすめ順位。長押しで町の詳しい情報）`)}}
@@ -1296,7 +1297,7 @@ function renderMkList(){const oth=$('mkOther').checked;let L2=mkInit().filter(a=
   const cov=a=>{const c=mkCov(a);return c?c.pct:999};
   L2=L2.slice().sort(mkSortBy==='grow'?(a,b)=>(b.grow||0)-(a.grow||0)||a.rank-b.rank:mkSortBy==='cov'?(a,b)=>cov(a)-cov(b)||a.rank-b.rank:(a,b)=>a.rank-b.rank);
   $('mkListInfo').textContent=`色：赤＝AIおすすめ1〜10位、オレンジ＝〜30位、黄＝〜60位、点線＝ほかの校舎の町。${MIKOMI.school}・${MIKOMI.grade}在籍・基準日${MIKOMI.base}。伸び余地＝あと何人ふえそうか（AIの見立て）。％は最近30日に塗ったマスの割合。`;
-  $('mkList').innerHTML=L2.slice(0,120).map(a=>{const c=mkCov(a);return `<button class="mk-row" data-r="${a.rank}"><span class="mk-rank" style="background:${mkCol(a.rank)}">${a.rank}</span>
+  $('mkList').innerHTML=L2.slice(0,120).map(a=>{const c=mkCov(a);return `<button class="mk-row" data-r="${a.rank}"><span class="mk-rank${a.rank>99?' w3':''}" style="background:${mkCol(a.rank)}">${a.rank}</span>
     <span><b style="text-align:left">${esc(a.name)}</b><small>${esc(a.city)}・${f1(a.km)}km・${f1(a.hh)}世帯${mkOther(a)?'・ほかの校舎':''}</small></span>
     <b>+${f1(a.grow||0)}人<small>${c?c.pct+'%塗った':'地図なし'}</small></b></button>`}).join('')}
 $('mkListBtn').onclick=()=>{renderMkList();$('mkListDlg').showModal()};
