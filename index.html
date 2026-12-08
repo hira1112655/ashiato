@@ -255,6 +255,36 @@ body:has(#recBar:not([hidden]))::after{border-color:var(--rec);border-width:3px}
 .erasebar button{background:#fff;color:#e0412b}
 body:has(#eraseBar:not([hidden]))::after{content:'';position:fixed;left:0;right:0;top:0;bottom:var(--ph,340px);z-index:450;pointer-events:none;border:5px solid #e0412b;border-radius:0 0 8px 8px}
 #eraseBtn.on{background:#e0412b;color:#fff}
+/* チャット */
+#chatBtn{position:relative;padding:0 12px;gap:4px}
+.cbadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:#e0412b;color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:800}
+.cbadge:empty{display:none}
+dialog.chat{height:88vh;display:none;flex-direction:column;padding:14px}
+dialog.chat[open]{display:flex}
+.ch-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ch-head h2{flex:1;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-head button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 12px;font-size:14px}
+#chList{overflow:auto;flex:1;align-content:start}
+#chList .item .nm{flex:1;min-width:0}
+#chList .item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-weight:800;font-size:14px}
+.ch-n{flex:none;min-width:22px;height:22px;border-radius:11px;background:#e0412b;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px}
+#chThread{display:flex;flex-direction:column;flex:1;min-height:0}
+#chThread[hidden]{display:none}
+.ch-msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px 8px}
+.ch-day{align-self:center;font-size:11px;color:var(--sub);background:var(--soft);border-radius:10px;padding:1px 10px;margin:4px 0}
+.ch-m{display:flex;gap:6px;align-items:flex-end;max-width:86%}
+.ch-m.me{align-self:flex-end;flex-direction:row-reverse}
+.ch-m .ch-b{background:var(--soft);border-radius:16px 16px 16px 4px;padding:7px 11px;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.45}
+.ch-m.me .ch-b{background:var(--pc,var(--acc));color:#fff;border-radius:16px 16px 4px 16px}
+.ch-m .ch-b.arm{outline:3px solid #e0412b}
+.ch-m small{font-size:10px;color:var(--sub);white-space:nowrap}
+.ch-m .ch-who{display:block;font-size:11px;color:var(--sub);margin:0 0 1px 4px}
+.ch-m .rk-av{flex:none}
+.ch-form{display:flex;gap:6px;align-items:flex-end;border-top:1px solid var(--line);padding-top:8px}
+.ch-form textarea{flex:1;resize:none;min-height:44px;max-height:120px;border-radius:12px;border:1px solid var(--line);padding:10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.ch-form .btn{flex:none;min-height:44px;padding:0 16px}
+#chNote{margin:4px 0 0;font-size:11px}
 
 /* ---- あしあとクエスト ---- */
 .panel{border-top:4px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,#ff5a1f,#f2b705,#2b7bff,#9b5de5) border-box}
@@ -686,6 +716,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 <div id="map"></div>
 <div class="top">
   <button class="chip" id="who"><span class="dot" id="whoDot"></span><span id="whoName">…</span><span aria-hidden="true">▾</span></button>
+  <button class="chip" id="chatBtn" aria-label="チャット"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><b class="cbadge" id="chatBadge" data-cbadge></b></button>
   <div class="legend" id="legend"></div>
   <div class="fabs">
     <button class="fab" id="homeFab" aria-label="ホームへ" data-l="ホーム"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
@@ -713,6 +744,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
     <button class="lv" id="lvChip" aria-label="レベルとランキング">Lv.<b id="lvN">1</b></button>
     <div class="xp"><div class="lab"><span id="lvName">ルーキー</span><span id="xpTxt"></span></div><div class="trk"><i id="xpBar" style="width:0"></i></div></div>
     <button class="coin" id="coin" aria-label="ポイント（ガチャを開く）"><span id="coinI"></span> <b id="ptN">0</b></button>
+    <button class="hm-gear" id="hmChat" aria-label="チャット" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><b class="cbadge" data-cbadge></b></button>
     <button class="hm-gear" id="hmMenu" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div class="hm-stage" id="hmStage">
@@ -951,6 +983,8 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
     <div class="row"><button class="btn primary" id="admGo">ひらく</button><button id="admCancel">閉じる</button></div>
   </div>
   <div id="admBody" hidden>
+    <h3>グループ（チーム）の削除</h3>
+    <div class="list" id="admGroups"></div>
     <h3>メンバー（グループ変更・記録・削除）</h3>
     <div class="list" id="admMembers"></div>
     <div id="ghostBox" hidden>
@@ -962,6 +996,16 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
     <h3>今月の目標（チーム全体のチラシ枚数）</h3>
     <div class="add"><input type="text" inputmode="numeric" id="goalIn" placeholder="例：5000"><button class="btn" id="goalSave">決める</button></div>
     <div class="row"><button id="admEnd">管理者モードを終える</button><button id="admClose">閉じる</button></div>
+  </div>
+</dialog>
+
+<dialog class="dlg chat" id="chatDlg">
+  <div class="ch-head"><button id="chBack" hidden>‹ 戻る</button><h2 id="chTitle">チャット</h2><button id="chClose">閉じる</button></div>
+  <div class="list" id="chList"></div>
+  <div id="chThread" hidden>
+    <div class="ch-msgs" id="chMsgs"></div>
+    <form class="ch-form" id="chForm"><textarea id="chIn" rows="1" maxlength="500" placeholder="メッセージを入力"></textarea><button class="btn primary" type="submit">送信</button></form>
+    <p class="note" id="chNote"></p>
   </div>
 </dialog>
 
@@ -1088,6 +1132,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <h2 id="pfName"></h2>
   <p class="pf-grp" id="pfGrp"></p>
   <div class="pf-stats" id="pfStats"></div>
+  <div class="row"><button class="btn primary" id="pfChat">💬 メッセージを送る</button></div>
   <p class="cd-n">タップで閉じる</p>
 </dialog>
 <dialog class="dlg" id="achDlg">
@@ -1140,8 +1185,8 @@ const saveS=()=>{if(!saveST)saveST=setTimeout(saveNow,30000)};
 addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 // ---- 集計用の状態 ----
-let groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
-let seasonStart=0,seasonName='',season=null,allRec=[],ghosts=new Map();
+let oldGroups=new Map(),groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
+let seasonStart=0,seasonName='',season=null,allRec=[],ghosts=new Map(),chats=[],chatCur=null,chatMaxT=-1,chRead=null,chArm=null;
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
 const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
   lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
@@ -1156,9 +1201,10 @@ function rebuild(){
   const dead=new Set();for(const i of dels)if(!hit.has(i.id))for(const t of i.x.targets||[])dead.add(t);
   season=null;for(const i of all)if(i.k==='season'&&!dead.has(i.id)&&(!season||i.t>season.t))season=i;
   seasonStart=season?season.t:0;seasonName=season?season.name:'';allRec=[];
-  groups=new Map();people=new Map();ghosts=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];
+  groups=new Map();oldGroups=new Map();people=new Map();ghosts=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];chats=[];
   for(const i of all){if(dead.has(i.id))continue;
-    if(i.k==='group')groups.set(i.gid,{id:i.gid,name:i.name,color:okColor(i.x.color)});
+    if(i.k==='group'){const o=groups.get(i.gid)||oldGroups.get(i.gid),g={id:i.gid,name:i.name||o?.name||'',color:i.x.color?okColor(i.x.color):(o?.color||'#999999')};
+      if(i.x.hidden){groups.delete(i.gid);oldGroups.set(i.gid,g)}else{groups.set(i.gid,g);oldGroups.delete(i.gid)}}
     else if(i.k==='person'){if(i.x.hidden){people.delete(i.pid);ghosts.set(i.pid,{id:i.pid,name:i.name,gid:i.gid})}else{people.set(i.pid,{id:i.pid,name:i.name,gid:i.gid});ghosts.delete(i.pid)}}
     else if(i.k==='ftype'){if(i.x.hidden)ftypes.delete(i.x.fid);else ftypes.set(String(i.x.fid),{id:String(i.x.fid),name:i.name})}
     else if(i.k==='assign'&&i.lat!=null){const az=+i.x.z||19,key=az+':'+tileAt(i.lat,i.lng,az).join('/');
@@ -1167,13 +1213,14 @@ function rebuild(){
     else if(i.k==='flyer'){allRec.push(i);if(i.t>=seasonStart)flyers.push(i)}
     else if(i.k==='track'&&Array.isArray(i.x.p)){allRec.push(i);if(i.t>=seasonStart)tracks.push(i)}
     else if(i.k==='pin'&&i.lat!=null)pins.push(i);
+    else if(i.k==='chat'&&i.x.m&&i.x.to)chats.push(i);
     else if(i.k==='goal'&&i.x.m)goals.set(String(i.x.m),i.n);
     else if(i.k==='plan'&&i.lat!=null&&i.x.d){const pz=+i.x.z||19,key=i.x.d+'|'+i.pid+'|'+pz+':'+tileAt(i.lat,i.lng,pz).join('/');
       if(i.x.on)plans.set(key,{key,d:i.x.d,pid:i.pid,gid:i.gid,z:pz,lat:i.lat,lng:i.lng,t:i.t});else plans.delete(key)}}
   render();
 }
 const me=()=>people.get(meId);
-const grp=id=>groups.get(id);
+const grp=id=>groups.get(id)||oldGroups.get(id);
 const colorOf=gid=>grp(gid)?.color||'#999999';
 const nameOf=pid=>people.get(pid)?.name||ghosts.get(pid)?.name||'?';
 const ftName=fid=>fid?(ftypes.get(fid)?.name||'（削除した種類）'):'チラシ';
@@ -1317,6 +1364,7 @@ function renderRest(){
   if($('assignBar').hidden===false)renderAssignSel();
   if($('sumDlg').open)renderSum();
   if($('teamDlg').open)renderTeam();else if($('adminDlg').open)renderAdmin();
+  renderChat();
   if($('recDlg').open)renderRec();
   if($('setupDlg').open&&!$('step2').hidden)renderPick();
 }
@@ -1922,7 +1970,7 @@ function renderTeam(){
     <button data-fh="${esc(f.id)}">一覧から外す</button></div>`).join('')||'<p class="note" style="margin:0">まだ登録がありません（すべて「チラシ」として数えます）</p>';
   $('memberList').innerHTML=[...people.values()].map(p=>`<div class="item" data-pid="${esc(p.id)}"><i class="dot" style="background:${esc(colorOf(p.gid))}"></i>${avatarHTML(p.id)}
     <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>${esc(grp(p.gid)?.name||'')}・チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚${avatarSub(p.id)}</small></div>
-    ${p.id===meId?`<span class="acts"><button data-rec="${esc(p.id)}">記録</button><button data-move="1">グループ変更</button></span>`:''}</div>`).join('');
+    ${p.id===meId?`<span class="acts"><button data-rec="${esc(p.id)}">記録</button><button data-move="1">グループ変更</button></span>`:`<span class="acts"><button data-chat="${esc(p.id)}">💬${chUnread(p.id)?' '+chUnread(p.id):''}</button></span>`}</div>`).join('');
   if(!$('addGrpName').value)$('addGrpColor').value=PAL[groups.size%PAL.length];
   renderAdmin();
 }
@@ -1933,6 +1981,10 @@ function renderAdmin(){
     <div class="nm">${esc(p.name)}${p.id===meId?'（この端末）':''}<small>チラシ${sum(flyers.filter(f=>f.pid===p.id)).toLocaleString()}枚</small></div>
     <select data-mg="${esc(p.id)}" aria-label="${esc(p.name)}のグループ">${gopt(p.gid)}</select>
     <span class="acts"><button data-rec="${esc(p.id)}">記録</button>${p.id===meId?'':`<button class="del" data-del="${esc(p.id)}">削除</button>`}</span></div>`).join('');
+  const gs=[...groups.values()];
+  $('admGroups').innerHTML=gs.map(g=>{const n=[...people.values()].filter(p=>p.gid===g.id).length;
+    return `<div class="item"><i class="dot" style="background:${esc(g.color)}"></i><div class="nm">${esc(g.name)}<small>メンバー${n}人</small></div>${gs.length>1?`<button class="del" data-gdel="${esc(g.id)}">削除</button>`:''}</div>`}).join('')
+    +(gs.length<2?'<p class="note" style="margin:0">グループが1つだけのときは削除できません</p>':'');
   {const left=new Map();for(const i of allRec){if(people.has(i.pid)||i.t<seasonStart)continue;let r=left.get(i.pid);if(!r)left.set(i.pid,r={pid:i.pid,name:ghosts.get(i.pid)?.name||i.name||'?',gid:i.gid,fly:0,n:0});r.n++;if(i.k==='flyer')r.fly+=i.n}
    $('ghostBox').hidden=!left.size;
    $('ghostList').innerHTML=[...left.values()].map(r=>`<div class="item"><i class="dot" style="background:${esc(colorOf(r.gid))}"></i>
@@ -1950,6 +2002,17 @@ $('admMembers').addEventListener('click',e=>{const b=e.target.closest('[data-del
 for(const el of ['memberList','admMembers'])$(el).addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;e.stopPropagation();openRec(b.dataset.rec)},true);
 $('admMembers').addEventListener('change',e=>{const s=e.target.closest('[data-mg]');if(!s)return;const p=people.get(s.dataset.mg),g=grp(s.value);if(!p||!g)return;
   emit({k:'person',pid:p.id,gid:g.id,name:p.name});say(`${p.name}さんを${g.name}に移しました`)});
+let gdelArm=null;
+$('admGroups').addEventListener('click',e=>{const b=e.target.closest('[data-gdel]');if(!b)return;const g=grp(b.dataset.gdel);
+  const rest=[...groups.values()].filter(x=>x.id!==g?.id);if(!g||!groups.has(g.id)||!rest.length)return;
+  const mem=[...people.values()].filter(p=>p.gid===g.id),to=rest[0];
+  if(gdelArm!==b){if(gdelArm){gdelArm.classList.remove('arm');gdelArm.textContent='削除'}gdelArm=b;b.classList.add('arm');b.textContent='本当に削除';
+    say(`「${g.name}」を消します。${mem.length?`メンバー${mem.length}人は「${to.name}」に移ります（あとで変更できます）。`:''}これまでの記録は消えません。もう一度押すと削除`);return}
+  gdelArm=null;
+  for(const p of mem)emit({k:'person',pid:p.id,gid:to.id,name:p.name});
+  for(const a of assigns.values())if(a.gid===g.id)emit({k:'assign',lat:a.lat,lng:a.lng,gid:'',x:{z:a.z}});
+  emit({k:'group',gid:g.id,name:g.name,x:{hidden:true}});
+  say(`「${g.name}」を削除しました${mem.length?`（${mem.length}人を「${to.name}」に移動）`:''}`)});
 // ---- 管理者画面 ----
 const ADM_H='221eeab2c1aa3ae896939c1ec845ca55b40f1075f57ae59293d45b0282099a5a';
 const isAdm=()=>{try{return sessionStorage.getItem('as.adm')==='1'}catch(e){return false}};
@@ -1974,6 +2037,67 @@ $('addFt').onclick=()=>{const name=$('addFtName').value.trim();if(!name){$('addF
 $('ftList').onclick=e=>{const b=e.target.closest('[data-fh]');if(!b)return;const f=ftypes.get(b.dataset.fh);
   emit({k:'ftype',name:f?.name||'',x:{fid:b.dataset.fh,hidden:true}})};
 $('switchMe').onclick=()=>{$('teamDlg').close();openSetup(2)};
+
+// ---- チャット ----
+// 宛先 to:'all'＝全員、to:人ID＝個人。スレッドのキーは 'all' か相手の人ID
+function chThreadOf(m){return m.x.to==='all'?'all':m.pid===meId?String(m.x.to):String(m.x.to)===meId?m.pid:null}
+function chR(){if(!chRead){chRead=ls.get('as.chRead',null);if(!chRead){chRead={_0:Date.now()};ls.set('as.chRead',chRead)}}return chRead}
+function chSeen(th){const r=chR();return Math.max(r[th]||0,r._0||0)}
+function chUnread(th){const s=chSeen(th);let n=0;for(const m of chats)if(m.pid!==meId&&m.t>s&&chThreadOf(m)===th)n++;return n}
+function chMark(th){let last=0;for(const m of chats)if(chThreadOf(m)===th&&m.t>last)last=m.t;const r=chR();if(last>(r[th]||0)){r[th]=last;ls.set('as.chRead',r)}}
+function chName(th){return th==='all'?'全体チャット':nameOf(th)}
+function chTime(t){const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function chIcon(pid){const a=avatarHTML(pid);if(a)return a;const p=people.get(pid)||ghosts.get(pid);
+  return `<span class="ch-ic" style="background:${esc(colorOf(p?.gid))}">${esc((nameOf(pid)||'?').slice(0,1))}</span>`}
+function openChat(th){if(!me())return openSetup();chatCur=th||null;chArm=null;if(!$('chatDlg').open)$('chatDlg').showModal();renderChat(true);if(chatCur)setTimeout(()=>$('chIn').focus(),50);sync()}
+function renderChat(jump){
+  if(!meId)return;
+  // 届いたお知らせ（チャットを見ていないとき）
+  let top=null;for(const m of chats)if(m.pid!==meId&&chThreadOf(m)&&(!top||m.t>top.t))top=m;
+  if(top&&chatMaxT>=0&&top.t>chatMaxT&&!($('chatDlg').open&&chatCur===chThreadOf(top))&&top.t>chSeen(chThreadOf(top)))
+    say(`💬 ${top.name||nameOf(top.pid)}${top.x.to==='all'?'（全体）':''}：${String(top.x.m).slice(0,40)}`,'new');
+  if(top)chatMaxT=Math.max(chatMaxT,top.t);else if(chatMaxT<0)chatMaxT=0;
+  const dlg=$('chatDlg');
+  if(dlg.open&&chatCur)chMark(chatCur);
+  let tot=0;const ths=new Set(['all',...people.keys()]);for(const th of ths)if(th!==meId)tot+=chUnread(th);
+  for(const el of document.querySelectorAll('[data-cbadge]'))el.textContent=tot?(tot>99?'99+':tot):'';
+  if(!dlg.open)return;
+  $('chBack').hidden=!chatCur;$('chList').hidden=!!chatCur;$('chThread').hidden=!chatCur;
+  $('chTitle').textContent=chatCur?chName(chatCur):'チャット';
+  if(!chatCur){
+    const last=new Map();for(const m of chats){const th=chThreadOf(m);if(th&&(!last.has(th)||m.t>last.get(th).t))last.set(th,m)}
+    const row=(th,ic,nm,sub)=>{const n=chUnread(th),l=last.get(th);
+      return `<button class="item" data-th="${esc(th)}">${ic}<div class="nm">${esc(nm)}<small>${l?esc((l.pid===meId?'自分：':'')+String(l.x.m).replace(/\s+/g,' ')):esc(sub)}</small></div>${n?`<span class="ch-n">${n}</span>`:''}</button>`};
+    const ps=[...people.values()].filter(p=>p.id!==meId).sort((a,b)=>(last.get(b.id)?.t||0)-(last.get(a.id)?.t||0));
+    $('chList').innerHTML=row('all','<span class="ch-ic" style="background:var(--pc,var(--acc))">全</span>','全体チャット（メンバー全員）','まだメッセージはありません')
+      +'<h3 style="margin:10px 0 2px">個人チャット</h3>'+(ps.map(p=>row(p.id,chIcon(p.id),p.name,'まだメッセージはありません')).join('')||'<p class="note">ほかのメンバーがいません</p>');
+    return}
+  const box=$('chMsgs'),nearEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  const ms=chats.filter(m=>chThreadOf(m)===chatCur).sort((a,b)=>a.t-b.t).slice(-300);
+  let day='',h='';const adm=isAdm();
+  for(const m of ms){const d=new Date(m.t),dk=`${d.getMonth()+1}/${d.getDate()}`;
+    if(dk!==day){day=dk;h+=`<div class="ch-day">${dk}（${'日月火水木金土'[d.getDay()]}）</div>`}
+    const mine=m.pid===meId,can=mine||adm;
+    h+=`<div class="ch-m${mine?' me':''}">${mine?'':chIcon(m.pid)}<div>${!mine&&chatCur==='all'?`<span class="ch-who">${esc(m.name||nameOf(m.pid))}</span>`:''}<div class="ch-b"${can?` data-cd="${esc(m.id)}"`:''}>${esc(m.x.m)}</div></div><small>${chTime(m.t)}</small></div>`}
+  box.innerHTML=h||'<p class="note" style="text-align:center;margin:auto">最初のメッセージを送ってみましょう</p>';
+  if(jump||nearEnd)box.scrollTop=box.scrollHeight;
+  $('chNote').textContent=chatCur==='all'?'メンバー全員に表示されます。自分のメッセージはタップで消せます。':`${nameOf(chatCur)}さんと自分にだけ表示されます（記録はチームのスプレッドシートに残ります）。`;
+}
+$('chatBtn').onclick=()=>openChat(null);
+$('chClose').onclick=()=>$('chatDlg').close();
+$('chBack').onclick=()=>{chatCur=null;renderChat()};
+$('chList').onclick=e=>{const b=e.target.closest('[data-th]');if(b)openChat(b.dataset.th)};
+$('chForm').onsubmit=e=>{e.preventDefault();const v=$('chIn').value.trim().slice(0,500);if(!v||!chatCur)return;
+  emit({k:'chat',x:{to:chatCur,m:v}});$('chIn').value='';$('chIn').style.height='';renderChat(true)};
+$('chIn').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(t.scrollHeight+2,120)+'px'});
+$('chIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('chForm').requestSubmit()}});
+$('chMsgs').onclick=e=>{const b=e.target.closest('[data-cd]');if(!b)return;
+  if(chArm!==b){if(chArm)chArm.classList.remove('arm');chArm=b;b.classList.add('arm');say('もう一度タップすると、このメッセージを消します');return}
+  chArm=null;delIds([b.dataset.cd]);say('メッセージを消しました')};
+$('memberList').addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;e.stopPropagation();$('teamDlg').close();openChat(b.dataset.chat)},true);
+$('chatDlg').addEventListener('close',()=>{chatCur=null;chArm=null;renderChat()});
+// チャットを開いている間は早めに同期
+setInterval(()=>{if(!document.hidden&&$('chatDlg').open)sync()},5000);
 
 // ---- はじめに ----
 function openSetup(step){
@@ -2900,11 +3024,15 @@ function openPf(id){const p=people.get(id),S=statsC(id);if(!p||!S)return;const i
   $('pfGrp').innerHTML=`<i class="dot" style="background:${esc(colorOf(p.gid))}"></i> ${esc(grp(p.gid)?.name||'')}`;
   const c=(k,v)=>`<div><b>${v}</b><span>${k}</span></div>`;
   $('pfStats').innerHTML=c('レベル','Lv.'+S.lv)+c('キャラ',it?`${esc(it.name)} <small>${it.r}</small>`:'なし')+c('称号',S.ti?'〈'+esc(TITLE.get(S.ti).n)+'〉':'なし')+c('バッジ',S.badges.length+'こ')+c('図鑑',S.own+'しゅ');
+  $('pfChat').hidden=id===meId;$('pfChat').dataset.pid=id;
   $('pfDlg').showModal()}
 $('pfDlg').addEventListener('click',()=>$('pfDlg').close());
+$('pfChat').addEventListener('click',e=>{e.stopPropagation();$('pfDlg').close();openChat(e.currentTarget.dataset.pid)});
 document.addEventListener('click',e=>{if(e.target.closest('button,input,select,a'))return;
   const el=e.target.closest('.rk[data-pid],.pd[data-pid],#memberList .item[data-pid]');if(el&&el.dataset.pid)openPf(el.dataset.pid)});
 document.addEventListener('rkmore',()=>renderAch());
+
+$('hmChat').onclick=()=>openChat(null);
 }
 </script>
 </body>
