@@ -666,7 +666,9 @@ addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange
 let oldGroups=new Map(),groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
 let seasonStart=0,seasonName='',season=null,allRec=[],ghosts=new Map(),chats=[],chatCur=null,chatMaxT=-1,chRead=null,chArm=null;
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
-const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
+// シートの日時はタイムゾーン設定でずれることがあるので、IDに入っている送信時刻（端末の時計）を優先する
+const tOf=r=>{const t=+r[0],m=/^i([0-9a-z]{8})/.exec(String(r[1]));if(m){const v=parseInt(m[1],36);if(Math.abs(v-t)<2*864e5)return v}return t};
+const fromRow=r=>({t:tOf(r),id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
   lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
 let parsed=[],parsedSrc=null;
 function rebuild(){
@@ -1341,9 +1343,12 @@ function renderMk(){mkLayer.clearLayers();if(!showMk)return;
     if(a.rank<=30){const c=L.polygon(a.rings).getBounds().getCenter(),ctr=a.rings[0]&&!a.rings.some(g=>inRing(c.lat,c.lng,g))?a.rings[0][Math.floor(a.rings[0].length/2)]:[c.lat,c.lng];
       L.marker(ctr,{icon:L.divIcon({className:'',html:`<div class="mk-rank${a.rank>99?' w3':''}" style="background:${col}">${a.rank}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),keyboard:false})
         .on('click',()=>openMk(a)).addTo(mkLayer)}}}
-function setMk(on){showMk=on;$('mkBar').hidden=!on;$('mkBtn').classList.toggle('on',on);$('mkBtn').setAttribute('aria-pressed',on);renderMk();
-  if(on){const rows=mkInit().filter(a=>!a.rings.length).length;say(`${MIKOMI.school}の見込みを表示中（数字はAIおすすめ順位。長押しで町の詳しい情報）`)}}
+function setMk(on,quiet){showMk=on;ls.set('as.mk',on);$('mkBar').hidden=!on;$('mkBtn').classList.toggle('on',on);$('mkBtn').setAttribute('aria-pressed',on);renderMk();
+  if(on&&!quiet){const rows=mkInit().filter(a=>!a.rings.length).length;say(`${MIKOMI.school}の見込みを表示中（数字はAIおすすめ順位。長押しで町の詳しい情報）`)}}
 $('mkBtn').onclick=()=>setMk(!showMk);$('mkDone').onclick=()=>setMk(false);
+// 見込みは最初から表示（ボタンか「閉じる」で消すと、次からも消えたまま）
+if(ls.get('as.mk',true))setTimeout(()=>{try{setMk(true,true)}catch(e){}},0);
+$('mkDone').onclick=()=>{setMk(false);say('見込みを非表示にしました（右の地図ボタンでまた出せます）')};
 const f1=v=>v==null?'–':(+v).toLocaleString(undefined,{maximumFractionDigits:1});
 let mkCur=null;
 function openMk(a){mkCur=a;const col=mkCol(a.rank),cv=mkCov(a);
