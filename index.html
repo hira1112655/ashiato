@@ -2631,6 +2631,7 @@ function statsOf(pid,ev){
   const ds=[...S.days].sort();let cur=0,prev=null;
   for(const d of ds){const t=+new Date(d+'T12:00');cur=prev&&Math.round((t-prev)/DAY)===1?cur+1:1;prev=t;if(cur>S.streak)S.streak=cur}
   for(const g of ev){if(g.pid!==pid)continue;
+    if(g.k==='gacha'&&g.x.fix){if(g.t>=seasonStart)S.spent+=g.n;continue}
     if(g.k==='gacha'){if(g.x.free)S.freeUsed=true;S.pulls++;if(g.t>=seasonStart)S.spent+=g.n;for(const id of g.x.items||[]){const it=ITEM.get(id);if(!it)continue;
         if(S.owned.has(id)){S.owned.set(id,S.owned.get(id)+1);if(g.t>=seasonStart)S.refund+=RAR[it.r].back}else S.owned.set(id,1);if(it.r==='SSR')S.ssr++}}
     else if(g.k==='equip'){if(g.x.av!=null)S.av=g.x.av;if(g.x.ti!=null)S.ti=g.x.ti}}
@@ -2650,6 +2651,8 @@ const avOf=(S,sz=20)=>S&&S.av?`<span class="avi">${avSVG(S.av,sz)}</span>`:'';
 function funRender(){
   FEV=funEvents();if(!meId||!people.has(meId))return;
   FS=statsOf(meId,FEV);
+  // 計算方法の変更などでポイントがマイナスになったら、0に戻す補正を1回だけ記録する
+  if(FS.pt<0&&lastSync&&server.rows.length&&Date.now()-(funRender.fixAt||0)>120000&&!queue.some(q=>q.k==='gacha'&&parseX(q.x).fix)){funRender.fixAt=Date.now();emit({k:'gacha',n:FS.pt,x:{items:[],fix:1}});return}
   const l=FS.lv,a=lvNeed(l),b=lvNeed(l+1);
   countTo('lvN',l);countTo('ptN',FS.pt);
   $('lvName').textContent=LVNAME(l);
