@@ -285,6 +285,17 @@ dialog.chat[open]{display:flex}
 .ch-form textarea{flex:1;resize:none;min-height:44px;max-height:120px;border-radius:12px;border:1px solid var(--line);padding:10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
 .ch-form .btn{flex:none;min-height:44px;padding:0 16px}
 #chNote{margin:4px 0 0;font-size:11px}
+.ch-form .ch-loc{flex:none;width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:20px;padding:0}
+.ch-map{display:flex;align-items:center;gap:6px;margin-top:6px;width:100%;min-height:40px;border:0;border-radius:10px;padding:6px 10px;background:#fff;color:#1b1410;font:inherit;font-size:13px;font-weight:700;text-align:left;box-shadow:0 1px 4px #0002}
+.locbar{background:#2b6fdc;color:#fff}
+.locbar button{background:#fff;color:#2b6fdc}
+.locbar button+button{background:transparent;color:#fff;border:1px solid #fff8}
+body.picking .mkbar,body.picking .viewbar{display:none!important}
+#locCross{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:540;pointer-events:none}
+#locCross::before,#locCross::after{content:"";position:absolute;background:#2b6fdc;box-shadow:0 0 0 2px #fff}
+#locCross::before{left:20px;top:0;width:4px;height:44px}#locCross::after{top:20px;left:0;height:4px;width:44px}
+.ch-pin{background:#2b6fdc;color:#fff;border:0;border-radius:10px;font-weight:800;font-size:13px;padding:4px 8px;box-shadow:0 2px 6px #0004}
+.ch-pin::before{border-top-color:#2b6fdc!important}
 </style>
 </head>
 <body>
@@ -307,6 +318,8 @@ dialog.chat[open]{display:flex}
 <div class="banner erasebar" id="eraseBar" hidden>🧽 消しゴム中 <button id="eraseDone">終わる</button></div>
 <div class="banner planbar" id="planBar" hidden>🚩 予約モード中：行くマスをタップ <button id="planDone">終わる</button></div>
 <div class="banner assignbar" id="assignBar" hidden>担当エリアモード中 <select id="assignG"></select><button id="assignDone">完了</button></div>
+<div class="banner locbar" id="locBar" hidden>📍 ＋に合わせる <button id="locSend">送る</button><button id="locCancel">やめる</button></div>
+<div id="locCross" hidden></div>
 <div class="banner viewbar" id="viewBar" hidden>👤 自分の記録だけ表示中 <button id="viewAll">全員を表示</button></div>
 <button id="paintUndo" hidden>↩ 今塗ったマスを取り消す</button>
 <div id="dark" hidden><small>ルート記録中</small><b id="darkDist">0m</b><small id="darkTime">0分</small><small>ダブルタップで戻る</small></div>
@@ -543,7 +556,7 @@ dialog.chat[open]{display:flex}
   <div class="list" id="chList"></div>
   <div id="chThread" hidden>
     <div class="ch-msgs" id="chMsgs"></div>
-    <form class="ch-form" id="chForm"><textarea id="chIn" rows="1" maxlength="500" placeholder="メッセージを入力"></textarea><button class="btn primary" type="submit">送信</button></form>
+    <form class="ch-form" id="chForm"><button type="button" class="ch-loc" id="chLoc" aria-label="地図の場所を送る">📍</button><textarea id="chIn" rows="1" maxlength="500" placeholder="メッセージを入力"></textarea><button class="btn primary" type="submit">送信</button></form>
     <p class="note" id="chNote"></p>
   </div>
 </dialog>
@@ -1365,7 +1378,7 @@ function openMk(a){mkCur=a;const col=mkCol(a.rank),cv=mkCov(a);
   $('mkWhy').textContent=`この校舎の町とした理由：${a.why||'–'}。データ：HSポスティングスカウター（${MIKOMI.school}・${MIKOMI.grade}・基準日${MIKOMI.base}）`;
   $('mkGo').hidden=!a.b;if(!$('mkDlg').open)$('mkDlg').showModal()}
 $('mkClose').onclick=()=>$('mkDlg').close();
-$('mkGo').onclick=()=>{const a=mkCur;$('mkDlg').close();if(!a||!a.b)return;if(!showMk)setMk(true);if(document.body.classList.contains('home')&&typeof setMode==='function')setMode('post');map.fitBounds(a.b,{padding:[30,30],maxZoom:17})};
+$('mkGo').onclick=()=>{const a=mkCur;$('mkDlg').close();if(!a||!a.b)return;if(!showMk)setMk(true);chToMap();setTimeout(()=>map.fitBounds(a.b,{padding:[30,30],maxZoom:17}),80)};
 let mkSortBy='rank';
 function renderMkList(){const oth=$('mkOther').checked;let L2=mkInit().filter(a=>oth||!mkOther(a));
   const cov=a=>{const c=mkCov(a);return c?c.pct:999};
@@ -1561,7 +1574,7 @@ function renderChat(jump){
   for(const m of ms){const d=new Date(m.t),dk=`${d.getMonth()+1}/${d.getDate()}`;
     if(dk!==day){day=dk;h+=`<div class="ch-day">${dk}（${'日月火水木金土'[d.getDay()]}）</div>`}
     const mine=m.pid===meId,can=mine||adm;
-    h+=`<div class="ch-m${mine?' me':''}">${mine?'':chIcon(m.pid)}<div>${!mine&&chatCur==='all'?`<span class="ch-who">${esc(m.name||nameOf(m.pid))}</span>`:''}<div class="ch-b"${can?` data-cd="${esc(m.id)}"`:''}>${esc(m.x.m)}</div></div><small>${chTime(m.t)}</small></div>`}
+    h+=`<div class="ch-m${mine?' me':''}">${mine?'':chIcon(m.pid)}<div>${!mine&&chatCur==='all'?`<span class="ch-who">${esc(m.name||nameOf(m.pid))}</span>`:''}<div class="ch-b"${can?` data-cd="${esc(m.id)}"`:''}>${esc(m.x.m)}${m.lat!=null&&m.lng!=null?`<button class="ch-map" data-loc="${esc(m.id)}">🗺️ ${esc(m.x.pl?m.x.pl+'あたり':'地図で見る')} ›</button>`:''}</div></div><small>${chTime(m.t)}</small></div>`}
   box.innerHTML=h||'<p class="note" style="text-align:center;margin:auto">最初のメッセージを送ってみましょう</p>';
   if(jump||nearEnd)box.scrollTop=box.scrollHeight;
   $('chNote').textContent=chatCur==='all'?'メンバー全員に表示されます。自分のメッセージはタップで消せます。':`${nameOf(chatCur)}さんと自分にだけ表示されます（記録はチームのスプレッドシートに残ります）。`;
@@ -1574,11 +1587,28 @@ $('chForm').onsubmit=e=>{e.preventDefault();const v=$('chIn').value.trim().slice
   emit({k:'chat',x:{to:chatCur,m:v}});$('chIn').value='';$('chIn').style.height='';renderChat(true)};
 $('chIn').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(t.scrollHeight+2,120)+'px'});
 $('chIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('chForm').requestSubmit()}});
-$('chMsgs').onclick=e=>{const b=e.target.closest('[data-cd]');if(!b)return;
+$('chMsgs').onclick=e=>{const lb=e.target.closest('[data-loc]');if(lb){const m=chats.find(x=>x.id===lb.dataset.loc);if(m)chShowLoc(m);return}
+  const b=e.target.closest('[data-cd]');if(!b)return;
   if(chArm!==b){if(chArm)chArm.classList.remove('arm');chArm=b;b.classList.add('arm');say('もう一度タップすると、このメッセージを消します');return}
   chArm=null;delIds([b.dataset.cd]);say('メッセージを消しました')};
 $('memberList').addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;e.stopPropagation();$('teamDlg').close();openChat(b.dataset.chat)},true);
 $('chatDlg').addEventListener('close',()=>{chatCur=null;chArm=null;renderChat()});
+// ---- チャットで地図の場所を送る ----
+let locPick=null,chPinL=null;
+function chToMap(){if(typeof setMode==='function'&&document.getElementById('home')&&!document.body.classList.contains('posting'))setMode('post')}
+$('chLoc').onclick=()=>{if(!chatCur)return;locPick={th:chatCur,m:$('chIn').value.trim().slice(0,500)};$('chatDlg').close();chToMap();
+  document.body.classList.add('picking');$('locBar').hidden=false;setTimeout(()=>{map.invalidateSize();const r=map.getContainer().getBoundingClientRect(),c=$('locCross');c.style.top=(r.top+r.height/2)+'px';c.style.left=(r.left+r.width/2)+'px';c.hidden=false},120);
+  say('地図を動かして、送りたい場所を＋に合わせてください')};
+function locEnd(){document.body.classList.remove('picking');$('locBar').hidden=true;$('locCross').hidden=true;const th=locPick?.th;locPick=null;return th}
+$('locCancel').onclick=()=>{const th=locEnd();if(th)openChat(th)};
+$('locSend').onclick=()=>{const p=locPick;if(!p)return;const c=map.getCenter();let pl='';try{const a=mkAt(c.lat,c.lng);if(a)pl=a.name}catch(e){}
+  emit({k:'chat',lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),x:{to:p.th,m:p.m||'📍この場所を見て',pl}});$('chIn').value='';locEnd();openChat(p.th)};
+function chShowLoc(m){$('chatDlg').close();chToMap();
+  setTimeout(()=>{map.invalidateSize();map.setView([m.lat,m.lng],Math.max(map.getZoom(),17));
+    if(chPinL)chPinL.remove();
+    chPinL=L.circleMarker([m.lat,m.lng],{radius:11,color:'#fff',weight:3,fillColor:'#2b6fdc',fillOpacity:1}).addTo(map)
+      .bindTooltip(`${esc(m.name||nameOf(m.pid))}：${esc(String(m.x.m).slice(0,30))}`,{permanent:true,direction:'top',offset:[0,-12],className:'ch-pin'});
+    clearTimeout(chShowLoc.t);chShowLoc.t=setTimeout(()=>{if(chPinL){chPinL.remove();chPinL=null}},60000)},80)}
 // チャットを開いている間は早めに同期
 setInterval(()=>{if(!document.hidden&&$('chatDlg').open)sync()},5000);
 
