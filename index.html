@@ -594,6 +594,10 @@ body.posting #home{display:none}
 .hm-rays{width:calc(var(--cs) + 170px);height:calc(var(--cs) + 170px);margin-left:calc((var(--cs) + 170px) / -2);bottom:calc(58px + var(--cs) / 2 - (var(--cs) + 170px) / 2)}
 .hm-bubble{bottom:calc(var(--cs) + 30px)}
 .hm-shadow{width:calc(var(--cs) * .95)}
+
+.hm-cards .hm-sub{display:block;font-size:10.5px;font-weight:800;color:var(--ink2);opacity:.75;margin:-1px 0 1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm-cards [role=button]{cursor:pointer}
+.hm-cards [role=button]:active{transform:translateY(2px)}
 /* ---- ゲームっぽい見た目 ---- */
 /* 6. 地図の彩度を上げる */
 .tiles-soft{filter:saturate(1.35) brightness(1.03) contrast(1.04)}
@@ -756,8 +760,8 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   </div>
   <div class="hm-cards">
     <div><b id="hmToday">0</b><span>今日のチラシ</span></div>
-    <div><b id="hmRank">—</b><span>今週の順位</span></div>
-    <div><b id="hmGoal">—</b><span id="hmGoalL">今月の目標</span></div>
+    <div id="hmRankC" role="button" tabindex="0"><b id="hmRank">—</b><small class="hm-sub" id="hmRankS"></small><span>今週の順位</span></div>
+    <div id="hmGoalC" role="button" tabindex="0"><b id="hmGoal">—</b><small class="hm-sub" id="hmGoalS"></small><span id="hmGoalL">今月の目標</span></div>
   </div>
   <button class="hm-ms" id="missionLine" aria-expanded="false"><div class="hm-msh"><span><span id="mIco"></span> 今日のミッション <i class="hm-caret">▾</i></span><b id="msDone">0/3</b></div><div id="hmMs"></div></button>
   <button class="hm-free" id="hmFree" hidden><span id="hmFreeI"></span> はじめてのガチャが<b>無料</b>！ タップで回す</button>
@@ -1188,7 +1192,9 @@ addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange
 let oldGroups=new Map(),groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
 let seasonStart=0,seasonName='',season=null,allRec=[],ghosts=new Map(),chats=[],chatCur=null,chatMaxT=-1,chRead=null,chArm=null;
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
-const fromRow=r=>({t:+r[0],id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
+// シートの日時はタイムゾーン設定でずれることがあるので、IDに入っている送信時刻（端末の時計）を優先する
+const tOf=r=>{const t=+r[0],m=/^i([0-9a-z]{8})/.exec(String(r[1]));if(m){const v=parseInt(m[1],36);if(Math.abs(v-t)<2*864e5)return v}return t};
+const fromRow=r=>({t:tOf(r),id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
   lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
 let parsed=[],parsedSrc=null;
 function rebuild(){
@@ -1863,9 +1869,12 @@ function renderMk(){mkLayer.clearLayers();if(!showMk)return;
     if(a.rank<=30){const c=L.polygon(a.rings).getBounds().getCenter(),ctr=a.rings[0]&&!a.rings.some(g=>inRing(c.lat,c.lng,g))?a.rings[0][Math.floor(a.rings[0].length/2)]:[c.lat,c.lng];
       L.marker(ctr,{icon:L.divIcon({className:'',html:`<div class="mk-rank${a.rank>99?' w3':''}" style="background:${col}">${a.rank}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),keyboard:false})
         .on('click',()=>openMk(a)).addTo(mkLayer)}}}
-function setMk(on){showMk=on;$('mkBar').hidden=!on;$('mkBtn').classList.toggle('on',on);$('mkBtn').setAttribute('aria-pressed',on);renderMk();
-  if(on){const rows=mkInit().filter(a=>!a.rings.length).length;say(`${MIKOMI.school}の見込みを表示中（数字はAIおすすめ順位。長押しで町の詳しい情報）`)}}
+function setMk(on,quiet){showMk=on;ls.set('as.mk',on);$('mkBar').hidden=!on;$('mkBtn').classList.toggle('on',on);$('mkBtn').setAttribute('aria-pressed',on);renderMk();
+  if(on&&!quiet){const rows=mkInit().filter(a=>!a.rings.length).length;say(`${MIKOMI.school}の見込みを表示中（数字はAIおすすめ順位。長押しで町の詳しい情報）`)}}
 $('mkBtn').onclick=()=>setMk(!showMk);$('mkDone').onclick=()=>setMk(false);
+// 見込みは最初から表示（ボタンか「閉じる」で消すと、次からも消えたまま）
+if(ls.get('as.mk',true))setTimeout(()=>{try{setMk(true,true)}catch(e){}},0);
+$('mkDone').onclick=()=>{setMk(false);say('見込みを非表示にしました（右の地図ボタンでまた出せます）')};
 const f1=v=>v==null?'–':(+v).toLocaleString(undefined,{maximumFractionDigits:1});
 let mkCur=null;
 function openMk(a){mkCur=a;const col=mkCol(a.rank),cv=mkCov(a);
@@ -2902,8 +2911,10 @@ function homeRender(){if(!FS)return;const p=me();if(!p)return;
   const t0=day0();
   $('hmToday').textContent=sum(flyers.filter(f=>f.pid===meId&&f.t>=+t0)).toLocaleString();
   const w=flyers.filter(f=>f.t>=weekStart()),pr=rankOf(w,f=>f.pid,meId);$('hmRank').textContent=pr?pr+'位':'—';
+  {const m=new Map();for(const f of w)m.set(f.pid,(m.get(f.pid)||0)+f.n);const mine=m.get(meId)||0,nP=[...m.values()].filter(v=>v>0).length;
+   $('hmRankS').textContent=pr?`${nP}人中・${mine.toLocaleString()}枚`:'まだ0枚';}
   const goal=goals.get(monthKey())||0,total=sum(flyers.filter(f=>f.t>=monthStart()));
-  $('hmGoal').textContent=goal?Math.floor(total/goal*100)+'%':'—';$('hmGoalL').textContent=goal?`${new Date().getMonth()+1}月の目標`:'目標 未設定';
+  $('hmGoal').textContent=goal?Math.floor(total/goal*100)+'%':'—';$('hmGoalS').textContent=goal?`${total.toLocaleString()}/${goal.toLocaleString()}枚`:`${total.toLocaleString()}枚`;$('hmGoalL').textContent=goal?`${new Date().getMonth()+1}月の目標`:'目標 未設定';
   const d=dk(Date.now());
   $('hmMs').innerHTML=[...missionsOf(d),mkMissionOf(d)].filter(Boolean).map(m=>{const v=m.get(FS,d),ok=v>=m.n;return `<div class="mi${ok?' ok':''}${m.mk?' mk':''}"><span>${ckSVG(ok)} ${m.mk?'<em class="mk-badge">見込み</em>':''}${esc(m.lab(m.n))}</span><b>${Math.min(v,m.n)}${m.unit||''}/${m.n}${m.unit||''}</b></div>`}).join('');
   $('goPost').classList.toggle('rec',!!rec);$('goPostL').textContent=rec?'ルート記録中 — もどる':'ポスティングに行く'}
@@ -2930,6 +2941,17 @@ $('hmFree').onclick=()=>{$('openGacha').onclick();setTimeout(()=>pull(1,true),25
 const _homeRenderF=homeRender;homeRender=function(){_homeRenderF();if(FS&&FS.freeUsed)$('hmFree').hidden=true;setTimeout(freeCheck,600)};
 setAppIcon();
 setMode(rec?'post':'home');
+
+// 目標・順位カードをタップでくわしく
+function hmGoalInfo(){const goal=goals.get(monthKey())||0,total=sum(flyers.filter(f=>f.t>=monthStart())),mo=new Date().getMonth()+1,mine=sum(flyers.filter(f=>f.t>=monthStart()&&f.pid===meId));
+  if(!goal)return say(`${mo}月はチーム全体で${total.toLocaleString()}枚（自分 ${mine.toLocaleString()}枚）。目標は管理者画面で決められます`);
+  const left=goal-total,dl=new Date(new Date().getFullYear(),mo,1)-Date.now(),days=Math.max(1,Math.ceil(dl/864e5));
+  say(left>0?`${mo}月の目標 ${goal.toLocaleString()}枚中 ${total.toLocaleString()}枚（自分 ${mine.toLocaleString()}枚）。あと${left.toLocaleString()}枚、1日${Math.ceil(left/days).toLocaleString()}枚ペース`:`${mo}月の目標 ${goal.toLocaleString()}枚を達成！ いま${total.toLocaleString()}枚（自分 ${mine.toLocaleString()}枚）`)}
+function hmRankInfo(){const w=flyers.filter(f=>f.t>=weekStart()),m=new Map();for(const f of w)m.set(f.pid,(m.get(f.pid)||0)+f.n);
+  const L=[...m.entries()].filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),i=L.findIndex(e=>e[0]===meId);
+  if(i<0)return say(`今週はまだ配っていません。1位は${L[0]?`${nameOf(L[0][0])}さん ${L[0][1].toLocaleString()}枚`:'まだいません'}`);
+  say(i===0?`今週1位！ ${L[0][1].toLocaleString()}枚${L[1]?`（2位と${(L[0][1]-L[1][1]).toLocaleString()}枚差）`:''}`:`今週${i+1}位・${L[i][1].toLocaleString()}枚。${i}位の${nameOf(L[i-1][0])}さんまであと${(L[i-1][1]-L[i][1]+1).toLocaleString()}枚`)}
+for(const [id,fn] of [['hmGoalC',hmGoalInfo],['hmRankC',hmRankInfo]]){$(id).addEventListener('click',fn);$(id).addEventListener('keydown',e=>{if(e.key==='Enter')fn()})}
 
 
 // ===================== ゲームっぽい見た目・演出 =====================
