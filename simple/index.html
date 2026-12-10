@@ -34,6 +34,16 @@ button,input,select{font:inherit;color:inherit}
 .recbar{background:var(--rec);color:#fff}
 .recbar button{background:#fff;color:var(--rec)}
 .planbar{background:#1f7a4d;color:#fff}
+.drawbar{background:#7a3fd1;color:#fff;flex-wrap:wrap;width:min(370px,calc(100vw - 24px));box-sizing:border-box;white-space:normal;justify-content:center;row-gap:6px}
+.drawbar b{font-variant-numeric:tabular-nums}
+.drawbar button{background:#fff;color:#7a3fd1}
+.drawbar button.ghost{background:transparent;color:#fff;border:1px solid #fff8}
+.acts{position:relative}
+.fld{display:block;font-size:13px;font-weight:700;margin:8px 0;color:var(--sub,#666)}
+.fld input{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:46px;font:inherit;font-size:16px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:var(--ink,#222)}
+#drawRoute{position:absolute;right:8px;bottom:9px;width:40px;height:40px;border-radius:12px;border:2px solid #fff8;background:#ffffff26;color:#fff;font-size:18px;padding:0;display:grid;place-items:center}
+#rec.on~#drawRoute{display:none}
+body.drawing .mkbar,body.drawing .viewbar{display:none!important}
 .planbar button{background:#fff;color:#1f7a4d}
 .planlab{font:700 12px/1.2 sans-serif;background:#fff;color:#1b1410;border-radius:10px;padding:3px 7px;box-shadow:0 1px 4px #0005;white-space:nowrap;border:2px solid var(--c,#1f7a4d)}
 .assignbar{background:var(--ink);color:var(--bg);top:calc(env(safe-area-inset-top) + 66px)}
@@ -316,6 +326,7 @@ body.picking .mkbar,body.picking .viewbar{display:none!important}
 <div class="banner recbar" id="recBar" hidden>● 記録中 <span id="recDist">0m</span><button id="darkBtn">画面を暗く</button></div>
 <div class="banner mkbar" id="mkBar" hidden>見込み <span class="mk-lg"><i style="background:#d62828"></i>1〜10位<i style="background:#f77f00"></i>〜30位<i style="background:#f2c14e"></i>〜60位</span><button id="mkListBtn">一覧</button><button id="mkDone">閉じる</button></div>
 <div class="banner erasebar" id="eraseBar" hidden>🧽 消しゴム中 <button id="eraseDone">終わる</button></div>
+<div class="banner drawbar" id="drawBar" hidden>✏️ 歩いた道を順にタップ <b id="drawInfo">0m</b><button class="ghost" id="drawUndo">1つ戻す</button><button id="drawDone">完了</button><button class="ghost" id="drawCancel">やめる</button></div>
 <div class="banner planbar" id="planBar" hidden>🚩 予約モード中：行くマスをタップ <button id="planDone">終わる</button></div>
 <div class="banner assignbar" id="assignBar" hidden>担当エリアモード中 <select id="assignG"></select><button id="assignDone">完了</button></div>
 <div class="banner locbar" id="locBar" hidden>📍 ＋に合わせる <button id="locSend">送る</button><button id="locCancel">やめる</button></div>
@@ -346,6 +357,7 @@ body.picking .mkbar,body.picking .viewbar{display:none!important}
   <div class="acts">
     <button class="big" id="paint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 0 5-1.5 5-4a3 3 0 0 0-3-3c-2 0-3 1.5-3 3.5V20z"/><path d="m9 13 10-10 2 2-10 10"/></svg><span>ここを塗る</span></button>
     <button class="big" id="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span>ルート記録<small class="st">押すと開始</small></span></button>
+    <button id="drawRoute" aria-label="ルートをあとから描く" title="あとから描く">✏️</button>
   </div>
   <div class="tabs">
     <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>1つ戻す</button>
@@ -561,6 +573,16 @@ body.picking .mkbar,body.picking .viewbar{display:none!important}
   </div>
 </dialog>
 
+<dialog class="dlg" id="drawDlg">
+  <h2>いつ歩いたルート？</h2>
+  <p class="dl-big" id="drawSum"></p>
+  <label class="fld">日付<input type="date" id="drawDate"></label>
+  <div class="row" style="gap:8px"><label class="fld" style="flex:1">歩きはじめ<input type="time" id="drawFrom"></label><label class="fld" style="flex:1">歩きおわり<input type="time" id="drawTo"></label></div>
+  <p class="note" id="drawErr" style="color:#c0392b"></p>
+  <div class="row"><button class="btn primary" id="drawSave">保存する</button></div>
+  <div class="row"><button id="drawBack">戻って描き足す</button></div>
+</dialog>
+
 <dialog class="dlg" id="stopDlg">
   <h2>ルート記録を止めますか？</h2>
   <p class="dl-big" id="stopInfo"></p>
@@ -681,8 +703,8 @@ let seasonStart=0,seasonName='',season=null,allRec=[],ghosts=new Map(),chats=[],
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
 // シートの日時はタイムゾーン設定でずれることがあるので、IDに入っている送信時刻（端末の時計）を優先する
 const tOf=r=>{const t=+r[0],m=/^i([0-9a-z]{8})/.exec(String(r[1]));if(m){const v=parseInt(m[1],36);if(Math.abs(v-t)<2*864e5)return v}return t};
-const fromRow=r=>({t:tOf(r),id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
-  lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x:parseX(r[9])});
+const fromRow=r=>{const x=parseX(r[9]);return {t:x.at?+x.at:tOf(r),id:String(r[1]),k:String(r[2]),name:String(r[3]??''),pid:String(r[4]??''),gid:String(r[5]??''),n:Number(r[6])||0,
+  lat:r[7]===''||r[7]==null?null:+r[7],lng:r[8]===''||r[8]==null?null:+r[8],x}};
 let parsed=[],parsedSrc=null;
 function rebuild(){
   if(parsedSrc!==server.rows||parsed.length>server.rows.length){parsed=[];parsedSrc=server.rows}
@@ -830,7 +852,7 @@ function drawMap(mine){
   }
   for(const t of mine?tracks.filter(t=>t.pid===meId):tracks)
   {L.polyline(t.x.p,{color:colorOf(t.gid),weight:5,opacity:.3+.6*fade(t.t),lineCap:'round',lineJoin:'round',interactive:false}).addTo(trackLayer);
-    L.polyline(t.x.p,{color:'#000',weight:22,opacity:0,interactive:true,bubblingMouseEvents:false}).on('click',e=>{L.DomEvent.stop(e);if(eraseMode){delIds([t.id]);undoDel('ルートを元に戻しました');say('ルートを消しました');return}if(!planMode&&!assignMode)openRoute(t)}).addTo(trackLayer)}
+    L.polyline(t.x.p,{color:'#000',weight:22,opacity:0,interactive:true,bubblingMouseEvents:false}).on('click',e=>{L.DomEvent.stop(e);if(rdraw){drawAdd(e.latlng);return}if(eraseMode){delIds([t.id]);undoDel('ルートを元に戻しました');say('ルートを消しました');return}if(!planMode&&!assignMode)openRoute(t)}).addTo(trackLayer)}
   for(const p of pins)L.marker([p.lat,p.lng],{icon:ngIcon,keyboard:false}).on('click',e=>{L.DomEvent.stop(e);openPin(p)}).addTo(pinLayer);
   renderGap();
 }
@@ -993,6 +1015,35 @@ $('rec').onclick=()=>{
   if(!rec){startRec();return}
   updRec();$('stopInfo').textContent=`${$('recDist').textContent}・${$('darkTime').textContent}`;$('stopDlg').showModal()};
 $('stopYes').onclick=()=>stopRec();
+// ---- ルートをあとから描く ----
+let rdraw=null;
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,hmOf=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
+function drawLen(){let m=0;for(let i=1;i<rdraw.pts.length;i++)m+=dist(rdraw.pts[i-1],rdraw.pts[i]);return m}
+function drawUpd(){rdraw.line.setLatLngs(rdraw.pts);rdraw.dots.clearLayers();
+  rdraw.pts.forEach((p,i)=>L.circleMarker(p,{radius:i===rdraw.pts.length-1?7:4,color:'#fff',weight:2,fillColor:'#7a3fd1',fillOpacity:1,interactive:false}).addTo(rdraw.dots));
+  $('drawInfo').textContent=fmtDist(drawLen())}
+function drawAdd(ll){if(rdraw.pts.length>=400)return say('これ以上は点を増やせません。いったん保存してください');rdraw.pts.push([+ll.lat.toFixed(5),+ll.lng.toFixed(5)]);drawUpd();if(navigator.vibrate)navigator.vibrate(8)}
+function drawStart(){if(!me())return openSetup();if(rec)return say('ルート記録中は使えません');
+  if(eraseMode)setEraseMode(false);if(planMode)setPlanMode(false);if(typeof chToMap==='function')chToMap();
+  rdraw={pts:[],line:L.polyline([],{color:colorOf(me().gid),weight:6,opacity:.9,lineCap:'round',interactive:false}).addTo(map),dots:L.layerGroup().addTo(map)};
+  document.body.classList.add('drawing');$('drawBar').hidden=false;drawUpd();
+  say('歩いた道に沿って、曲がり角ごとに地図をタップしてください')}
+function drawEnd(){if(!rdraw)return;rdraw.line.remove();rdraw.dots.remove();rdraw=null;document.body.classList.remove('drawing');$('drawBar').hidden=true}
+$('drawRoute').onclick=drawStart;
+$('drawUndo').onclick=()=>{if(rdraw&&rdraw.pts.length){rdraw.pts.pop();drawUpd()}};
+$('drawCancel').onclick=()=>{drawEnd();say('描くのをやめました')};
+$('drawDone').onclick=()=>{if(!rdraw)return;if(rdraw.pts.length<2)return say('2か所以上タップしてください');
+  const m=drawLen(),now=new Date(),mins=Math.max(5,Math.round(m/70/5)*5),st=new Date(now-mins*60000);
+  $('drawSum').textContent=fmtDist(m);$('drawDate').value=ymd(now);$('drawDate').max=ymd(now);$('drawFrom').value=hmOf(st);$('drawTo').value=hmOf(now);$('drawErr').textContent='';
+  $('drawDlg').showModal()};
+$('drawBack').onclick=()=>$('drawDlg').close();
+$('drawSave').onclick=()=>{if(!rdraw)return $('drawDlg').close();const d=$('drawDate').value,a=$('drawFrom').value,b=$('drawTo').value;
+  if(!d||!a||!b){$('drawErr').textContent='日付と時刻を入れてください';return}
+  const ts=+new Date(d+'T'+a),te=+new Date(d+'T'+b);
+  if(!(te>ts)){$('drawErr').textContent='歩きおわりは、歩きはじめより後にしてください';return}
+  if(te>Date.now()+5*60000){$('drawErr').textContent='これから先の時刻は入れられません';return}
+  const m=drawLen();emit({k:'track',t:te,x:{p:rdraw.pts,s:ts,m:1,at:te}});
+  $('drawDlg').close();drawEnd();say(`ルートを追加しました（${fmtDist(m)}）`)};
 $('stopNo').onclick=()=>$('stopDlg').close();
 // 画面の外側をタップするとダイアログを閉じる
 document.querySelectorAll('dialog.dlg').forEach(dl=>dl.addEventListener('click',e=>{
@@ -1048,6 +1099,7 @@ map.on('contextmenu',e=>{cellDetail=true;map.fire('click',{latlng:e.latlng});cel
 {const s=$('sync'),f=()=>s.classList.toggle('warn',/未送信|エラー|失敗|オフライン|ちがい/.test(s.textContent));new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f()}
 map.on('click',e=>{
   if(!me())return;
+  if(rdraw){drawAdd(e.latlng);return}
   const [x,y]=tileOf(e.latlng.lat,e.latlng.lng),b=boundsOf(x,y),akey=z+':'+x+'/'+y;
   if(eraseMode){const ids=paints.filter(p=>keyOf(p)===x+'/'+y).map(p=>p.id);
     if(!ids.length){say('このマスは塗られていません');return}
