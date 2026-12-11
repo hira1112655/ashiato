@@ -532,6 +532,8 @@ body.picking .mkbar,body.picking .viewbar{display:none!important}
     <p class="note" style="margin-top:0">画面を消してもルート記録が続くアプリ版があります（無料）。</p>
     <div class="row"><a class="btn primary" style="display:grid;place-items:center;text-decoration:none" href="https://github.com/hira1112655/ashiato/releases/latest/download/ashiato.apk">アプリをダウンロード</a></div>
   </div>
+  <h3>効果音</h3>
+  <div class="row"><button id="sndBtn" aria-pressed="true">🔊 効果音：オン</button></div>
   <h3>同期</h3>
   <div class="row"><button id="syncNow">今すぐ同期</button><button id="logout">合言葉を入れ直す</button></div>
   <div class="row"><button id="close">閉じる</button></div>
@@ -769,9 +771,55 @@ setInterval(showSync,5000);
 let syncT=0;const syncSoon=()=>{clearTimeout(syncT);syncT=setTimeout(sync,700)};
 // 画面の作り直しは1フレームに1回だけ
 let rbRaf=0;const rebuildSoon=()=>{if(!rbRaf)rbRaf=requestAnimationFrame(()=>{rbRaf=0;rebuild()})};
+// ---- 効果音（WebAudioで合成。ファイル不要） ----
+let sndOn=(()=>{try{return localStorage.getItem('as.snd')!=='0'}catch(e){return true}})(),sndCtx=null,sndOut=null;
+function sndInit(){if(sndCtx)return sndCtx;try{sndCtx=new (window.AudioContext||window.webkitAudioContext)();sndOut=sndCtx.createGain();sndOut.gain.value=.55;
+  const cp=sndCtx.createDynamicsCompressor();sndOut.connect(cp).connect(sndCtx.destination)}catch(e){sndCtx=null}return sndCtx}
+// iPhoneなどは最初のタップで音を許可する必要がある
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!sndOn)return;const c=sndInit();if(c&&c.state==='suspended')c.resume()},{passive:true}));
+function tn(f,at,dur,{type='sine',vol=.12,to=0,atk=.008}={}){const c=sndCtx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,at);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,at+dur*.8);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+atk);
+  g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g).connect(sndOut);o.start(at);o.stop(at+dur+.02)}
+function nz(at,dur,{vol=.1,f0=800,f1=3000,q=1.2,type='bandpass'}={}){const c=sndCtx,len=Math.ceil(c.sampleRate*dur),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=b;fl.type=type;fl.Q.value=q;
+  fl.frequency.setValueAtTime(f0,at);fl.frequency.exponentialRampToValueAtTime(f1,at+dur);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,at+dur);src.connect(fl).connect(g).connect(sndOut);src.start(at);src.stop(at+dur+.02)}
+let sndLast={};
+function sfx(k,n){if(!sndOn)return;const c=sndInit();if(!c)return;if(c.state==='suspended')c.resume();
+  const t=c.currentTime+.01,now=performance.now();if(now-(sndLast[k]||0)<45)return;sndLast[k]=now;
+  try{switch(k){
+    case 'tap':tn(1400,t,.05,{vol:.05,type:'triangle'});break;
+    case 'pop':{const r=1+(Math.random()-.5)*.12;tn(420*r,t,.09,{to:900*r,vol:.16});tn(1600*r,t+.03,.05,{vol:.05,type:'triangle'});break}
+    case 'coin':{tn(988,t,.07,{type:'square',vol:.05});tn(1319,t+.06,.22,{type:'square',vol:.05});
+      if(n>=10)tn(1568,t+.13,.22,{type:'square',vol:.045});if(n>=100){tn(2093,t+.2,.3,{type:'square',vol:.04});nz(t+.2,.3,{vol:.04,f0:6000,f1:9000,type:'highpass'})}break}
+    case 'minus':tn(660,t,.08,{to:440,type:'triangle',vol:.08});break;
+    case 'send':nz(t,.16,{vol:.09,f0:500,f1:4000});tn(880,t+.08,.1,{vol:.06,to:1320});break;
+    case 'ding':tn(1047,t,.6,{vol:.12,atk:.004});tn(1568,t+.11,.8,{vol:.1,atk:.004});tn(3136,t+.11,.3,{vol:.02});break;
+    case 'erase':nz(t,.18,{vol:.12,f0:3000,f1:400,type:'lowpass',q:.7});break;
+    case 'start':[523,659,784].forEach((f,i)=>tn(f,t+i*.08,.16,{type:'triangle',vol:.11}));break;
+    case 'stop':[784,659,523].forEach((f,i)=>tn(f,t+i*.08,.18,{type:'triangle',vol:.1}));break;
+    case 'pin':tn(700,t,.12,{to:1000,vol:.1});tn(1400,t+.06,.1,{vol:.05});break;
+    case 'cap':tn(180,t,.14,{to:90,vol:.2});nz(t,.06,{vol:.06,f0:2000,f1:1000});break;
+    case 'win':[523,659,784,1047].forEach((f,i)=>tn(f,t+i*.09,.22,{type:'triangle',vol:.12}));[1047,1319,1568].forEach(f=>tn(f,t+.38,.5,{type:'triangle',vol:.07}));break;
+    case 'rare':tn(587,t,.14,{type:'triangle',vol:.12});tn(880,t+.09,.3,{type:'triangle',vol:.12});nz(t+.09,.3,{vol:.03,f0:5000,f1:9000,type:'highpass'});break;
+    case 'ssr':[523,659,784,1047,1319,1568].forEach((f,i)=>tn(f,t+i*.07,.3,{type:'triangle',vol:.11}));[1047,1319,1568,2093].forEach(f=>tn(f,t+.45,.9,{vol:.06}));nz(t+.4,.8,{vol:.05,f0:4000,f1:10000,type:'highpass'});break;
+    // ガチャ用
+    case 'crank':for(let i=0;i<7;i++){nz(t+i*.055,.035,{vol:.09,f0:2500,f1:1800,q:3});tn(220+i*12,t+i*.055,.03,{type:'square',vol:.025})}break;
+    case 'omen':tn(110,t,.9,{to:220,type:'sawtooth',vol:.04,atk:.3});tn(165,t,.9,{to:330,vol:.05,atk:.3});nz(t,.9,{vol:.03,f0:300,f1:2500});break;
+    case 'drop':tn(900,t,.12,{to:300,type:'triangle',vol:.08});tn(160,t+.12,.16,{to:80,vol:.22});nz(t+.12,.05,{vol:.05,f0:1500,f1:800});break;
+    case 'shake':for(let i=0;i<5;i++)tn(330+(i%2)*40,t+i*.1,.06,{type:'triangle',vol:.06});break;
+    case 'crack':nz(t,.12,{vol:.16,f0:4000,f1:1500,q:.8});tn(1200,t,.15,{to:2400,type:'triangle',vol:.06});break;
+    case 'open':nz(t,.08,{vol:.12,f0:1200,f1:5000});tn(600,t,.12,{to:1400,vol:.12});break;
+    case 'get':tn(784,t,.12,{type:'triangle',vol:.1});tn(1047,t+.08,.25,{type:'triangle',vol:.1});break;
+    case 'result':[659,784,988,1319].forEach((f,i)=>tn(f,t+i*.06,.2,{type:'triangle',vol:.08}));tn(1319,t+.26,.5,{vol:.06});break;
+    default:tn(880,t,.1,{type:'triangle',vol:.08})}}catch(e){}}
+// ボタンを押したときの軽いタップ音（音つきのボタンは除く）
+addEventListener('pointerdown',e=>{const b=e.target.closest('button,[role=button],a.btn,.item,select,summary');if(!b||b.disabled||b.closest('#gstage')||/^(fPlus|fMinus|rec$)/.test(b.id)||b.matches('[data-nosnd]'))return;sfx('tap')},{passive:true,capture:true});
+function sfxFor(o){if(o.k==='paint')sfx('pop');else if(o.k==='flyer')sfx(o.n>0?'coin':'minus',o.n);else if(o.k==='chat')sfx('send');
+  else if(o.k==='pin'||o.k==='plan')sfx('pin');else if(o.k==='del')sfx('erase')}
 function emit(o){const p=me();const it={t:Date.now(),id:uid(),pid:meId,gid:p?.gid||'',name:p?.name||'',n:0,lat:null,lng:null,x:{},...o};
   it.gname=grp(it.gid)?.name||'';
-  queue.push(it);saveQ();
+  queue.push(it);saveQ();try{sfxFor(it)}catch(e){}
   // 一覧の集計だけすぐ反映（枚数は即時、地図は次のフレーム）
   if(it.k==='flyer'){flyers.push({...it});quickCounts()}rebuildSoon();showSync();syncSoon();return it}
 function quickCounts(){const p=me();if(!p)return;const d0=day0();
@@ -973,7 +1021,7 @@ function flush(keepLast){
 }
 function updRec(){if(!rec)return;const d=fmtDist(rec.dist),m=Math.floor((Date.now()-rec.start)/60000);
   $('recDist').textContent=d;$('darkDist').textContent=d;$('darkTime').textContent=m<60?m+'分':Math.floor(m/60)+'時間'+(m%60)+'分'}
-function startRec(){
+function startRec(){sfx('start');
   if(!me())return openSetup();
   if(!navigator.geolocation){say('この端末では位置情報が使えません');return}
   rec={pts:[],dist:0,lastFlush:Date.now(),start:Date.now(),chunkStart:Date.now()};
@@ -999,7 +1047,7 @@ function startRec(){
   $('rec').classList.add('on');$('rec').querySelector('span').innerHTML='● 記録中<small class="st">押すと止める</small>';$('recBar').hidden=false;updRec();
   if(BG)say('記録中です。画面を消しても記録は続きます');else{lockScreen();say('歩いた道が線で残ります。画面はつけたままにしてね')}
 }
-function stopRec(quiet){
+function stopRec(quiet){if(!quiet)sfx('stop');
   if(!rec)return;if($('stopDlg').open)$('stopDlg').close();
   if(BG){if(rec.bgId!=null)BG.removeWatcher({id:rec.bgId}).catch(()=>{})}else navigator.geolocation.clearWatch(rec.watch);
   clearInterval(rec.timer);flush(false);
@@ -1015,6 +1063,8 @@ $('rec').onclick=()=>{
   if(!rec){startRec();return}
   updRec();$('stopInfo').textContent=`${$('recDist').textContent}・${$('darkTime').textContent}`;$('stopDlg').showModal()};
 $('stopYes').onclick=()=>stopRec();
+function sndLbl(){$('sndBtn').textContent=sndOn?'🔊 効果音：オン':'🔇 効果音：オフ';$('sndBtn').setAttribute('aria-pressed',sndOn)}
+$('sndBtn').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('as.snd',sndOn?'1':'0')}catch(e){}sndLbl();if(sndOn)sfx('ding')};sndLbl();
 // ---- ルートをあとから描く ----
 let rdraw=null;
 const p2=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,hmOf=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
@@ -1603,7 +1653,7 @@ function renderChat(jump){
   // 届いたお知らせ（チャットを見ていないとき）
   let top=null;for(const m of chats)if(m.pid!==meId&&chThreadOf(m)&&(!top||m.t>top.t))top=m;
   if(top&&chatMaxT>=0&&top.t>chatMaxT&&!($('chatDlg').open&&chatCur===chThreadOf(top))&&top.t>chSeen(chThreadOf(top)))
-    say(`💬 ${top.name||nameOf(top.pid)}${top.x.to==='all'?'（全体）':''}：${String(top.x.m).slice(0,40)}`,'new');
+    sfx('ding'),say(`💬 ${top.name||nameOf(top.pid)}${top.x.to==='all'?'（全体）':''}：${String(top.x.m).slice(0,40)}`,'new');
   if(top)chatMaxT=Math.max(chatMaxT,top.t);else if(chatMaxT<0)chatMaxT=0;
   const dlg=$('chatDlg');
   if(dlg.open&&chatCur)chMark(chatCur);
