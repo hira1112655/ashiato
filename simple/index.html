@@ -421,10 +421,7 @@ body.picking .mkbar,body.picking .viewbar{display:none!important}
   <div class="seg" id="pastSel"></div>
   <p class="note" id="pastPeriod" style="margin-top:0"></p>
   <div class="review" id="pastTot"></div>
-  <h3>MVP</h3>
-  <div class="past-mvp" id="pastMvp"></div>
-  <h3>個人ランキング</h3>
-  <div class="seg" id="pastBy"><button data-b="fly" class="on">チラシ</button><button data-b="cell">マス</button><button data-b="km">距離</button></div>
+  <h3>個人ランキング（チラシ）</h3>
   <div id="pastRank"></div>
   <h3>グループ別（チラシ）</h3>
   <div class="bars" id="pastGroups"></div>
@@ -635,7 +632,7 @@ body.picking .mkbar,body.picking .viewbar{display:none!important}
 <dialog class="dlg" id="seasonDlg">
   <h2>シーズン（全員リセット）</h2>
   <p id="seaNow" style="margin-top:0"></p>
-  <p class="note">新しいシーズンを始めると、全員のチラシ枚数・塗ったマス・ルート・ランキング・レベルが0からになります。お断りピン・担当エリア・メンバー・集めたキャラはそのまま残ります。前の記録はスプレッドシートに残っています。</p>
+  <p class="note">新しいシーズンを始めると、全員のチラシ枚数・塗ったマス・ルート・ランキングが0からになります。レベル・経験値・ポイント・実績・集めたキャラ、お断りピン・担当エリア・メンバーはそのまま引き継ぎます。前のシーズンの結果は「集計」の🏆から見られます。</p>
   <h3>シーズンの名前</h3>
   <input type="text" id="seaName" maxlength="20">
   <div class="row"><button class="btn primary" id="seaGo">全員の記録をリセットして始める</button></div>
@@ -689,7 +686,7 @@ body.picking .mkbar,body.picking .viewbar{display:none!important}
   <h3>記録・人の削除</h3>
   <p>自分の記録は、左上の名前 →「人とグループ」→ 自分の「記録」から日ごとに消せます（テストで入れた分など）。ほかの人の記録を消したり、人を削除したりするのは「設定 → 管理者画面」から（パスワードが必要）。地図のマスやルートは消しゴムで消せます。</p>
   <h3>シーズン（全員リセット）</h3>
-  <p>設定 →「管理者画面」→「シーズンを区切る」で、全員の枚数・マス・ルート・レベルを0からにできます。お断りピンや集めたキャラは残ります。まちがえたら「直前のリセットを取り消す」。</p>
+  <p>設定 →「管理者画面」→「シーズンを区切る」で、全員の枚数・マス・ルート・ランキングを0からにできます。レベル・ポイント・キャラ・お断りピンは引き継ぎます。まちがえたら「直前のリセットを取り消す」。</p>
   <div class="row"><button id="helpClose">閉じる</button></div>
 </dialog>
 
@@ -1286,20 +1283,16 @@ function renderPast(){const P=pastSeasons(),S=P[pastIdx];if(!S)return;
     else if(i.k==='track'){const p=i.x.p;let m=0;for(let j=1;j<p.length;j++)m+=dist(p[j-1],p[j]);r.km+=m/1000}}
   const rows=[...M.values()].filter(r=>r.fly>0||r.cells.size||r.km>=.01);
   const tf=rows.reduce((a,r)=>a+r.fly,0),tk=rows.reduce((a,r)=>a+r.km,0);
-  $('pastTot').innerHTML=`<div><b>${tf.toLocaleString()}</b><span>チラシ合計（枚）</span></div><div><b>${cellAll.size.toLocaleString()}</b><span>塗ったマス</span></div>
-    <div><b>${tk.toFixed(1)}</b><span>歩いた距離（km）</span></div><div><b>${rows.length}</b><span>参加した人</span></div>`;
+  const nP=rows.filter(r=>r.fly>0).length;
+  $('pastTot').innerHTML=`<div><b>${tf.toLocaleString()}</b><span>チラシ合計（枚）</span></div><div><b>${nP}</b><span>配った人</span></div>`;
   const col=r=>colorOf(r.gid),av=r=>avatarHTML(r.id)||`<i class="rk-dot" style="background:${esc(col(r))}"></i>`;
   const mvp=(lab,key,fmt)=>{const top=[...rows].sort((a,b)=>key(b)-key(a))[0];return top&&key(top)>0?`<div><em>${lab}</em>${av(top)}<b>${esc(top.name)}</b><span>${fmt(key(top))}</span></div>`:`<div><em>${lab}</em><b>—</b></div>`};
-  $('pastMvp').innerHTML=mvp('チラシ王',r=>r.fly,v=>v.toLocaleString()+'枚')+mvp('開拓王',r=>r.cells.size,v=>v.toLocaleString()+'マス')+mvp('健脚王',r=>r.km,v=>v.toFixed(1)+'km');
-  const R=rows.map(r=>{const n=pastBy==='fly'?r.fly:pastBy==='cell'?r.cells.size:Math.round(r.km*10)/10;
-    return {id:r.id,me:r.me,name:r.name,color:col(r),n,sub:grp(r.gid)?.name||'',v:pastBy==='km'?n.toFixed(1)+'km':null}});
-  $('pastRank').innerHTML=rankHTML(R,pastBy==='fly'?'枚':pastBy==='cell'?'マス':'km','past');
-  for(const b of $('pastBy').querySelectorAll('button'))b.classList.toggle('on',b.dataset.b===pastBy);
+  const R=rows.filter(r=>r.fly>0).map(r=>({id:r.id,me:r.me,name:r.name,color:col(r),n:r.fly,sub:grp(r.gid)?.name||''}));
+  $('pastRank').innerHTML=rankHTML(R,'枚','past');
   const G=[...gFly.entries()].filter(([g,n])=>n>0).map(([g,n])=>({name:grp(g)?.name||'（グループなし）',color:colorOf(g),n})).sort((a,b)=>b.n-a.n),gmax=Math.max(1,...G.map(g=>g.n));
   $('pastGroups').innerHTML=G.map((g,i)=>`<div class="bar"><div class="lab"><span><span class="medal">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><i class="dot" style="background:${esc(g.color)}"></i> ${esc(g.name)}</span><b>${g.n.toLocaleString()}枚</b></div>
     <div class="trk"><i style="width:${g.n/gmax*100}%;background:${esc(g.color)}"></i></div></div>`).join('')||'<p class="note" style="margin:0">まだありません</p>'}
 $('pastSel').onclick=e=>{const b=e.target.closest('[data-i]');if(b){pastIdx=+b.dataset.i;renderPast()}};
-$('pastBy').onclick=e=>{const b=e.target.closest('[data-b]');if(b){pastBy=b.dataset.b;renderPast()}};
 $('pastClose').onclick=()=>$('pastDlg').close();
 $('openPast').onclick=openPast;$('seaPast').onclick=()=>{$('seasonDlg').close();openPast()};
 document.addEventListener('rkmore',e=>{if(e.detail==='past'&&$('pastDlg').open)renderPast()});
