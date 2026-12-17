@@ -639,6 +639,23 @@ body.posting #home{display:none}
 .hi-rk{list-style:none;padding:0;margin:8px 0}.hi-rk li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px}
 .hi-rk li span{width:22px;font-weight:900;text-align:center}.hi-rk li b{margin-left:auto;font-variant-numeric:tabular-nums}
 .hi-rk li.me{background:#fff3c4;font-weight:800}.hi-rk li.gap{justify-content:center;opacity:.5;padding:0}
+
+/* 吹き出しは上のボタンの操作をじゃましない */
+.hm-top{position:relative;z-index:6}
+.hm-bubble{pointer-events:none}
+.hm-bubble .nw{white-space:normal}
+/* ログインボーナス */
+dialog.lb{text-align:center;overflow:hidden;max-width:330px;background:linear-gradient(180deg,#fff7d6,#ffffff 60%)}
+.lb-rays{position:absolute;left:50%;top:84px;width:360px;height:360px;margin:-180px 0 0 -180px;background:repeating-conic-gradient(#ffd34d33 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:lbspin 12s linear infinite;pointer-events:none}
+@keyframes lbspin{to{transform:rotate(360deg)}}
+.lb-t{position:relative;margin:2px 0 4px;font-size:20px;font-weight:900;color:#b07d00;letter-spacing:.05em}
+.lb-coin{position:relative;height:100px;animation:lbpop .7s cubic-bezier(.3,1.6,.5,1)}
+.lb-coin svg{vertical-align:0!important;filter:drop-shadow(0 4px 0 #8a5a0055)}
+@keyframes lbpop{0%{transform:scale(.2) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+.lb-amt{position:relative;margin:4px 0 0;font-weight:900;color:#1b1410}.lb-amt b{font-size:44px;line-height:1}.lb-amt small{font-size:18px;margin-left:2px}
+.lb-day{position:relative;margin:4px 0 0;font-size:15px;font-weight:800}
+.lb-sub{position:relative;margin:4px 0 0}
+.hm-free .ft{line-height:1.3;text-align:left}
 /* ---- ゲームっぽい見た目 ---- */
 /* 6. 地図の彩度を上げる */
 .tiles-soft{filter:saturate(1.35) brightness(1.03) contrast(1.04)}
@@ -827,7 +844,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
     <div id="hmGoalC" role="button" tabindex="0"><b id="hmGoal">—</b><small class="hm-sub" id="hmGoalS"></small><span id="hmGoalL">今月の目標</span></div>
   </div>
   <button class="hm-ms" id="missionLine" aria-expanded="false"><div class="hm-msh"><span><span id="mIco"></span> 今日のミッション <i class="hm-caret">▾</i></span><b id="msDone">0/3</b></div><div id="hmMs"></div></button>
-  <button class="hm-free" id="hmFree" hidden><span id="hmFreeI"></span> はじめてのガチャが<b>無料</b>！ タップで回す</button>
+  <button class="hm-free" id="hmFree" hidden><span id="hmFreeI"></span><span class="ft">はじめてのガチャが<b>無料</b>！ タップで回す</span></button>
   <button class="hm-go" id="goPost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span id="goPostL">ポスティングに行く</span></button>
   <div class="hm-grid">
     <button id="openGacha"><i id="hgGacha"></i>ガチャ＆図鑑</button>
@@ -1186,6 +1203,16 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <h3>シーズン（全員リセット）</h3>
   <p>設定 →「管理者画面」→「シーズンを区切る」で、全員の枚数・マス・ルート・ランキングを0からにできます。レベル・ポイント・キャラ・お断りピンは引き継ぎます。まちがえたら「直前のリセットを取り消す」。</p>
   <div class="row"><button id="helpClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg lb" id="lbDlg">
+  <div class="lb-rays"></div>
+  <p class="lb-t">ログインボーナス</p>
+  <div class="lb-coin" id="lbCoin"></div>
+  <p class="lb-amt"><b id="lbAmt">+30</b><small>pt</small></p>
+  <p class="lb-day" id="lbDay"></p>
+  <p class="note lb-sub" id="lbSub"></p>
+  <div class="row"><button class="btn primary" id="lbGet">うけとる</button></div>
 </dialog>
 
 <dialog class="dlg" id="gachaDlg">
@@ -2857,7 +2884,7 @@ let _allR=null,_allC=null;
 function allSeason(){if(_allR!==allRec){_allR=allRec;_allC={f:[],p:[],t:[]};for(const i of allRec)(i.k==='flyer'?_allC.f:i.k==='paint'?_allC.p:i.k==='track'&&Array.isArray(i.x.p)?_allC.t:[]).push(i)}return _allC}
 function statsOf(pid,ev){const AS=allSeason();
   const S={fly:0,byDay:new Map(),maxDay:0,cells:0,paints:0,newByDay:new Map(),paintByDay:new Map(),km:0,kmByDay:new Map(),pins:0,
-    early:false,night:false,mkByDay:new Map(),mkRedByDay:new Map(),mkTownByDay:new Map(),mkTowns:new Set(),mkCells:0,mkRedCells:0,mkBonus:0,plan:false,combo:0,p10ByDay:new Map(),days:new Set(),streak:0,pulls:0,ssr:0,own:0,owned:new Map(),spent:0,refund:0,av:'',ti:''};
+    early:false,night:false,mkByDay:new Map(),mkRedByDay:new Map(),mkTownByDay:new Map(),mkTowns:new Set(),mkCells:0,mkRedCells:0,mkBonus:0,plan:false,combo:0,p10ByDay:new Map(),days:new Set(),streak:0,pulls:0,ssr:0,own:0,owned:new Map(),spent:0,refund:0,lbDays:new Set(),av:'',ti:''};
   let run=0,last=0;
   for(const f of AS.f){if(f.pid!==pid)continue;const d=dk(f.t);S.fly+=f.n;if(f.x.w&&f.n>0)S.coop=(S.coop||0)+f.n;S.byDay.set(d,(S.byDay.get(d)||0)+f.n);
     if(f.n>0){S.days.add(d);const h=new Date(f.t).getHours();if(h<8)S.early=true;if(h>=19)S.night=true}
@@ -2879,6 +2906,8 @@ function statsOf(pid,ev){const AS=allSeason();
   for(const d of ds){const t=+new Date(d+'T12:00');cur=prev&&Math.round((t-prev)/DAY)===1?cur+1:1;prev=t;if(cur>S.streak)S.streak=cur}
   for(const g of ev){if(g.pid!==pid)continue;
     if(g.k==='gacha'&&g.x.fix){S.spent+=g.n;continue}
+    // ログインボーナス（同じ日に2回入っても1回分だけ数える）
+    if(g.k==='gacha'&&g.x.login){if(!S.lbDays.has(g.x.day)){S.lbDays.add(g.x.day);S.spent+=g.n}continue}
     if(g.k==='gacha'){if(g.x.free)S.freeUsed=true;S.pulls++;S.spent+=g.n;for(const id of g.x.items||[]){const it=ITEM.get(id);if(!it)continue;
         if(S.owned.has(id)){S.owned.set(id,S.owned.get(id)+1);S.refund+=RAR[it.r].back}else S.owned.set(id,1);if(it.r==='SSR')S.ssr++}}
     else if(g.k==='equip'){if(g.x.av!=null)S.av=g.x.av;if(g.x.ti!=null)S.ti=g.x.ti}}
@@ -2900,6 +2929,7 @@ function funRender(){
   FS=statsOf(meId,FEV);
   // 計算方法の変更などでポイントがマイナスになったら、0に戻す補正を1回だけ記録する
   if(FS.pt<0&&lastSync&&server.rows.length&&Date.now()-(funRender.fixAt||0)>120000&&!queue.some(q=>q.k==='gacha'&&parseX(q.x).fix)){funRender.fixAt=Date.now();emit({k:'gacha',n:FS.pt,x:{items:[],fix:1}});return}
+  lbCheck();
   const l=FS.lv,a=lvNeed(l),b=lvNeed(l+1);
   countTo('lvN',l);countTo('ptN',FS.pt);
   $('lvName').textContent=LVNAME(l);
@@ -3118,6 +3148,20 @@ document.addEventListener('pointerdown',e=>{
   const l=$('lvup');if(!l.hidden){clearTimeout(l._t);l.hidden=true;releaseToasts()}
   if(!qel.hidden)qel.hidden=true},true);
 
+// ---- ログインボーナス：はじめての日は100pt、次の日からは1日30pt ----
+const LB_FIRST=100,LB_DAY=30;
+function lbCheck(){if(!FS||!lastSync||!server.rows.length)return;const d=dk(Date.now());
+  if(FS.lbDays.has(d)||queue.some(q=>q.k==='gacha'&&parseX(q.x).login&&parseX(q.x).day===d)||lbCheck.shown===d)return;
+  lbCheck.shown=d;const first=FS.lbDays.size===0,n=first?LB_FIRST:LB_DAY,day=FS.lbDays.size+1;
+  $('lbCoin').innerHTML=coinSVG(96);$('lbAmt').textContent=`+${n}`;
+  $('lbDay').textContent=first?'はじめてのログインボーナス！':`ログイン ${day}日目`;
+  $('lbSub').textContent=first?'あしあとクエストへようこそ。明日からは毎日 +30pt もらえます':'毎日開くと +30pt。ガチャを回そう！';
+  $('lbDlg').dataset.n=n;$('lbDlg').dataset.day=d;setTimeout(()=>{if(!$('lbDlg').open)$('lbDlg').showModal()},600)}
+function lbTake(){const dl=$('lbDlg'),d=dl.dataset.day,n=+dl.dataset.n;if(!d)return;dl.dataset.day='';
+  if(FS&&!FS.lbDays.has(d))emit({k:'gacha',n:-n,x:{items:[],login:1,day:d}});sfx('coin',100);say(`ログインボーナス +${n}pt をうけとりました`)}
+$('lbGet').onclick=()=>$('lbDlg').close();
+$('lbDlg').addEventListener('close',lbTake);
+
 
 // ---- キャラの説明 ----
 const DESC={
@@ -3199,7 +3243,8 @@ function homeLines(){const p=me(),S=FS;if(!p||!S)return ['ようこそ！'];
     'いっしょに歩くの楽しいね！','次はどこに行く？ 地図の白いところがねらい目！'];
   if(S.av&&DESC[S.av])L.push(DESC[S.av]);
   return L}
-function speak(){const L=homeLines();homeLine=(homeLine+1)%L.length;const b=$('hmBubble');b.innerHTML=esc(L[homeLine]).replace(/(「[^」]{1,12}」)/g,'<span class="nw">$1</span>');b.hidden=false;
+function speak(){const L=homeLines();homeLine=(homeLine+1)%L.length;const b=$('hmBubble');b.innerHTML=esc(L[homeLine]).replace(/(「[^」]{1,12}」)/g,'<span class="nw">$1</span>');b.hidden=false;b.style.bottom='';
+  {const top=document.querySelector('.hm-top').getBoundingClientRect().bottom+8,r=b.getBoundingClientRect();if(r.top<top){const cb=parseFloat(getComputedStyle(b).bottom);if(!isNaN(cb))b.style.bottom=(cb-(top-r.top))+'px'}}
   b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(b._t);b._t=setTimeout(()=>b.hidden=true,4200)}
 function homeRender(){if(!FS)return;const p=me();if(!p)return;
   $('hmChar').innerHTML=FS.av?avSVG(FS.av,150):`<span class="hm-pick">キャラを<br>えらぼう！</span>`;
@@ -3228,7 +3273,7 @@ $('hmFreeI').innerHTML=capSVG(3,30);
 $('hgSum').innerHTML='<svg viewBox="0 0 40 40" width="40" height="40"><rect x="5" y="20" width="8" height="15" rx="2" fill="#2b7bff" stroke="#2b1d14" stroke-width="2"/><rect x="16" y="9" width="8" height="26" rx="2" fill="#ff5a1f" stroke="#2b1d14" stroke-width="2"/><rect x="27" y="15" width="8" height="20" rx="2" fill="#f2b705" stroke="#2b1d14" stroke-width="2"/></svg>';
 // はじめての無料ガチャ
 function freeCheck(){if(!FS||FS.freeUsed||!me()||!lastSync)return;
-  $('hmFree').hidden=false;
+  // ホームの「はじめてのガチャが無料！」の帯は出さない（無料の1回はガチャ画面から引ける）
   const k='fun.free.'+meId;if(localStorage.getItem(k)||document.querySelector('dialog[open]')||document.body.classList.contains('posting'))return;
   localStorage.setItem(k,'1');$('freeChar').innerHTML=machineSVG();$('freeDlg').showModal()}
 $('freeGo').onclick=()=>{$('freeDlg').close();$('openGacha').onclick();setTimeout(()=>pull(1,true),250)};
