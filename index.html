@@ -756,6 +756,24 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 #memberList .item .nm{flex:1 1 0}
 #memberList .acts{flex-direction:row;flex:1 0 100%;justify-content:flex-end;align-items:center}
 #drawRoute{bottom:5px}
+/* 期間限定ピックアップ */
+.lim-bn{margin:2px 0 10px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#1d4fb8,#6fc3ff);color:#fff;text-align:center;box-shadow:0 3px 0 #0e2f75;position:relative;overflow:hidden}
+.lim-bn::before{content:"❄ ❅ ❆ ❄ ❅";position:absolute;inset:4px 8px auto;font-size:12px;letter-spacing:22px;opacity:.35;white-space:nowrap}
+.lim-bn b{display:block;font-size:17px;font-weight:900;text-shadow:0 2px 0 #0e2f75}
+.lim-bn small{display:block;font-size:12px;opacity:.9;margin-top:1px}
+.lim-bn span{display:block;font-size:12px;margin-top:4px;opacity:.95}
+.lim-row{display:flex;justify-content:center;gap:5px;margin-top:6px;flex-wrap:wrap;padding:0 6px}
+.lim-row i{position:relative;width:40px;height:40px;border-radius:12px;background:#ffffffe0;display:grid;place-items:center}
+.lim-row i em{position:absolute;bottom:-3px;right:-3px;font-style:normal;font-size:9px;font-weight:900;background:#1b1410;color:#fff;border-radius:6px;padding:0 4px}
+.lim-row i.rSSR em{background:#e0a100}.lim-row i.rSR em{background:#9b5de5}
+.dexh.lim{color:#1d4fb8}
+.rv-lim{color:#9fd8ff}
+#openGacha.limon{position:relative}
+#openGacha.limon::after{content:"限定";position:absolute;top:-8px;right:-6px;background:#1d4fb8;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 0 #0e2f75}
+
+.lim-row{justify-content:flex-start;align-items:center;flex-wrap:nowrap;margin-top:5px}
+.lim-r{flex:none;width:40px;font-size:11px;font-weight:900;border-radius:8px;padding:2px 0;background:#1b1410;color:#fff;margin:0!important;opacity:1!important}
+.lim-r.rSSR{background:linear-gradient(135deg,#ffd34d,#e0a100);color:#3b2a00}.lim-r.rSR{background:#9b5de5}.lim-r.rR{background:#2b7bff}.lim-r.rN{background:#8a8f98}
 </style>
 </head>
 <body>
@@ -899,10 +917,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <div class="seg" id="pastSel"></div>
   <p class="note" id="pastPeriod" style="margin-top:0"></p>
   <div class="review" id="pastTot"></div>
-  <h3>MVP</h3>
-  <div class="past-mvp" id="pastMvp"></div>
-  <h3>個人ランキング</h3>
-  <div class="seg" id="pastBy"><button data-b="fly" class="on">チラシ</button><button data-b="cell">マス</button><button data-b="km">距離</button></div>
+  <h3>個人ランキング（チラシ）</h3>
   <div id="pastRank"></div>
   <h3>グループ別（チラシ）</h3>
   <div class="bars" id="pastGroups"></div>
@@ -1115,7 +1130,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 <dialog class="dlg" id="seasonDlg">
   <h2>シーズン（全員リセット）</h2>
   <p id="seaNow" style="margin-top:0"></p>
-  <p class="note">新しいシーズンを始めると、全員のチラシ枚数・塗ったマス・ルート・ランキング・レベルが0からになります。お断りピン・担当エリア・メンバー・集めたキャラはそのまま残ります。前の記録はスプレッドシートに残っています。</p>
+  <p class="note">新しいシーズンを始めると、全員のチラシ枚数・塗ったマス・ルート・ランキングが0からになります。レベル・経験値・ポイント・実績・集めたキャラ、お断りピン・担当エリア・メンバーはそのまま引き継ぎます。前のシーズンの結果は「集計」の🏆から見られます。</p>
   <h3>シーズンの名前</h3>
   <input type="text" id="seaName" maxlength="20">
   <div class="row"><button class="btn primary" id="seaGo">全員の記録をリセットして始める</button></div>
@@ -1169,12 +1184,13 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <h3>記録・人の削除</h3>
   <p>自分の記録は、左上の名前 →「人とグループ」→ 自分の「記録」から日ごとに消せます（テストで入れた分など）。ほかの人の記録を消したり、人を削除したりするのは「設定 → 管理者画面」から（パスワードが必要）。地図のマスやルートは消しゴムで消せます。</p>
   <h3>シーズン（全員リセット）</h3>
-  <p>設定 →「管理者画面」→「シーズンを区切る」で、全員の枚数・マス・ルート・レベルを0からにできます。お断りピンや集めたキャラは残ります。まちがえたら「直前のリセットを取り消す」。</p>
+  <p>設定 →「管理者画面」→「シーズンを区切る」で、全員の枚数・マス・ルート・ランキングを0からにできます。レベル・ポイント・キャラ・お断りピンは引き継ぎます。まちがえたら「直前のリセットを取り消す」。</p>
   <div class="row"><button id="helpClose">閉じる</button></div>
 </dialog>
 
 <dialog class="dlg" id="gachaDlg">
   <h2><span id="gIco"></span> あしあとガチャ</h2>
+  <div class="lim-bn" id="limBn" hidden></div>
   <p>もっているポイント：<span class="ci"></span> <b id="gPt">0</b></p>
   <div class="machine" id="machine" aria-hidden="true"></div>
   <div class="gres" id="gRes"></div>
@@ -1183,6 +1199,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <h3>キャラ図鑑 <span id="dexN"></span></h3>
   <div class="dex" id="dex"></div>
   <p class="note" id="dexHint"></p>
+  <p class="note" id="limNote" hidden></p>
   <p class="note">出る確率：SSR 2%・SR 10%・R 28%・N 60%。もっているキャラが出たらポイントに戻ります（N 5・R 15・SR 40・SSR 100）。称号はガチャではなく、実績でもらえます。</p>
   <div class="row"><button id="gClose">閉じる</button></div>
   <dialog id="gstage"><div class="gs-flash" id="gsFlash"></div><div class="gs-cnt" id="gsCnt"></div><button id="gsSkip">スキップ ▸▸</button><div class="gs-msg" id="gsMsg"></div><div class="gs-main" id="gsMain"></div><div class="gs-sub" id="gsSub"></div></dialog>
@@ -1827,20 +1844,16 @@ function renderPast(){const P=pastSeasons(),S=P[pastIdx];if(!S)return;
     else if(i.k==='track'){const p=i.x.p;let m=0;for(let j=1;j<p.length;j++)m+=dist(p[j-1],p[j]);r.km+=m/1000}}
   const rows=[...M.values()].filter(r=>r.fly>0||r.cells.size||r.km>=.01);
   const tf=rows.reduce((a,r)=>a+r.fly,0),tk=rows.reduce((a,r)=>a+r.km,0);
-  $('pastTot').innerHTML=`<div><b>${tf.toLocaleString()}</b><span>チラシ合計（枚）</span></div><div><b>${cellAll.size.toLocaleString()}</b><span>塗ったマス</span></div>
-    <div><b>${tk.toFixed(1)}</b><span>歩いた距離（km）</span></div><div><b>${rows.length}</b><span>参加した人</span></div>`;
+  const nP=rows.filter(r=>r.fly>0).length;
+  $('pastTot').innerHTML=`<div><b>${tf.toLocaleString()}</b><span>チラシ合計（枚）</span></div><div><b>${nP}</b><span>配った人</span></div>`;
   const col=r=>colorOf(r.gid),av=r=>avatarHTML(r.id)||`<i class="rk-dot" style="background:${esc(col(r))}"></i>`;
   const mvp=(lab,key,fmt)=>{const top=[...rows].sort((a,b)=>key(b)-key(a))[0];return top&&key(top)>0?`<div><em>${lab}</em>${av(top)}<b>${esc(top.name)}</b><span>${fmt(key(top))}</span></div>`:`<div><em>${lab}</em><b>—</b></div>`};
-  $('pastMvp').innerHTML=mvp('チラシ王',r=>r.fly,v=>v.toLocaleString()+'枚')+mvp('開拓王',r=>r.cells.size,v=>v.toLocaleString()+'マス')+mvp('健脚王',r=>r.km,v=>v.toFixed(1)+'km');
-  const R=rows.map(r=>{const n=pastBy==='fly'?r.fly:pastBy==='cell'?r.cells.size:Math.round(r.km*10)/10;
-    return {id:r.id,me:r.me,name:r.name,color:col(r),n,sub:grp(r.gid)?.name||'',v:pastBy==='km'?n.toFixed(1)+'km':null}});
-  $('pastRank').innerHTML=rankHTML(R,pastBy==='fly'?'枚':pastBy==='cell'?'マス':'km','past');
-  for(const b of $('pastBy').querySelectorAll('button'))b.classList.toggle('on',b.dataset.b===pastBy);
+  const R=rows.filter(r=>r.fly>0).map(r=>({id:r.id,me:r.me,name:r.name,color:col(r),n:r.fly,sub:grp(r.gid)?.name||''}));
+  $('pastRank').innerHTML=rankHTML(R,'枚','past');
   const G=[...gFly.entries()].filter(([g,n])=>n>0).map(([g,n])=>({name:grp(g)?.name||'（グループなし）',color:colorOf(g),n})).sort((a,b)=>b.n-a.n),gmax=Math.max(1,...G.map(g=>g.n));
   $('pastGroups').innerHTML=G.map((g,i)=>`<div class="bar"><div class="lab"><span><span class="medal">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><i class="dot" style="background:${esc(g.color)}"></i> ${esc(g.name)}</span><b>${g.n.toLocaleString()}枚</b></div>
     <div class="trk"><i style="width:${g.n/gmax*100}%;background:${esc(g.color)}"></i></div></div>`).join('')||'<p class="note" style="margin:0">まだありません</p>'}
 $('pastSel').onclick=e=>{const b=e.target.closest('[data-i]');if(b){pastIdx=+b.dataset.i;renderPast()}};
-$('pastBy').onclick=e=>{const b=e.target.closest('[data-b]');if(b){pastBy=b.dataset.b;renderPast()}};
 $('pastClose').onclick=()=>$('pastDlg').close();
 $('openPast').onclick=openPast;$('seaPast').onclick=()=>{$('seasonDlg').close();openPast()};
 document.addEventListener('rkmore',e=>{if(e.detail==='past'&&$('pastDlg').open)renderPast()});
@@ -2671,9 +2684,71 @@ function setAppIcon(){try{
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSVG(round))};
   mk(false,180,'apple-touch-icon');mk(true,64,'icon')}catch(e){}}
 
+// ---- 期間限定キャラ（冬） ----
+// lim:'winter' のキャラは、期間中だけガチャに出る。期間が過ぎても、持っている分は残る。
+Object.assign(AV,{
+  aS8:{n:'サンタあし',c:['#ffe8e8','#ff8a8a'],e:'happy',sr:1,lim:'winter'},
+  aX8:{n:'はつひので',c:['#ffe27a','#ff5a1f'],e:'spark',ssr:'sun',lim:'winter'},
+  pS8:{n:'ゆきだるまポスト',c:['#ffffff','#dce8f5'],e:'dot',sr:1,lim:'winter'},
+  hS8:{n:'かどまつハウス',c:['#fff4e2','#f3dcbc'],roof:'#c81e1e',e:'happy',sr:1,lim:'winter'},
+  hX8:{n:'こたつハウス',c:['#fff4e2','#f3dcbc'],roof:'#8a5a3c',e:'sleepy',ssr:'kotatsu',lim:'winter'},
+  gR8:{n:'おもちくん',c:['#ffffff','#f1ece4'],sh:'mochi',e:'happy',lim:'winter'},
+  mR8:{n:'ゆきうさぎピン',c:['#ffffff','#e3ecf7'],e:'dot',lim:'winter'},
+  cR8:{n:'ねんがじょうチラシ',c:['#fffaf0','#f6ead2'],e:'happy',lim:'winter'},
+  kR8:{n:'スノーブーツ',c:['#c98a52','#8a5a3c'],sh:'boot',e:'dot',lim:'winter'},
+  mS8:{n:'ツリーピン',c:['#6fdc8c','#1f8a4c'],e:'big',sr:1,lim:'winter'},
+  aNw:{n:'ゆきあし',c:['#ffffff','#d6e8fb'],e:'happy',lim:'winter'},
+  cN8:{n:'ポチぶくろチラシ',c:['#ff8a80','#e0242b'],e:'dot',lim:'winter'},
+});
+SHAPE.g.v.mochi={ey:66,top:30,body:(f,d)=>`<path d="M16 90h68l-6 8H22z" fill="#e0242b" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="50" cy="72" rx="36" ry="20" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/><ellipse cx="50" cy="46" rx="26" ry="15" fill="${f}" stroke="#2b1d14" stroke-width="2.5"/>
+  <circle cx="50" cy="26" r="10" fill="#ff9a1f" stroke="#2b1d14" stroke-width="2.5"/><path d="M50 16q6-6 12-2q-6 4-12 2z" fill="#2e9e48" stroke="#2b1d14" stroke-width="1.8"/>`};
+// 本体の絵に、うしろ（bg）と前（fg）の飾りを足す
+const WIN_DECO={
+  aS8:{fg:`<path d="M22 34q2-22 28-24q24 0 34 18l4 10q-8 4-12-2l-4-6q-4 8-6 4z" fill="#e0242b" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M18 34q32-12 64 0v9q-32-12-64 0z" fill="#fff" stroke="#2b1d14" stroke-width="2.5"/><circle cx="88" cy="40" r="7" fill="#fff" stroke="#2b1d14" stroke-width="2.5"/>
+    <circle cx="14" cy="88" r="2.5" fill="#fff"/><circle cx="86" cy="80" r="2" fill="#fff"/>`},
+  aX8:{bg:`<g opacity=".9">${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<path d="M50 60L${(50+60*Math.cos(a)).toFixed(1)} ${(60+60*Math.sin(a)).toFixed(1)}" stroke="#ffd34d" stroke-width="${i%2?3:6}" stroke-linecap="round" opacity="${i%2?.5:.8}"/>`}).join('')}</g>`,
+    fg:`<path d="M6 94q14-10 28 0q14-10 30 0q14-10 30 0" fill="#fff" stroke="#2b1d14" stroke-width="2" opacity=".95"/>`},
+  pS8:{fg:`<path d="M34 18l4-14h24l4 14z" fill="#3e8ef7" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 18h40" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/>
+    <path d="M50 70l12 2-12 3z" fill="#ff7a1f" stroke="#2b1d14" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M24 84q26 8 52 0l1 7q-27 8-54 0z" fill="#3e8ef7" stroke="#2b1d14" stroke-width="2.2"/>
+    <g fill="#fff" stroke="#9fc6ee" stroke-width="1"><circle cx="12" cy="30" r="3"/><circle cx="88" cy="22" r="2.5"/><circle cx="90" cy="56" r="3"/><circle cx="10" cy="64" r="2"/></g>`},
+  mR8:{fg:`<path d="M34 16q-8-22 2-24q8 2 6 24z" fill="#fff" stroke="#2b1d14" stroke-width="2.5"/><path d="M36 12q-3-12 2-14q3 2 2 14z" fill="#ffc2cf"/>
+    <path d="M66 16q8-22-2-24q-8 2-6 24z" fill="#fff" stroke="#2b1d14" stroke-width="2.5"/><path d="M64 12q3-12-2-14q-3 2-2 14z" fill="#ffc2cf"/>
+    <path d="M44 18q6-8 12 0q-6 3-12 0z" fill="#2e9e48" stroke="#2b1d14" stroke-width="1.8"/><circle cx="14" cy="40" r="2.5" fill="#fff" stroke="#9fc6ee"/><circle cx="86" cy="54" r="2.5" fill="#fff" stroke="#9fc6ee"/>`},
+  cR8:{fg:`<circle cx="62" cy="34" r="9" fill="#e0242b" stroke="#2b1d14" stroke-width="2"/><path d="M28 28h22M28 34h18" stroke="#c8a24a" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#ff8fab" stroke="#2b1d14" stroke-width="1.5"><circle cx="30" cy="86" r="3.5"/><circle cx="36" cy="83" r="3.5"/><circle cx="36" cy="89" r="3.5"/><circle cx="25" cy="83" r="3.5"/><circle cx="26" cy="89" r="3.5"/></g><circle cx="31" cy="86" r="1.6" fill="#ffd34d"/>`},
+  kR8:{fg:`<path d="M24 8q24-8 46 0v12q-23-6-46 0z" fill="#fff" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill="#fff" opacity=".9"><circle cx="34" cy="13" r="2"/><circle cx="48" cy="10" r="2"/><circle cx="60" cy="13" r="2"/></g>
+    <path d="M86 30v12M80 36h12M82 32l8 8M90 32l-8 8" stroke="#9fd8ff" stroke-width="2" stroke-linecap="round"/>`},
+  mS8:{fg:`<path d="M50 2l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#ffd34d" stroke="#2b1d14" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M24 28q26 12 52 0M30 70q20 10 40 0" fill="none" stroke="#ffd34d" stroke-width="2.5" opacity=".9"/>
+    <g stroke="#2b1d14" stroke-width="1.5"><circle cx="30" cy="32" r="4" fill="#e0242b"/><circle cx="70" cy="32" r="4" fill="#3e8ef7"/><circle cx="36" cy="75" r="4" fill="#ffd34d"/><circle cx="64" cy="75" r="4" fill="#ff8fab"/><circle cx="50" cy="38" r="3.5" fill="#fff"/></g>`},
+  aNw:{fg:`<path d="M50 4v16M43 8l14 8M57 8l-14 8" stroke="#7fc4f5" stroke-width="2.5" stroke-linecap="round"/><g fill="#fff" stroke="#bcd8f2" stroke-width="1"><circle cx="12" cy="50" r="2.5"/><circle cx="90" cy="44" r="2"/><circle cx="86" cy="88" r="2.5"/></g>`},
+  cN8:{fg:`<path d="M20 32q30 10 60 0" fill="none" stroke="#ffd34d" stroke-width="4"/><circle cx="50" cy="36" r="5" fill="#ffd34d" stroke="#2b1d14" stroke-width="2"/>
+    <path d="M47 40l-4 8M53 40l4 8" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/>`},
+  hS8:{fg:`<path d="M30 45q20 7 40 0" fill="none" stroke="#e0b25a" stroke-width="4"/><path d="M38 48v5M50 50v6M62 48v5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#2b1d14" stroke-width="2"><path d="M2 98l2-30 6 4V98z" fill="#5cbf3a"/><path d="M10 98l2-38 6 5V98z" fill="#4aa82e"/><path d="M18 98l2-26 6 4V98z" fill="#5cbf3a"/></g>
+    <path d="M0 76q12-10 28-2" fill="none" stroke="#2e7d32" stroke-width="5" stroke-linecap="round"/><rect x="0" y="86" width="28" height="12" rx="2" fill="#d9a35b" stroke="#2b1d14" stroke-width="2"/>`},
+  hX8:{fg:`<path d="M4 80h92l-4 18H8z" fill="#e0412b" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M10 86h80M14 93h72" stroke="#ffb35c" stroke-width="2.5"/><path d="M30 80v18M50 80v18M70 80v18" stroke="#ffb35c" stroke-width="2.5" opacity=".7"/>
+    <circle cx="36" cy="16" r="8" fill="#ff9a1f" stroke="#2b1d14" stroke-width="2.2"/><circle cx="64" cy="16" r="8" fill="#ff9a1f" stroke="#2b1d14" stroke-width="2.2"/>
+    <path d="M36 8q4-4 8-1M64 8q4-4 8-1" stroke="#2e9e48" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M84 8c-3-3 0-6 3-5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`},
+};
+{const _base=avSVG;
+  avSVG=function(id,size=40){let s=_base(id,size);const w=WIN_DECO[id];if(!s||!w)return s;
+    if(w.bg)s=s.replace('</defs>','</defs>'+w.bg);if(w.fg)s=s.replace(/<\/svg>$/,w.fg+'</svg>');return s}}
+
 // ===================== あしあとクエスト（エンタメ機能） =====================
 const RAR={N:{p:60,c:'#8a8f98',back:5,lab:'N'},R:{p:28,c:'#2b7bff',back:15,lab:'R'},SR:{p:10,c:'#9b5de5',back:40,lab:'SR'},SSR:{p:2,c:'#f2b705',back:100,lab:'SSR'}};
-const ITEMS=Object.keys(AV).map(id=>({id,t:'av',s:id[0],r:{N:'N',R:'R',S:'SR',X:'SSR'}[id[1]],name:AV[id].n}));
+const ITEMS=Object.keys(AV).map(id=>({id,t:'av',s:id[0],r:{N:'N',R:'R',S:'SR',X:'SSR'}[id[1]],name:AV[id].n,lim:AV[id].lim||''}));
+// 期間限定ピックアップ（日本時間）。期間中だけ限定キャラが出て、同じレア度の中で出やすくなる
+const LIMITED={winter:{name:'冬の期間限定',icon:'❄️',from:Date.parse('2026-12-20T00:00:00+09:00'),to:Date.parse('2027-01-11T00:00:00+09:00'),share:{N:.15,R:.4,SR:.4,SSR:.25}}};
+const limNow=()=>Object.entries(LIMITED).find(([k,v])=>Date.now()>=v.from&&Date.now()<v.to)?.[0]||'';
+const limTerm=k=>{const v=LIMITED[k],f=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};return `${f(v.from)}〜${f(v.to-1)}`};
+const NORMAL=()=>ITEMS.filter(i=>!i.lim);
 const itemIcon=(it,sz)=>avSVG(it.id,sz);
 // 称号：ガチャではなく、実績・レベルで手に入る
 const TITLES=[
@@ -2736,7 +2811,7 @@ const BADGES=[
   {id:'g1',e:'🎰',n:'はじめてのガチャ',d:'ガチャを回した',ok:S=>S.pulls>=1},
   {id:'ssr',e:'💎',n:'SSRゲット',d:'SSRを引き当てた',ok:S=>S.ssr>=1},
   {id:'dex10',e:'📚',n:'コレクター',d:'キャラを10種類あつめた',ok:S=>S.own>=10},
-  {id:'dexAll',e:'🌟',n:'コンプリート',d:'キャラ図鑑をぜんぶあつめた',ok:S=>S.own>=ITEMS.length},
+  {id:'dexAll',e:'🌟',n:'コンプリート',d:'キャラ図鑑をぜんぶあつめた（期間限定はのぞく）',ok:S=>NORMAL().every(i=>S.owned.has(i.id))},
 ];
 const BADGE_PT=50;
 
@@ -2777,16 +2852,19 @@ function funEvents(){
   const dead=new Set();for(const i of out)if(i.k==='del')for(const t of i.x.targets||[])dead.add(t);
   return out.filter(i=>i.k!=='del'&&!dead.has(i.id)).sort((a,b)=>a.t-b.t)}
 
-function statsOf(pid,ev){
+// レベル・経験値・ポイント・実績はシーズンをまたいで引き継ぐので、全シーズンの記録で計算する
+let _allR=null,_allC=null;
+function allSeason(){if(_allR!==allRec){_allR=allRec;_allC={f:[],p:[],t:[]};for(const i of allRec)(i.k==='flyer'?_allC.f:i.k==='paint'?_allC.p:i.k==='track'&&Array.isArray(i.x.p)?_allC.t:[]).push(i)}return _allC}
+function statsOf(pid,ev){const AS=allSeason();
   const S={fly:0,byDay:new Map(),maxDay:0,cells:0,paints:0,newByDay:new Map(),paintByDay:new Map(),km:0,kmByDay:new Map(),pins:0,
     early:false,night:false,mkByDay:new Map(),mkRedByDay:new Map(),mkTownByDay:new Map(),mkTowns:new Set(),mkCells:0,mkRedCells:0,mkBonus:0,plan:false,combo:0,p10ByDay:new Map(),days:new Set(),streak:0,pulls:0,ssr:0,own:0,owned:new Map(),spent:0,refund:0,av:'',ti:''};
   let run=0,last=0;
-  for(const f of flyers){if(f.pid!==pid)continue;const d=dk(f.t);S.fly+=f.n;if(f.x.w&&f.n>0)S.coop=(S.coop||0)+f.n;S.byDay.set(d,(S.byDay.get(d)||0)+f.n);
+  for(const f of AS.f){if(f.pid!==pid)continue;const d=dk(f.t);S.fly+=f.n;if(f.x.w&&f.n>0)S.coop=(S.coop||0)+f.n;S.byDay.set(d,(S.byDay.get(d)||0)+f.n);
     if(f.n>0){S.days.add(d);const h=new Date(f.t).getHours();if(h<8)S.early=true;if(h>=19)S.night=true}
     if(f.n===10){S.p10ByDay.set(d,(S.p10ByDay.get(d)||0)+1);run=f.t-last<4000?run+1:1;last=f.t;if(run>S.combo)S.combo=run}}
   for(const v of S.byDay.values())if(v>S.maxDay)S.maxDay=v;
   const seen=new Set();
-  for(const p of paints.filter(p=>p.pid===pid).sort((a,b)=>a.t-b.t)){
+  for(const p of AS.p.filter(p=>p.pid===pid).sort((a,b)=>a.t-b.t)){
     const k=tileAt(p.lat,p.lng,19).join('/'),d=dk(p.t);S.paints++;S.paintByDay.set(d,(S.paintByDay.get(d)||0)+1);
     const isNew=!seen.has(k);if(isNew){seen.add(k);S.newByDay.set(d,(S.newByDay.get(d)||0)+1)}
     const ma=mkOfPaint(p);if(ma){S.mkByDay.set(d,(S.mkByDay.get(d)||0)+1);if(ma.rank<=10)S.mkRedByDay.set(d,(S.mkRedByDay.get(d)||0)+1);
@@ -2794,15 +2872,15 @@ function statsOf(pid,ev){
       if(isNew){S.mkCells++;if(ma.rank<=10)S.mkRedCells++;S.mkBonus+=ma.rank<=10?MK_CELL_RED:MK_CELL}}
     if(!S.plan)for(const pz of [18,19,20])if(plans.has(d+'|'+pid+'|'+pz+':'+tileAt(p.lat,p.lng,pz).join('/'))){S.plan=true;break}}
   S.cells=seen.size;
-  for(const t of tracks){if(t.pid!==pid)continue;let m=0;const P=t.x.p;for(let i=1;i<P.length;i++)m+=dist(P[i-1],P[i]);
+  for(const t of AS.t){if(t.pid!==pid)continue;let m=0;const P=t.x.p;for(let i=1;i<P.length;i++)m+=dist(P[i-1],P[i]);
     const d=dk(t.t);S.km+=m/1000;S.kmByDay.set(d,(S.kmByDay.get(d)||0)+m/1000)}
   S.pins=pins.filter(p=>p.pid===pid).length;
   const ds=[...S.days].sort();let cur=0,prev=null;
   for(const d of ds){const t=+new Date(d+'T12:00');cur=prev&&Math.round((t-prev)/DAY)===1?cur+1:1;prev=t;if(cur>S.streak)S.streak=cur}
   for(const g of ev){if(g.pid!==pid)continue;
-    if(g.k==='gacha'&&g.x.fix){if(g.t>=seasonStart)S.spent+=g.n;continue}
-    if(g.k==='gacha'){if(g.x.free)S.freeUsed=true;S.pulls++;if(g.t>=seasonStart)S.spent+=g.n;for(const id of g.x.items||[]){const it=ITEM.get(id);if(!it)continue;
-        if(S.owned.has(id)){S.owned.set(id,S.owned.get(id)+1);if(g.t>=seasonStart)S.refund+=RAR[it.r].back}else S.owned.set(id,1);if(it.r==='SSR')S.ssr++}}
+    if(g.k==='gacha'&&g.x.fix){S.spent+=g.n;continue}
+    if(g.k==='gacha'){if(g.x.free)S.freeUsed=true;S.pulls++;S.spent+=g.n;for(const id of g.x.items||[]){const it=ITEM.get(id);if(!it)continue;
+        if(S.owned.has(id)){S.owned.set(id,S.owned.get(id)+1);S.refund+=RAR[it.r].back}else S.owned.set(id,1);if(it.r==='SSR')S.ssr++}}
     else if(g.k==='equip'){if(g.x.av!=null)S.av=g.x.av;if(g.x.ti!=null)S.ti=g.x.ti}}
   S.own=S.owned.size;
   if(S.av&&!S.owned.has(S.av))S.av='';
@@ -2902,7 +2980,8 @@ function draw(n,minR){const out=[];const rnd=()=>{const a=new Uint32Array(1);cry
   for(let i=0;i<n;i++){let x=rnd()*100,r='N';for(const k of ['SSR','SR','R']){if(x<RAR[k].p){r=k;break}x-=RAR[k].p}
     if(n===10&&i===9&&r==='N')r='R'; // 10連の最後は R以上 確定枠
     if(minR&&r==='N')r='R';
-    const pool=ITEMS.filter(it=>it.r===r);out.push(pool[Math.floor(rnd()*pool.length)].id)}
+    const L=limNow(),base=ITEMS.filter(it=>it.r===r&&!it.lim),lp=L?ITEMS.filter(it=>it.r===r&&it.lim===L):[];
+    const pool=lp.length&&rnd()<(LIMITED[L].share[r]||0)?lp:base;out.push(pool[Math.floor(rnd()*pool.length)].id)}
   return out}
 const gs=$('gstage'),gsMain=$('gsMain'),gsMsg=$('gsMsg'),gsSub=$('gsSub'),gsFlash=$('gsFlash');
 let gsSkip=false,gsTap=null;
@@ -2918,7 +2997,7 @@ const RCOL=['#8fb8ff','#2b7bff','#f2b705','#ff8fab'];
 function revealHTML(it,dup){const t=RI(it.r);
   return `<div class="rv t${t}"><div class="rays"></div><div class="rvc">${avSVG(it.id,170)}</div>
     <div class="rvr">${'★'.repeat(t+1)}<span>${it.r}</span></div><div class="rvn">${esc(it.name)}</div>
-    <div class="rvs">${SERIES[it.s]}シリーズ・${dup?`ダブり +${RAR[it.r].back}pt`:'<b>NEW!</b>'}</div></div>`}
+    <div class="rvs">${it.lim?`<b class="rv-lim">${LIMITED[it.lim].icon}${LIMITED[it.lim].name}</b>・`:''}${SERIES[it.s]}シリーズ・${dup?`ダブり +${RAR[it.r].back}pt`:'<b>NEW!</b>'}</div></div>`}
 async function bigReveal(it,dup,shown){const t=RI(it.r);
   // 昇格演出
   if(shown<t){const c=gsMain.querySelector('.bigcap');if(c){c.classList.add('wob');sfx('shake');await gsl(700);c.classList.remove('wob');c.classList.add('crack');flash(t===3?'rainbow':'gold');sfx('crack');
@@ -2976,8 +3055,17 @@ function renderGacha(){if(!FS)return;
   $('gPt').textContent=FS.pt.toLocaleString();
   const fr=!FS.freeUsed;$('g1').classList.toggle('poor',!fr&&FS.pt<COST1);$('g1').classList.toggle('free',fr);
   $('g1').innerHTML=fr?'無料で1回<small>はじめての1回</small>':'1回まわす<small><span class="ci"></span> 100</small>';if(!fr)$('g1').querySelector('.ci').innerHTML=coinSVG(16);$('g10').classList.toggle('poor',FS.pt<COST10);
-  $('dexN').textContent=`${FS.own} / ${ITEMS.length}`;
-  let h='';for(const s of Object.keys(SERIES)){const list=ITEMS.filter(i=>i.s===s),own=list.filter(i=>FS.owned.has(i.id)).length;
+  const NI=NORMAL(),nOwn=NI.filter(i=>FS.owned.has(i.id)).length,LI=ITEMS.filter(i=>i.lim),lOwn=LI.filter(i=>FS.owned.has(i.id)).length,L=limNow();
+  $('dexN').textContent=`${nOwn} / ${NI.length}`+(lOwn?`＋限定${lOwn}`:'');
+  $('limBn').hidden=!L;$('limNote').hidden=!L;
+  if(L){const v=LIMITED[L],li=LI.filter(i=>i.lim===L);
+    $('limBn').innerHTML=`<b>${v.icon} ${v.name}ピックアップ</b><small>${limTerm(L)}まで</small>${['SSR','SR','R','N'].map(r=>{const g=li.filter(i=>i.r===r);return g.length?`<div class="lim-row"><span class="lim-r r${r}">${r}</span>${g.map(i=>`<i class="r${i.r}" title="${esc(i.name)}">${itemIcon(i,36)}</i>`).join('')}</div>`:''}).join('')}<span>期間中だけ出る限定キャラ${li.length}体！ 同じレア度の中で出やすくなっています</span>`;
+    $('limNote').textContent=`期間限定中は、N・R・SR・SSRが出たとき、それぞれ ${Math.round(v.share.N*100)}%・${Math.round(v.share.R*100)}%・${Math.round(v.share.SR*100)}%・${Math.round(v.share.SSR*100)}% の確率で限定キャラになります。`}
+  let h='';
+  for(const k of Object.keys(LIMITED)){const li=LI.filter(i=>i.lim===k),own=li.filter(i=>FS.owned.has(i.id)).length;if(k!==L&&!own)continue;
+    h+=`<div class="dexh lim">${LIMITED[k].icon} ${LIMITED[k].name} <small>${own}/${li.length}${k===L?`・${limTerm(k)}`:'・期間終了'}</small></div>`+li.map(it=>{const has=FS.owned.has(it.id);
+      return `<button class="dexi r${it.r}${has?'':' lock'}${FS.av===it.id?' eq':''}" data-id="${it.id}"><i>${has?itemIcon(it,40):'<span class="q">？</span>'}</i><b>${has?esc(it.name):'？？？'}</b><small>${it.r}${has&&FS.owned.get(it.id)>1?' ×'+FS.owned.get(it.id):''}</small></button>`}).join('')}
+  for(const s of Object.keys(SERIES)){const list=ITEMS.filter(i=>i.s===s&&!i.lim),own=list.filter(i=>FS.owned.has(i.id)).length;
     h+=`<div class="dexh">${SERIES[s]}シリーズ <small>${own}/${list.length}</small></div>`+list.map(it=>{const has=FS.owned.has(it.id);
       return `<button class="dexi r${it.r}${has?'':' lock'}${FS.av===it.id?' eq':''}" data-id="${it.id}"><i>${has?itemIcon(it,40):'<span class="q">？</span>'}</i><b>${has?esc(it.name):'？？？'}</b><small>${it.r}${has&&FS.owned.get(it.id)>1?' ×'+FS.owned.get(it.id):''}</small></button>`}).join('')}
   $('dex').innerHTML=h+`<button class="dexi${FS.av?'':' eq'}" data-id=""><i><span class="q">✕</span></i><small>つけない</small></button>`;
@@ -3167,6 +3255,9 @@ function hmRankInfo(){const w=flyers.filter(f=>f.t>=weekStart()),m=new Map();for
   hmInfo('今週の順位',head+(rows?`<ol class="hi-rk">${rows}</ol>`:'<p class="note">まだ誰も配っていません</p>')+'<p class="note">月曜はじまり・チラシの枚数順</p>')}
 for(const [id,fn] of [['hmGoalC',hmGoalInfo],['hmRankC',hmRankInfo]]){$(id).addEventListener('click',fn);$(id).addEventListener('keydown',e=>{if(e.key==='Enter')fn()})}
 $('hmInfo').addEventListener('click',()=>$('hmInfo').close());
+
+// 期間限定中はガチャボタンに「限定」
+setInterval(()=>$('openGacha').classList.toggle('limon',!!limNow()),60000);$('openGacha').classList.toggle('limon',!!limNow());
 
 
 // ===================== ゲームっぽい見た目・演出 =====================
