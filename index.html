@@ -169,6 +169,14 @@ dialog::backdrop{background:#0006}
 @keyframes cellin{0%{fill-opacity:0;stroke-width:6}60%{fill-opacity:.9}}
 .medal{display:inline-block;width:1.4em;text-align:center}
 .fab.on{background:var(--ink);color:var(--bg)}
+.past-btn{display:block;width:100%;min-height:46px;margin:0 0 10px;border-radius:14px;border:2px solid #e3b23c;background:linear-gradient(135deg,#fff6d6,#ffe9a8);color:#6b4a00;font-size:15px;font-weight:800}
+.past-mvp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.past-mvp div{background:var(--soft);border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
+.past-mvp em{display:block;font-style:normal;font-size:11px;font-weight:800;color:#b07d00}
+.past-mvp .rk-av,.past-mvp .rk-dot{margin:4px auto}
+.past-mvp b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.past-mvp span{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#pastSel button{flex:0 1 auto}
 .review{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
 .review div{background:var(--soft);border-radius:14px;padding:10px 12px}
 .review b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -871,6 +879,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 <dialog class="dlg" id="sumDlg">
   <h2>チラシ配布数</h2>
   <p class="note" id="sumSea" style="margin-top:-6px"></p>
+  <button class="past-btn" id="openPast" hidden>🏆 前のシーズンの結果・ランキング</button>
   <div id="sumTop"></div>
   <div class="seg" id="sumRange"><button data-r="today" class="on">今日</button><button data-r="week">7日間</button><button data-r="month">今月</button><button data-r="all">ぜんぶ</button></div>
   <div class="seg" id="sumType"></div>
@@ -883,6 +892,21 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <h3>担当エリアの進み具合（2週間以内に回ったマス）</h3>
   <div class="bars" id="sumAreas"></div>
   <div class="row"><button id="sumClose">閉じる</button></div>
+</dialog>
+
+<dialog class="dlg" id="pastDlg">
+  <h2>🏆 シーズンの結果</h2>
+  <div class="seg" id="pastSel"></div>
+  <p class="note" id="pastPeriod" style="margin-top:0"></p>
+  <div class="review" id="pastTot"></div>
+  <h3>MVP</h3>
+  <div class="past-mvp" id="pastMvp"></div>
+  <h3>個人ランキング</h3>
+  <div class="seg" id="pastBy"><button data-b="fly" class="on">チラシ</button><button data-b="cell">マス</button><button data-b="km">距離</button></div>
+  <div id="pastRank"></div>
+  <h3>グループ別（チラシ）</h3>
+  <div class="bars" id="pastGroups"></div>
+  <div class="row"><button id="pastClose">閉じる</button></div>
 </dialog>
 
 <dialog class="dlg" id="revDlg">
@@ -1095,6 +1119,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97)}
   <h3>シーズンの名前</h3>
   <input type="text" id="seaName" maxlength="20">
   <div class="row"><button class="btn primary" id="seaGo">全員の記録をリセットして始める</button></div>
+  <div class="row"><button id="seaPast">🏆 前のシーズンの結果を見る</button></div>
   <div class="row"><button id="seaUndo">直前のリセットを取り消す</button><button id="seaClose">閉じる</button></div>
 </dialog>
 
@@ -1242,7 +1267,7 @@ addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange
 
 // ---- 集計用の状態 ----
 let oldGroups=new Map(),groups=new Map(),people=new Map(),ftypes=new Map(),assigns=new Map(),goals=new Map(),plans=new Map(),paints=[],flyers=[],tracks=[],pins=[];
-let seasonStart=0,seasonName='',season=null,allRec=[],ghosts=new Map(),chats=[],chatCur=null,chatMaxT=-1,chRead=null,chArm=null;
+let seasonStart=0,seasonName='',season=null,seasons=[],allRec=[],ghosts=new Map(),chats=[],chatCur=null,chatMaxT=-1,chRead=null,chArm=null;
 const parseX=x=>{if(x&&typeof x==='object')return x;try{return JSON.parse(x||'{}')||{}}catch(e){return {}}};
 // シートの日時はタイムゾーン設定でずれることがあるので、IDに入っている送信時刻（端末の時計）を優先する
 const tOf=r=>{const t=+r[0],m=/^i([0-9a-z]{8})/.exec(String(r[1]));if(m){const v=parseInt(m[1],36);if(Math.abs(v-t)<2*864e5)return v}return t};
@@ -1258,6 +1283,7 @@ function rebuild(){
   const dels=all.filter(i=>i.k==='del'),hit=new Set();for(const i of dels)for(const t of i.x.targets||[])hit.add(t);
   const dead=new Set();for(const i of dels)if(!hit.has(i.id))for(const t of i.x.targets||[])dead.add(t);
   season=null;for(const i of all)if(i.k==='season'&&!dead.has(i.id)&&(!season||i.t>season.t))season=i;
+  seasons=all.filter(i=>i.k==='season'&&!dead.has(i.id)).sort((a,b)=>a.t-b.t);
   seasonStart=season?season.t:0;seasonName=season?season.name:'';allRec=[];
   groups=new Map();oldGroups=new Map();people=new Map();ghosts=new Map();ftypes=new Map();assigns=new Map();goals=new Map();plans=new Map();paints=[];flyers=[];tracks=[];pins=[];chats=[];
   for(const i of all){if(dead.has(i.id))continue;
@@ -1772,12 +1798,52 @@ $('recClose').onclick=()=>{$('recDlg').close();if($('teamDlg').open||$('adminDlg
 // シーズン（全員リセット）
 let seaArm=false;
 function openSeason(){seaArm=false;$('seaNow').textContent=season?`いまのシーズン：${seasonName||'（名前なし）'}（${fmtDay(jdk(seasonStart))}から）`:'まだシーズンを区切っていません（最初からの合計）';
-  $('seaUndo').hidden=!season;$('seaGo').textContent='全員の記録をリセットして始める';$('seaGo').classList.remove('warn');
+  $('seaUndo').hidden=!season;$('seaPast').hidden=!pastSeasons().length;$('seaGo').textContent='全員の記録をリセットして始める';$('seaGo').classList.remove('warn');
   const d=jstNow();$('seaName').value=`${d.getUTCFullYear()}年${d.getUTCMonth()+1}月〜`;$('seasonDlg').showModal()}
 $('seaGo').onclick=()=>{if(!me())return openSetup();if(!seaArm){seaArm=true;$('seaGo').textContent='本当にリセット？もう一度押す';$('seaGo').classList.add('warn');return}
-  const name=$('seaName').value.trim()||'新しいシーズン';emit({k:'season',name,x:{}});$('seasonDlg').close();menu.close();say(`「${name}」を始めました。全員の枚数・マス・ルートが0からです`)};
+  const name=$('seaName').value.trim()||'新しいシーズン';emit({k:'season',name,x:{}});$('seasonDlg').close();menu.close();say(`「${name}」を始めました。前のシーズンの結果は「集計」の🏆から見られます`)};
 $('seaUndo').onclick=()=>{if(!season)return;delIds([season.id]);$('seasonDlg').close();say('直前のリセットを取り消しました')};
 $('seaClose').onclick=()=>$('seasonDlg').close();
+
+// ---- 過去のシーズンの結果 ----
+let pastIdx=-1,pastBy='fly';
+// シーズンの区切り一覧：最初（区切る前）＋各シーズン。終わり＝次のシーズンの開始
+function seasonList(){const L=[];const first=seasons[0];
+  if(first)L.push({name:'最初のシーズン',start:0,end:first.t});
+  seasons.forEach((s,i)=>L.push({name:s.name||'（名前なし）',start:s.t,end:seasons[i+1]?.t||Infinity,id:s.id}));
+  return L}
+function pastSeasons(){return seasonList().filter(s=>s.end!==Infinity)}
+function openPast(){const P=pastSeasons();if(!P.length)return say('まだ終わったシーズンはありません');if(pastIdx<0||pastIdx>=P.length)pastIdx=P.length-1;renderPast();$('pastDlg').showModal()}
+function renderPast(){const P=pastSeasons(),S=P[pastIdx];if(!S)return;
+  $('pastSel').innerHTML=P.map((s,i)=>`<button data-i="${i}" class="${i===pastIdx?'on':''}">${esc(s.name)}</button>`).join('');
+  const recs=allRec.filter(i=>i.t>=S.start&&i.t<S.end),firstT=recs.reduce((a,i)=>Math.min(a,i.t),Infinity);
+  $('pastPeriod').textContent=`${S.start?fmtDay(jdk(S.start)):(isFinite(firstT)?fmtDay(jdk(firstT)):'')} 〜 ${fmtDay(jdk(S.end-1))}`;
+  // 人ごとに集計（いま居ない人も、記録の名前で出す）
+  const M=new Map(),cellAll=new Set(),gFly=new Map();
+  const row=pid=>{let r=M.get(pid);if(!r){const p=people.get(pid);M.set(pid,r={id:pid,me:pid===meId,name:p?.name||ghosts.get(pid)?.name||'',gid:'',fly:0,cells:new Set(),km:0})}return r};
+  for(const i of recs){const r=row(i.pid);if(!r.name)r.name=i.name||'?';if(i.gid)r.gid=i.gid;
+    if(i.k==='flyer'){r.fly+=i.n;gFly.set(i.gid,(gFly.get(i.gid)||0)+i.n)}
+    else if(i.k==='paint'){const k=tileAt(i.lat,i.lng,19).join('/');r.cells.add(k);cellAll.add(k)}
+    else if(i.k==='track'){const p=i.x.p;let m=0;for(let j=1;j<p.length;j++)m+=dist(p[j-1],p[j]);r.km+=m/1000}}
+  const rows=[...M.values()].filter(r=>r.fly>0||r.cells.size||r.km>=.01);
+  const tf=rows.reduce((a,r)=>a+r.fly,0),tk=rows.reduce((a,r)=>a+r.km,0);
+  $('pastTot').innerHTML=`<div><b>${tf.toLocaleString()}</b><span>チラシ合計（枚）</span></div><div><b>${cellAll.size.toLocaleString()}</b><span>塗ったマス</span></div>
+    <div><b>${tk.toFixed(1)}</b><span>歩いた距離（km）</span></div><div><b>${rows.length}</b><span>参加した人</span></div>`;
+  const col=r=>colorOf(r.gid),av=r=>avatarHTML(r.id)||`<i class="rk-dot" style="background:${esc(col(r))}"></i>`;
+  const mvp=(lab,key,fmt)=>{const top=[...rows].sort((a,b)=>key(b)-key(a))[0];return top&&key(top)>0?`<div><em>${lab}</em>${av(top)}<b>${esc(top.name)}</b><span>${fmt(key(top))}</span></div>`:`<div><em>${lab}</em><b>—</b></div>`};
+  $('pastMvp').innerHTML=mvp('チラシ王',r=>r.fly,v=>v.toLocaleString()+'枚')+mvp('開拓王',r=>r.cells.size,v=>v.toLocaleString()+'マス')+mvp('健脚王',r=>r.km,v=>v.toFixed(1)+'km');
+  const R=rows.map(r=>{const n=pastBy==='fly'?r.fly:pastBy==='cell'?r.cells.size:Math.round(r.km*10)/10;
+    return {id:r.id,me:r.me,name:r.name,color:col(r),n,sub:grp(r.gid)?.name||'',v:pastBy==='km'?n.toFixed(1)+'km':null}});
+  $('pastRank').innerHTML=rankHTML(R,pastBy==='fly'?'枚':pastBy==='cell'?'マス':'km','past');
+  for(const b of $('pastBy').querySelectorAll('button'))b.classList.toggle('on',b.dataset.b===pastBy);
+  const G=[...gFly.entries()].filter(([g,n])=>n>0).map(([g,n])=>({name:grp(g)?.name||'（グループなし）',color:colorOf(g),n})).sort((a,b)=>b.n-a.n),gmax=Math.max(1,...G.map(g=>g.n));
+  $('pastGroups').innerHTML=G.map((g,i)=>`<div class="bar"><div class="lab"><span><span class="medal">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><i class="dot" style="background:${esc(g.color)}"></i> ${esc(g.name)}</span><b>${g.n.toLocaleString()}枚</b></div>
+    <div class="trk"><i style="width:${g.n/gmax*100}%;background:${esc(g.color)}"></i></div></div>`).join('')||'<p class="note" style="margin:0">まだありません</p>'}
+$('pastSel').onclick=e=>{const b=e.target.closest('[data-i]');if(b){pastIdx=+b.dataset.i;renderPast()}};
+$('pastBy').onclick=e=>{const b=e.target.closest('[data-b]');if(b){pastBy=b.dataset.b;renderPast()}};
+$('pastClose').onclick=()=>$('pastDlg').close();
+$('openPast').onclick=openPast;$('seaPast').onclick=()=>{$('seasonDlg').close();openPast()};
+document.addEventListener('rkmore',e=>{if(e.detail==='past'&&$('pastDlg').open)renderPast()});
 
 // ---- お断りピン ----
 let pinSel=null,pinArmed=false;
@@ -1826,7 +1892,7 @@ function rankHTML(rows,unit,key){rows.sort((a,b)=>b.n-a.n);const act=rows.filter
 document.addEventListener('click',e=>{const b=e.target.closest('.rk-more');if(!b)return;const k=b.dataset.k;rkOpen.has(k)?rkOpen.delete(k):rkOpen.add(k);
   if(k==='people')renderSum();else document.dispatchEvent(new CustomEvent('rkmore',{detail:k}))});
 function renderSum(){
-  $('sumSea').textContent=season?`シーズン：${seasonName}（${fmtDay(jdk(seasonStart))}〜）`:'';
+  $('sumSea').textContent=season?`シーズン：${seasonName}（${fmtDay(jdk(seasonStart))}〜）`:'';$('openPast').hidden=!seasons.length;
   const start=range==='today'?day0():range==='week'?day0()-6*DAY:range==='month'?monthStart():0;
   const types=[...ftypes.values()];
   $('sumType').innerHTML=types.length>1?`<button data-t="all" class="${typeF==='all'?'on':''}">全種類</button>`+types.map(f=>`<button data-t="${esc(f.id)}" class="${typeF===f.id?'on':''}">${esc(f.name)}</button>`).join(''):'';
