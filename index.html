@@ -3152,11 +3152,13 @@ document.addEventListener('pointerdown',e=>{
 const LB_FIRST=100,LB_DAY=30;
 function lbCheck(){if(!FS||!lastSync||!server.rows.length)return;const d=dk(Date.now());
   if(FS.lbDays.has(d)||queue.some(q=>q.k==='gacha'&&parseX(q.x).login&&parseX(q.x).day===d)||lbCheck.shown===d)return;
+  // ホーム画面で、ほかの画面が開いていないときだけ出す（ガチャや地図に重ならないように）
+  if(document.body.classList.contains('posting')||document.querySelector('dialog[open]')){clearTimeout(lbCheck.t);lbCheck.t=setTimeout(lbCheck,1500);return}
   lbCheck.shown=d;const first=FS.lbDays.size===0,n=first?LB_FIRST:LB_DAY,day=FS.lbDays.size+1;
   $('lbCoin').innerHTML=coinSVG(96);$('lbAmt').textContent=`+${n}`;
   $('lbDay').textContent=first?'はじめてのログインボーナス！':`ログイン ${day}日目`;
   $('lbSub').textContent=first?'あしあとクエストへようこそ。明日からは毎日 +30pt もらえます':'毎日開くと +30pt。ガチャを回そう！';
-  $('lbDlg').dataset.n=n;$('lbDlg').dataset.day=d;setTimeout(()=>{if(!$('lbDlg').open)$('lbDlg').showModal()},600)}
+  $('lbDlg').dataset.n=n;$('lbDlg').dataset.day=d;setTimeout(()=>{if($('lbDlg').open)return;if(document.body.classList.contains('posting')||document.querySelector('dialog[open]')){lbCheck.shown='';lbCheck.t=setTimeout(lbCheck,1500);return}$('lbDlg').showModal()},600)}
 function lbTake(){const dl=$('lbDlg'),d=dl.dataset.day,n=+dl.dataset.n;if(!d)return;dl.dataset.day='';
   if(FS&&!FS.lbDays.has(d))emit({k:'gacha',n:-n,x:{items:[],login:1,day:d}});sfx('coin',100);say(`ログインボーナス +${n}pt をうけとりました`)}
 $('lbGet').onclick=()=>$('lbDlg').close();
@@ -3204,6 +3206,22 @@ const DESC={
   gR0:'まとめノートの達人。テスト前に人気者になる。',gR1:'毎日いっしょに学校へ。中には夢がつまっている。',gS0:'春に入学するランドセル。さくらの花びらがついてくる。',gX0:'受験生を見守るだるま。合格したらもう片方の目が開く。',
   hX1:'王家が営む、まーらーたんのおうち。屋根の下はいつもピリ辛スープでぐつぐつ。蟹団子が自慢の具。',
 };
+// 冬の期間限定キャラの説明
+Object.assign(DESC,{
+  aS8:'クリスマスの夜だけ、そりの代わりに自分の足で配って回る。帽子のポンポンは雪でできている。',
+  aX8:'元日の朝いちばんに歩き出した足あと。この足あとを見た人は、一年ずっと道に迷わないという。',
+  pS8:'雪の日の朝に生まれたポスト。年賀状を入れると、ほんのりひんやりして届く。',
+  hS8:'門松としめ縄で新年をむかえるおうち。玄関の前を通るだけで、なんだかおめでたい気分になる。',
+  hX8:'一度入ったら出られない、こたつのおうち。屋根のみかんは食べても食べても、なぜか減らない。',
+  gR8:'お正月の床の間からやってきた。てっぺんのみかんが落ちないように、いつも背すじをピンとのばしている。',
+  mR8:'雪の上にだけ立つピン。赤い目は南天の実。とけないうちに、急いでチラシを配りたい。',
+  cR8:'年に一度だけ届く、特別なチラシ。日の丸のハンコは「今年もよろしく」のしるし。',
+  kR8:'あったかファーつきのブーツ。雪道でもすべらず、凍った坂道もすいすい配れる。',
+  mS8:'てっぺんの星は、今夜の配達ルートのゴール。オーナメントがゆれるたびに、鈴の音がする。',
+  aNw:'初雪の朝に、だれよりも先についた足あと。頭の雪の結晶は、とけないまま大事にしている。',
+  cN8:'お年玉袋のかたちのチラシ。中身は…ひみつ。開けた人だけが、ちょっとうれしくなる。',
+});
+
 
 // ---- キャラ詳細 ----
 let cdId='',cdList=[];
@@ -3216,7 +3234,7 @@ function showChar(id){cdId=id;const it=ITEM.get(id),has=FS&&FS.owned.has(id),t=R
   $('cdR').innerHTML=`${'★'.repeat(t+1)}<span>${it.r}</span>`;
   $('cdName').textContent=has?it.name:'？？？';
   $('cdS').textContent=`${SERIES[it.s]}シリーズ`;
-  $('cdD').textContent=has?(DESC[id]||''):`まだ出会っていない${SERIES[it.s]}シリーズの${it.r}キャラ。ガチャで出会えるかも。`;
+  $('cdD').textContent=has?(DESC[id]||''):it.lim?`${LIMITED[it.lim].icon}${LIMITED[it.lim].name}の${it.r}キャラ。${limNow()===it.lim?`${limTerm(it.lim)}のガチャで出会えるかも。`:'いまは出会えない…。'}`:`まだ出会っていない${SERIES[it.s]}シリーズの${it.r}キャラ。ガチャで出会えるかも。`;
   $('cdN').textContent=has?`もっている数：${FS.owned.get(id)}${FS.av===id?'・いまのキャラ':''}`:'';
   $('cdEquip').hidden=!has;$('cdEquip').textContent=FS&&FS.av===id?'いまこのキャラです':'このキャラにする';$('cdEquip').disabled=!!(FS&&FS.av===id);
   if(has&&!reduce){const c=$('cdChar');c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
